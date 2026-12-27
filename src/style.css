@@ -401,3 +401,49 @@ ul.chips{list-style:none;padding:0}ul.chips .chip{background:var(--soft)}ul.chip
 .map.dark .ms{font-size:clamp(22px,2.6vw,30px)}
 .tiles b{white-space:nowrap;font-size:clamp(19px,5.4vw,28px)}
 .tiles p{min-width:0}.tiles b{white-space:nowrap;font-size:clamp(17px,5vw,28px);letter-spacing:-.03em}
+/* ===== 진단 첫 화면: 왼쪽 입력, 오른쪽 예시 진단서 ===== */
+.ckwrap{display:block}
+.sample{display:none}
+@media (min-width:960px){.ckwrap{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:40px;align-items:start}.sample{display:block}}
+.check:has(.out .res) .sample{display:none}
+.sample .sk{font-size:13px;font-weight:700;color:var(--ds-ink);margin:0 0 8px}
+.sample .sc{background:var(--ink);color:#fff;border-radius:22px;padding:22px 22px 20px;box-shadow:0 24px 60px -24px rgba(17,20,24,.55)}
+.sample .eye{color:#9ca2aa;margin:0}
+.sample .sp{font-size:20px;font-weight:900;margin:4px 0 0}
+.sample .sg{font-size:40px;font-weight:900;letter-spacing:-.03em;margin:2px 0 14px;line-height:1.1}
+.sample .sn{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.sample .sn p{background:#22282f;border-radius:12px;padding:10px 12px;margin:0;font-size:13px;color:#c2c7ce;display:flex;flex-direction:column}
+.sample .sn b{font-size:22px;color:#fff;font-weight:900}.sample .sn small{font-size:13px;color:#9ca2aa;font-weight:700}
+.sample .split{color:#fff}.sample .split *{color:inherit}
+.sample .sl{list-style:none;padding:0;margin:14px 0;font-size:14px;color:#c2c7ce}
+.sample .sl li{padding:7px 0;border-top:1px solid #2a3038}.sample .sl li::before{content:"✓";font-weight:900;color:#fff;margin-right:8px}
+.sample .cta{background:#fff;color:var(--ink);display:flex;justify-content:center;margin:0}
+.sample .split{margin:0 0 4px}.sample .split p{color:#c2c7ce}.sample .split b{font-size:34px}
+.sample .split .a b{color:#fff}.sample .split .o b{color:#8e939a}
+.sample .split .bar{background:#4a5058}.sample .split .bar i{background:#fff}
+/* ===== 계산 방법 ===== */
+.steps2{list-style:none;padding:0;margin:20px 0;counter-reset:s;display:grid;gap:10px}
+.steps2 li{counter-increment:s;background:var(--soft);border-radius:var(--r);padding:16px 18px 16px 62px;position:relative;font-size:15px;line-height:1.65}
+.steps2 li::before{content:counter(s);position:absolute;left:16px;top:14px;width:32px;height:32px;border-radius:50%;background:var(--ink);color:#fff;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:15px}
+.steps2 li b{display:block;font-size:17px;font-weight:900;margin-bottom:2px}
+/* ===== 404 ===== */
+.nf{padding-top:20px}.big404{font:900 clamp(96px,30vw,180px)/.9 var(--display);letter-spacing:-.06em;margin:10px 0 0}
+.nf .msearch{border:0;margin-top:20px}.nf .ctas{display:flex;gap:8px;flex-wrap:wrap}.nf .ctas .cta{flex:1;min-width:150px}
+/* ===== AI별 카드: 번호·이름·비율 칸 ===== */
+.mcol li{display:grid!important;grid-template-columns:16px 1fr auto;gap:4px;align-items:baseline}
+.mcol li i{font-style:normal;font-weight:700;color:var(--ds-ink);font-size:13px}.mcol li span::before{content:none!important}
+.mcol li:first-child span,.mcol li:first-child b{font-weight:900}
+/* ===== 홈페이지 점검 표: 휴대폰에선 브랜드마다 칸 카드 ===== */
+@media (max-width:640px){
+.sitep .tw{overflow:visible}.stt{min-width:0}.stt thead{display:none}
+.stt tr{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;padding:12px 0;border-bottom:1px solid #e6e8eb}
+.stt th[scope=row]{grid-column:1/-1;border:0;padding:0 0 6px}
+.stt td{border:0;padding:6px 4px;background:var(--soft);border-radius:8px;font-size:12px;font-weight:700;text-align:center;display:flex;flex-direction:column;gap:2px}
+.stt td::before{content:attr(data-l);font-size:11px;font-weight:400;color:var(--mute)}
+.stt td.n{background:var(--ink);color:#fff}.stt td.n::before{color:#c2c7ce;display:block;width:auto;height:auto;margin:0;background:none;border-radius:0}
+}
+/* 넓은 표: 첫 칸 고정, 밀어 보기 안내는 좁은 화면에서만 */
+.sg th[scope=row]{position:sticky;left:0;background:#fff;z-index:1}
+.swipe{display:none}@media (max-width:760px){.swipe{display:inline}}
+@media (max-width:640px){.stt td.n::before,.stt td.y::before{content:attr(data-l)!important}}
+@media (max-width:640px){.stt td{font-size:13px}.stt td::before{font-size:12px!important}.stt tr{grid-template-columns:repeat(3,1fr)}}

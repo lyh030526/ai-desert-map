@@ -142,7 +142,7 @@ ${stale(d)}
 <p class="eye">사장님 AI 진단 · ${esc(weekText(d.week))}</p>
 <h1>손님이 AI에게 물으면<br>우리 동네에선 <em>어느 가게</em>가 나올까요</h1>
 <p class="lead">AI가 내 가게 대신 추천하는 곳, 내 가게가 AI 순위에 있는지, 할 일을 알려 드려요.</p>
-<form class="ck" novalidate>
+<div class="ckwrap"><form class="ck" novalidate>
 <label for="cq">동네 (시·군·구나 동 이름)</label><input id="cq" name="q" type="search" autocomplete="off" placeholder="예: 성수1가1동, 청송군" required>
 <ul class="hits" hidden></ul>
 <label for="cg">업종</label><select id="cg" name="g">${d.groups.map((g) => `<option value="${esc(g.key)}">${esc(g.name)}</option>`).join('')}</select>
@@ -150,6 +150,7 @@ ${stale(d)}
 <button type="submit" class="cta">확인하기</button>
 <button type="button" class="cta ghost locate">내 위치로 동네 찾기</button>
 </form>
+${(() => { const t = tryList(d)[0]; if (!t) return ''; const x = d.dong.find((y) => y.code === t.code), c = x?.g?.[t.g.key]; if (!c) return ''; const sh = c.total ? c.ai / c.total : 0, s2 = d.sgg.find((y) => y.code === x.sgg); const grade = c.total >= d.min && !c.ai ? 'AI 추천 사막' : sh < t.g.share * 0.75 ? '전국보다 낮음' : sh > t.g.share * 1.25 ? '전국보다 높음' : '전국과 비슷'; return `<aside class="sample" aria-label="진단서 예시"><p class="sk">이런 진단서를 받아요 · 예시</p><div class="sc"><p class="eye">AI 진단서</p><p class="sp">${esc(s2 ? `${s2.name} ` : '')}${esc(x.name)} ${esc(t.g.word)}</p><p class="sg">${grade}</p><div class="sn"><p><b>${num(c.ai)}<small>/${num(c.total)}</small></b>AI 추천 매장</p><p><b>${pct(sh)}</b>이 동네</p><p><b>${pct(t.g.share)}</b>전국</p></div>${split(sh, `${num(c.ai)}곳`, 'AI가 추천', `${num(c.total - c.ai)}곳`, 'AI 답변에 안 나옴')}<ul class="sl"><li>AI가 대신 추천하는 경쟁 매장</li><li>가장 가까운 AI 추천 매장까지 거리</li><li>AI에 보이려면 할 일 4가지</li><li>다음 주에 열면 지난 진단과 비교</li></ul><a class="cta" href="${esc(href('check', '', `d=${t.code}&g=${t.g.key}`))}">예시 진단서 열기 →</a></div></aside>`; })()}</div>
 <p class="try"><span>예시로 보기</span>${tryList(d).map((t, i) => `<a class="chip${i ? '' : ' ai'}" href="${esc(href('check', '', `d=${t.code}&g=${t.g.key}`))}">${esc(t.name)} ${esc(t.g.word)}</a>`).join('')}</p>
 <div class="out" aria-live="polite"><noscript><p class="note">자바스크립트가 꺼져 있어요. <a href="${esc(href('home'))}#find">시·군·구 목록</a>에서 동네별 결과를 볼 수 있어요.</p></noscript></div>
 </main>`;
@@ -195,6 +196,7 @@ ${stale(d)}
 <p class="eye">창업 빈자리 · ${esc(weekText(d.week))}</p>
 <h1>AI가 손님을 보낼 곳이<br><em>없는</em> 동네</h1>
 <p class="lead">가게는 많은데 가장 가까운 AI 추천 매장이 2km 넘게 먼 동네예요. 손님이 AI에게 물어도 근처 답이 없어요.</p>
+${(() => { const all = d.groups.flatMap((g) => g.open), far = d.groups.filter((g) => g.open.length).map((g) => [g, g.open[0]]).sort((p, q) => (q[1].near ?? 0) - (p[1].near ?? 0))[0]; return tiles([[`${num(all.length)}곳`, '업종별 빈자리 동네'], [`${num(all.reduce((a, o) => a + o.total, 0))}곳`, '그 동네 같은 업종 가게'], far ? [`${far[1].near}km`, `가장 먼 곳 · ${esc(far[0].word)}`] : ['-', '']]); })()}
 <ol class="olist">${d.groups.filter((g) => g.open.length).sort((p, q) => (q.open[0].near ?? 0) - (p.open[0].near ?? 0)).map((g) => { const o = g.open[0]; return `<li><a href="${esc(href('open', g.key))}"><span class="on"><b>${esc(g.name)}</b><span>1위 ${esc(dongLabel(d, o))} · ${esc(g.word)} ${num(o.total)}곳 · 빈자리 ${g.open.length >= 60 ? '60곳 이상' : `${g.open.length}곳`}</span></span><span class="km"><b>${o.near ?? '?'}</b>km<small>가장 가까운<br>AI 추천 매장</small></span></a></li>`; }).join('')}</ol>
 </main>`;
 }
@@ -339,7 +341,7 @@ ${stale(d)}
 <p class="lead">GenRank.com이 AI 6곳에 같은 질문을 던진 4주 기록이에요. 손님이 어떤 AI를 쓰느냐에 따라 추천받는 가게가 달라져요.</p>
 ${tiles([[`${split.length}/${G.length}`, '1위가 AI마다 갈린 업종'], ['6곳', 'ChatGPT·Claude·Gemini·구글·네이버 2'], ['4주', '질문 기록']])}
 ${G.map((g) => `<section class="am"><h2>${esc(g.name)}</h2>
-<div class="mgrid">${[...g.byModel].sort((a, b) => modelOrder(a.id) - modelOrder(b.id)).map((m) => `<div class="mcol"><h3>${esc(MODEL(m.id))}</h3><ol>${m.brands.slice(0, 3).map((b) => `<li><span>${esc(b.name)}</span><b>${pct(b.rate, 0)}</b></li>`).join('')}</ol></div>`).join('')}</div></section>`).join('')}
+<div class="mgrid">${[...g.byModel].sort((a, b) => modelOrder(a.id) - modelOrder(b.id)).map((m) => `<div class="mcol"><h3>${esc(MODEL(m.id))}</h3><ol>${m.brands.slice(0, 3).map((b, i) => `<li><i>${i + 1}</i><span>${esc(b.name)}</span><b>${pct(b.rate, 0)}</b></li>`).join('')}</ol></div>`).join('')}</div></section>`).join('')}
 <p class="note">숫자 = 그 AI가 이 업종 질문에 답할 때 브랜드 이름을 말한 비율(최근 4주). 질문 기록이 있는 브랜드만 셌어요. <a href="${esc(href('q'))}">질문 원문 보기</a></p>
 </main>`;
 }
@@ -349,7 +351,7 @@ export function sitePage(d, href) {
   const bs = d.groups.flatMap((g) => g.brands.filter((b) => b.site).map((b) => ({ ...b, g }))).sort((a, b) => a.rank - b.rank).filter((b, i, a) => a.findIndex((x) => x.slug === b.slug) === i);
   const shut = bs.filter((b) => b.site.status !== 200 || b.site.blocked.length);
   const noLlms = bs.filter((b) => !b.site.llms).length;
-  const mark = (ok, t, f) => `<td class="${ok ? 'y' : 'n'}">${ok ? t : f}</td>`;
+  const mark = (ok, t, f, l) => `<td class="${ok ? 'y' : 'n'}" data-l="${l}">${ok ? t : f}</td>`;
   const sorted = [...bs].sort((a, b) => (b.site.status !== 200) - (a.site.status !== 200) || b.site.blocked.length - a.site.blocked.length || a.rank - b.rank);
   return `<main class="sitep">
 ${stale(d)}
@@ -359,7 +361,7 @@ ${stale(d)}
 ${tiles([[`${shut.length}곳`, 'AI 로봇을 막거나 거절'], [`${noLlms}/${bs.length}`, 'llms.txt 없음'], [`${bs.filter((b) => b.site.cited).length}곳`, 'AI 답변에 홈페이지가 인용됨']])}
 ${shut.length ? (() => { const deny = shut.filter((b) => b.site.status !== 200), blk = shut.filter((b) => b.site.status === 200); const nm = (xs) => xs.map((b) => `<b>${esc(b.name)}</b>(AI ${esc(b.g.word)} ${b.rank}위)`).join(', '); return `<p class="callout">${deny.length ? `${nm(deny)}: 홈페이지가 로봇의 접속을 거절해요(응답 ${deny.map((b) => b.site.status).filter((v, i, a) => a.indexOf(v) === i).join('·')}). ` : ''}${blk.length ? `${nm(blk)}: robots.txt로 AI 로봇 ${blk[0].site.blocked.length}종을 막아 두었어요. ` : ''}지금은 순위가 높아도, AI가 최신 메뉴·매장 정보를 홈페이지에서 직접 읽지 못해요.</p>`; })() : ''}
 <div class="tw"><table class="stt"><caption>AI 1~30위 브랜드 중 GenRank가 홈페이지를 읽은 ${bs.length}곳</caption><thead><tr><th scope="col">브랜드</th><th scope="col">접속</th><th scope="col">AI 로봇</th><th scope="col">llms.txt</th><th scope="col">사이트맵</th><th scope="col">AI 인용</th></tr></thead><tbody>
-${sorted.map((b) => `<tr><th scope="row"><a href="${esc(gEntity(b.slug))}" rel="noopener">${esc(b.name)}</a><small>${esc(b.g.word)} ${b.rank}위 · ${esc(b.site.host)}</small></th>${mark(b.site.status === 200, '열림', b.site.status < 0 ? '실패' : `거절 ${b.site.status}`)}${mark(!b.site.blocked.length, '모두 허용', `${b.site.blocked.length}종 막음`)}${mark(b.site.llms, '있음', '없음')}${mark(b.site.sitemap, '있음', '없음')}<td>${num(b.site.cited)}회</td></tr>`).join('')}
+${sorted.map((b) => `<tr><th scope="row"><a href="${esc(gEntity(b.slug))}" rel="noopener">${esc(b.name)}</a><small>${esc(b.g.word)} ${b.rank}위 · ${esc(b.site.host)}</small></th>${mark(b.site.status === 200, '열림', b.site.status < 0 ? '실패' : `거절 ${b.site.status}`, '접속')}${mark(!b.site.blocked.length, '모두 허용', `${b.site.blocked.length}종 막음`, 'AI 로봇')}${mark(b.site.llms, '있음', '없음', 'llms.txt')}${mark(b.site.sitemap, '있음', '없음', '사이트맵')}<td data-l="AI 인용">${num(b.site.cited)}회</td></tr>`).join('')}
 </tbody></table></div>
 <section class="how"><h2>사장님 홈페이지라면</h2><ol class="steps">
 <li><b>robots.txt에서 AI 로봇을 막지 않기</b>: GPTBot, ClaudeBot, Google-Extended, Yeti(네이버) 등</li>
@@ -402,7 +404,7 @@ ${stale(d)}
 <p class="lead">12개 업종의 AI 1~${d.top}위 브랜드 매장 수를 주민등록 인구로 나눴어요. 숫자가 작을수록 AI가 추천해도 가까이 갈 곳이 적어요.</p>
 ${S.length ? tiles([[esc(short(S[0].name)), `1위 · 1만 명당 ${S[0].per10k}곳`], [esc(short(S.at(-1).name)), `${S.length}위 · ${S.at(-1).per10k}곳`], [nat.toFixed(2), '전국 평균']]) : ''}
 <ol class="lb sido">${S.map((s2) => `<li><span class="nm">${esc(s2.name)}<small>주민 ${man(s2.pop)}명 · AI 추천 매장 ${num(s2.ai)}곳</small></span><span class="n">${s2.per10k}곳</span><span class="sb" aria-hidden="true"><i style="width:${s2.per10k / max * 100}%"></i></span></li>`).join('')}</ol>
-<div class="tw"><table class="vs sg"><caption>업종별 1만 명당 AI 추천 매장(곳)</caption><thead><tr><th scope="col">시·도</th>${d.groups.map((g) => `<th scope="col">${esc(g.word)}</th>`).join('')}</tr></thead><tbody>
+<div class="tw"><table class="vs sg"><caption>업종별 1만 명당 AI 추천 매장(곳)<span class="swipe"> · 옆으로 밀어 보기</span></caption><thead><tr><th scope="col">시·도</th>${d.groups.map((g) => `<th scope="col">${esc(g.word)}</th>`).join('')}</tr></thead><tbody>
 ${S.map((s2) => `<tr><th scope="row">${esc(short(s2.name))}</th>${d.groups.map((g) => `<td>${s2.g[g.key] ? (s2.g[g.key].ai / s2.pop * 1e4).toFixed(2) : '-'}</td>`).join('')}</tr>`).join('')}
 </tbody></table></div>
 </main>`;
@@ -502,12 +504,15 @@ export function quizPage(d, href) {
 }
 
 export function aboutPage(d, href) {
-  return `<main class="about"><h1>계산 방법</h1>
-<ol class="how"><li><b>AI가 추천하는 브랜드</b>: ${ext(`${GEN}/ko-kr`, 'GenRank.com')}은 매주 AI 6곳(ChatGPT, Claude, Gemini 등)에 "${esc(d.groups[0].ask)}" 같은 질문을 여러 번 던지고, 답에 나온 브랜드로 분야 순위를 매겨요. 그 순위 1~${d.top}위를 "AI 추천 브랜드"로 봐요. 앱·예약 서비스·운동기구 회사처럼 동네 매장이 아닌 이름은 뺐어요.</li>
-<li><b>동네 가게</b>: 공공데이터포털 소상공인시장진흥공단 상가(상권)정보(${esc(monthText(d.stores.month))})에서 ${d.groups.length}개 업종 ${num(d.groups.reduce((a, g) => a + g.total, 0))}곳을 골랐어요.</li>
-<li><b>맞추기</b>: 띄어쓰기와 기호를 빼고 상호명이 브랜드 이름이나 GenRank.com 별칭(예: "작심 스터디카페")으로 시작하면 그 브랜드 매장으로 셉니다.</li>
-<li><b>주민 수</b>: 공공데이터포털 행정안전부 행정동별 주민등록 인구(${d.pop ? esc(d.pop.month) : ''})를 행정동 코드로 이어 "사막 동네에 사는 사람"과 1만 명당 AI 추천 매장을 셌어요.</li>
-<li><b>AI 추천 사막</b>: 그 업종 가게가 ${d.min}곳 이상 있는데 AI 추천 브랜드 매장은 0곳인 행정동이에요.</li></ol>
+  return `<main class="about">
+<p class="eye">계산 방법 · ${esc(weekText(d.week))}</p>
+<h1>숫자는 이렇게<br><em>셌어요</em></h1>
+<p class="lead">AI 순위(GenRank.com)와 공공데이터 두 가지(상가정보·주민등록 인구)를 동네 단위로 맞대요.</p>
+<ol class="how steps2"><li><b>AI가 추천하는 브랜드</b>${ext(`${GEN}/ko-kr`, 'GenRank.com')}은 매주 AI 6곳(ChatGPT, Claude, Gemini 등)에 "${esc(d.groups[0].ask)}" 같은 질문을 여러 번 던지고, 답에 나온 브랜드로 분야 순위를 매겨요. 그 순위 1~${d.top}위를 "AI 추천 브랜드"로 봐요. 앱·예약 서비스·운동기구 회사처럼 동네 매장이 아닌 이름은 뺐어요.</li>
+<li><b>동네 가게</b>공공데이터포털 소상공인시장진흥공단 상가(상권)정보(${esc(monthText(d.stores.month))})에서 ${d.groups.length}개 업종 ${num(d.groups.reduce((a, g) => a + g.total, 0))}곳을 골랐어요.</li>
+<li><b>맞추기</b>띄어쓰기와 기호를 빼고 상호명이 브랜드 이름이나 GenRank.com 별칭(예: "작심 스터디카페")으로 시작하면 그 브랜드 매장으로 셉니다.</li>
+<li><b>주민 수</b>공공데이터포털 행정안전부 행정동별 주민등록 인구(${d.pop ? esc(d.pop.month) : ''})를 행정동 코드로 이어 "사막 동네에 사는 사람"과 1만 명당 AI 추천 매장을 셌어요.</li>
+<li><b>AI 추천 사막</b>그 업종 가게가 ${d.min}곳 이상 있는데 AI 추천 브랜드 매장은 0곳인 행정동이에요.</li></ol>
 <h2>한계</h2><ul><li>상호명이 브랜드와 다르게 등록된 매장은 빠질 수 있어요.</li><li>AI 순위는 전국 질문 기준이라, 지역을 붙여 물으면 답이 달라질 수 있어요.</li><li>상가정보는 분기마다, AI 순위는 매주 바뀌어요.</li></ul>
 <p class="src">${source(d)}</p></main>`;
 }
