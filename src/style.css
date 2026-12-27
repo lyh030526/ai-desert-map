@@ -59,7 +59,7 @@ input:focus-visible,select:focus-visible,a:focus-visible,button:focus-visible{ou
 .brands li{display:grid;grid-template-columns:36px 1fr;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
 .brands .rk{font:700 24px/1.2 var(--display);color:var(--ai)}
 .brands p{margin:0}.brands .nm{font-weight:700;font-size:17px}.brands .st{font-size:15px;color:var(--mute)}
-.mv{font-size:12px;font-weight:700;padding:1px 6px;border-radius:4px;margin-left:6px;border:1px solid currentColor;white-space:nowrap}
+.mv{font-size:13px;font-weight:700;padding:1px 6px;border-radius:4px;margin-left:6px;border:1px solid currentColor;white-space:nowrap}
 .mv.up{color:var(--ai)}.mv.dn{color:var(--ds-ink)}.mv.new{color:var(--ink)}
 .ghost{margin:16px 0 0;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:10px}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
