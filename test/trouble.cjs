@@ -2,8 +2,10 @@
 //   node test/trouble.cjs
 const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs'); const path = require('path');
 const ROOT = path.resolve('dist'), PORT = 4191, types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
-const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': types[path.extname(f)] ?? 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(PORT);
-const U = `http://localhost:${PORT}`, fake = fs.readFileSync('test/fake-kakao.js', 'utf8');
+// 사이트가 /ai-desert-map/ 같은 하위 주소로 만들어졌으면 그 앞부분을 떼고 dist에서 찾는다
+const BASE = (fs.readFileSync('dist/index.html', 'utf8').match(/name="data" content="([^"]*)\/data\/"/) ?? [, ''])[1];
+const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (BASE && p.startsWith(BASE + '/')) p = p.slice(BASE.length); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': types[path.extname(f)] ?? 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(PORT);
+const U = `http://localhost:${PORT}${BASE}`, fake = fs.readFileSync('test/fake-kakao.js', 'utf8');
 const places = JSON.parse(fs.readFileSync('dist/data/places.json')), d1 = places.find((p) => p[0] === '역삼1동');
 let fail = 0;
 const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${name} | ${String(got).replace(/\s+/g, ' ').slice(0, 110)}`); if (!cond) fail++; };
