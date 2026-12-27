@@ -87,8 +87,9 @@ input:focus-visible,select:focus-visible,a:focus-visible,button:focus-visible{ou
 .how li{margin:10px 0}
 @media (max-width:480px){.cmp{font-size:14px}.cmp th,.cmp td{padding:9px 3px}}
 .loc{margin:10px 0 0}
-.kwrap{margin:14px 0}.kmap{width:100%;height:340px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
+.kwrap{margin:14px 0}.kmap{width:100%;height:380px;border-radius:12px;border:1px solid var(--line);background:var(--bg)}
 .klg{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:14px;color:var(--mute);margin:8px 0 0}
 .kmsg{font-size:15px;min-height:1.5em;margin:4px 0 0}
-.pin{display:block;width:14px;height:14px;border-radius:50%;border:2px solid #fff;cursor:pointer;padding:0}
-.pin.ai{background:#1f4fd6;width:18px;height:18px}.pin.ds{background:#d29a2c}
+.pin{display:block;width:9px;height:9px;border-radius:50%;border:1px solid #fff;cursor:pointer;padding:0;opacity:.9}
+.pin.ai{background:#1f4fd6;width:12px;height:12px;opacity:1}.pin.ds{background:#d29a2c}
+.pin:focus-visible{outline:3px solid var(--ink)}

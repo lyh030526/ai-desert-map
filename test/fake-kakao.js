@@ -3,6 +3,6 @@ window.kakao = { maps: {
   load: (f) => setTimeout(f, 10),
   LatLng: function (a, b) { this.a = a; this.b = b; },
   LatLngBounds: function () { this.extend = () => {}; },
-  Map: function (el) { el.style.position = 'relative'; this.el = el; this.setBounds = () => {}; },
+  Map: function (el) { el.style.position = 'relative'; this.el = el; this.setBounds = () => {}; this.relayout = () => {}; },
   CustomOverlay: function (o) { o.map.el.append(o.content); },
 } };

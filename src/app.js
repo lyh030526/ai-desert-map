@@ -71,7 +71,7 @@ async function storeMap(box, sgg, dong, g, top) {
     b.addEventListener('click', () => { msg.textContent = `${name} · ${rank ? `AI ${g.catName} 순위 ${names[rank]?.gRank ?? rank}위 ${names[rank]?.name ?? ''} 매장` : 'AI 순위에 없는 가게'}`; });
     new k.maps.CustomOverlay({ map, position: pos, content: b, yAnchor: 0.5 }); bounds.extend(pos);
   }
-  map.setBounds(bounds);
+  map.relayout(); map.setBounds(bounds);
   msg.textContent = `점을 누르면 가게 이름이 나와요. ${list.length}곳`;
 }
 
