@@ -62,6 +62,8 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
   // 12-3. 브랜드 대결과 퀴즈
   p = await page(); await p.goto(`${U}/vs/`); await p.waitForSelector('.cmpres', { timeout: 15000 }); await p.selectOption('#vb', { index: 3 }); await p.waitForTimeout(400); t = await p.textContent('.cmpres h2'); ok('브랜드 대결', /vs/.test(t), t);
   p = await page(); await p.goto(`${U}/quiz/`); for (const li of await p.$$('.qi')) await (await li.$('.qb')).click(); t = await p.textContent('.qend h2'); ok('퀴즈 점수', /\d+ \/ \d+/.test(t), t);
+  // 12-4. 지역 화면에 동 안내 줄 (지도 점 꾸밈과 섞여 찌그러지면 안 됨)
+  p = await page(); await p.goto(`${U}/r/${d1[2]}/?d=${d1[3]}`); await p.waitForSelector('.dpin', { timeout: 15000 }); t = await p.evaluate(() => document.querySelector('.dpin').getBoundingClientRect().width); ok('지역 화면 동 안내', t > 200, `${Math.round(t)}px`);
   // 12. 자바스크립트 꺼짐
   p = await page({ javaScriptEnabled: false }); await p.goto(`${U}/check/`); t = await p.textContent('.check .out'); ok('자바스크립트 꺼짐', /시·군·구 목록/.test(t), t);
   await b.close(); srv.close();

@@ -130,7 +130,7 @@ function mountRegion() {
   get(`r/${location.pathname.split('/').filter(Boolean).at(-1)}.json`).then((r) => {
     const x = r.dong.find((y) => y.code === d); if (!x) return;
     const h = document.querySelector('main.region h1'), p = document.createElement('p');
-    p.className = 'pin'; p.innerHTML = `<b>${esc(x.name)}</b>: ${Object.entries(x.g).map(([k, c]) => `${esc(document.querySelector(`#${k} h2`)?.textContent ?? k)} ${c.total}곳 중 AI 추천 ${c.ai}곳`).join(' · ')} <a href="${base}check/?d=${d}">자세히 확인</a>`;
+    p.className = 'dpin'; p.innerHTML = `<b>${esc(x.name)}</b>: ${Object.entries(x.g).map(([k, c]) => `${esc(document.querySelector(`#${k} h2`)?.textContent ?? k)} ${c.total}곳 중 AI 추천 ${c.ai}곳`).join(' · ')} <a href="${base}check/?d=${d}">자세히 확인</a>`;
     h.after(p);
   }).catch(() => {});
 }
