@@ -31,7 +31,7 @@ export const mapFig = (g, href, big = false) => `<figure class="map${big ? ' big
 
 // 업종 한 줄 요약 (첫 화면 목록과 지역 화면에서 씀)
 export const split = (share, left, lLabel, right, rLabel) => `<div class="split"><p class="a"><b>${left}</b>${lLabel}</p><p class="o"><b>${right}</b>${rLabel}</p>${bar(share)}</div>`;
-const bar = (share) => `<span class="bar" aria-hidden="true"><i style="width:${Math.max(1.5, Math.min(100, share * 100))}%"></i></span>`;
+const bar = (share) => `<span class="bar" aria-hidden="true"><i style="width:${share > 0 ? Math.max(1.5, Math.min(100, share * 100)) : 0}%"></i></span>`;
 
 // 브랜드 화면 예시로 쓸 "AI 1위인데 매장이 없는 큰 지역이 가장 많은" 브랜드
 const top1 = (G) => G.flatMap((g) => g.brands.slice(0, 1).filter((b) => b.stores > 0).map((b) => ({ ...b, g }))).sort((a, b) => (b.bigN - b.bigHas) / (b.bigN || 1) - (a.bigN - a.bigHas) / (a.bigN || 1))[0];
@@ -87,11 +87,11 @@ ${split(g.share, `${num(g.ai)}곳`, 'AI 추천 브랜드 매장', `${num(g.total
 ${mapFig(g, href, true)}</section>
 <section><h2>AI가 꼽는 ${esc(g.word)} 1~${d.top}위와 실제 매장 수</h2>
 <p class="sub">${g.question ? `AI에게 실제로 던진 질문 예: ${ext(gQuestion(g.question.slug), `"${esc(g.question.text)}"`)} · ` : ''}${ext(gCategory(g.cat), `GenRank.com ${esc(g.catName)} 순위 전체`)}</p>
-<ol class="brands">${top.map((b) => { const m = most(b); return `<li><span class="rk">${b.rank}</span><div><p class="nm">${b.stores ? `<a href="${esc(href('b', b.slug))}">${esc(b.name)}</a>` : esc(b.name)} ${rankMove(b)} ${ext(gEntity(b.slug), 'GenRank', 'gl')}</p><p class="st">${b.stores ? `전국 매장 <b>${num(b.stores)}곳</b>${m ? ` · 가장 많은 곳 ${esc(m[0])} ${num(m[1])}곳` : ''}` : '<b>상가정보에서 찾은 매장 없음</b>'}</p></div></li>`; }).join('')}</ol>
+<ol class="brands">${top.map((b) => { const m = most(b); return `<li><span class="rk">${b.rank}</span><div><p class="nm">${b.stores ? `<a href="${esc(href('b', b.slug))}">${esc(b.name)}</a>` : esc(b.name)} ${rankMove(b)} ${ext(gEntity(b.slug), 'GenRank', 'gl')}</p>${b.stores ? `<span class="sb" aria-hidden="true"><i style="width:${Math.max(1, b.stores / Math.max(...top.map((x) => x.stores)) * 100)}%"></i></span>` : ''}<p class="st">${b.stores ? `전국 매장 <b>${num(b.stores)}곳</b>${m ? ` · 가장 많은 곳 ${esc(m[0])} ${num(m[1])}곳` : ''}` : '<b>상가정보에서 찾은 매장 없음</b>'}</p></div></li>`; }).join('')}</ol>
 ${ghost.length ? `<p class="ghost"><b>AI 말로는 유명, 현실엔 드문 곳</b> ${ghost.map((b) => `${esc(b.name)}(${b.rank}위, 매장 ${num(b.stores)}곳)`).join(', ')}. AI가 이 브랜드를 추천해도 대부분의 동네에서는 갈 수 없어요.</p>` : ''}
 </section>
-<section class="two"><div><h2>AI 추천이 가장 드문 시·군·구</h2><ol class="rows">${g.low.map((s) => `<li><a href="${esc(href('r', s.code))}">${esc(s.name)}</a><span>${pct(s.share)} · ${num(s.total)}곳 중 ${num(s.ai)}곳</span></li>`).join('')}</ol></div>
-<div><h2>AI 추천이 가장 많은 곳</h2><ol class="rows">${g.high.map((s) => `<li><a href="${esc(href('r', s.code))}">${esc(s.name)}</a><span>${pct(s.share)} · ${num(s.total)}곳 중 ${num(s.ai)}곳</span></li>`).join('')}</ol></div></section>
+<section class="two"><div><h2>AI 추천이 가장 드문 시·군·구</h2><ol class="rows">${g.low.map((s) => `<li><a href="${esc(href('r', s.code))}">${esc(s.name)}</a><span><b class="${s.share < g.share ? 'lo' : 'hi'}">${pct(s.share)}</b> · ${num(s.total)}곳 중 ${num(s.ai)}곳</span>${bar(s.share)}</li>`).join('')}</ol></div>
+<div><h2>AI 추천이 가장 많은 곳</h2><ol class="rows">${g.high.map((s) => `<li><a href="${esc(href('r', s.code))}">${esc(s.name)}</a><span><b class="${s.share < g.share ? 'lo' : 'hi'}">${pct(s.share)}</b> · ${num(s.total)}곳 중 ${num(s.ai)}곳</span>${bar(s.share)}</li>`).join('')}</ol></div></section>
 <p class="next"><a class="cta" href="${esc(href('check', '', `g=${g.key}`))}">우리 동네 ${esc(g.word)} 확인하기</a> <a class="cta ghost" href="${esc(href('home'))}#find">다른 업종 보기</a></p>
 </main>`;
 }
@@ -105,7 +105,7 @@ ${stale(d)}
 <h1>${esc(s.name)}에서 AI가 추천하는 가게</h1>
 <p class="lead">${rows.length}개 업종 ${num(rows.reduce((a, g) => a + s.g[g.key].total, 0))}곳 중 AI 1~${d.top}위 브랜드 매장은 ${num(rows.reduce((a, g) => a + s.g[g.key].ai, 0))}곳이에요. 동 ${dongs.length}곳을 업종마다 나눠 봤어요.</p>
 <table class="cmp"><caption>업종별: ${esc(s.name)} 대 전국</caption><thead><tr><th scope="col">업종</th><th scope="col">가게</th><th scope="col">AI 추천</th><th scope="col">${esc(s.name)}</th><th scope="col">전국</th></tr></thead><tbody>
-${rows.map((g) => { const c = s.g[g.key], sh = c.ai / c.total; return `<tr><th scope="row"><a href="${esc(href('g', g.key))}">${esc(g.name)}</a></th><td>${num(c.total)}</td><td>${num(c.ai)}</td><td class="${sh < g.share ? 'lo' : 'hi'}">${pct(sh)}</td><td>${pct(g.share)}</td></tr>`; }).join('')}
+${rows.map((g) => { const c = s.g[g.key], sh = c.ai / c.total; return `<tr><th scope="row"><a href="${esc(href('g', g.key))}">${esc(g.name)}</a></th><td>${num(c.total)}</td><td>${num(c.ai)}</td><td class="${sh < g.share ? 'lo' : 'hi'}">${pct(sh)}<span class="tb" aria-hidden="true"><i style="width:${Math.min(100, sh * 100)}%"></i><u style="left:${Math.min(100, g.share * 100)}%"></u></span></td><td>${pct(g.share)}</td></tr>`; }).join('')}
 </tbody></table>
 ${rows.map((g) => { const des = dongs.filter((x) => x.g[g.key]?.desert).sort((a, b) => b.g[g.key].total - a.g[g.key].total), brands = Object.entries(s.g[g.key].b).sort((a, b) => b[1] - a[1]).slice(0, 6), names = Object.fromEntries(g.brands.map((b) => [b.slug, b]));
   return `<section class="rg" id="${esc(g.key)}"><h2>${esc(g.name)}</h2>
