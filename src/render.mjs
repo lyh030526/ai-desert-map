@@ -52,15 +52,6 @@ ${split(gym.share, pct(gym.share), 'AI가 꼽는 브랜드 매장', pct(1 - gym.
 <div class="ctas"><a class="cta" href="${esc(href('check'))}">사장님: 우리 가게 AI 진단</a><a class="cta ghost" href="${esc(href('open'))}">창업: AI 추천 빈자리 찾기</a></div></div>
 ${mapFig(gym, href, true)}
 </section>
-<section class="find" id="find"><h2>우리 동네 찾기</h2>
-<form class="search" action="${esc(href('check'))}" role="search"><label for="q">시·군·구나 동 이름</label><input id="q" name="q" type="search" autocomplete="off" placeholder="예: 마포구, 청송군, 역삼1동" enterkeyhint="search"><button type="submit">찾기</button></form>
-<p class="loc"><button type="button" class="pill locate">내 위치로 찾기</button></p>
-<ul class="hits" hidden></ul><p class="none" role="status" hidden></p>
-<details class="all"><summary>시·도별 전체 목록 (${d.sgg.length}곳)</summary>${sido.map((s) => `<h3>${esc(s)}</h3><p class="sgg">${d.sgg.filter((x) => x.sido === s).map((x) => `<a href="${esc(href('r', x.code))}">${esc(x.name)}</a>`).join(' ')}</p>`).join('')}</details>
-</section>
-<section class="groups"><h2>업종마다 AI 추천 사막</h2><p class="sub">AI 추천 브랜드 매장이 전체에서 차지하는 비율이 낮은 순서예요. ${G.length}개 업종 ${num(allStores)}곳 중 AI 1~${d.top}위 매장은 ${num(allAi)}곳(${pct(allAi / allStores)})뿐이에요.</p>
-<ol class="glist">${lowest.map((g) => `<li><a href="${esc(href('g', g.key))}"><b>${esc(g.name)}</b><span class="v">${pct(g.share)}</span>${bar(g.share)}<span class="t">${num(g.total)}곳 중 ${num(g.ai)}곳 · 사막 동네 ${pct(g.dongs ? g.deserts / g.dongs : 0, 0)}</span></a></li>`).join('')}</ol>
-</section>
 <section class="who" id="who"><h2>누가, 언제 쓰나요</h2>
 <p class="sub">손님이 가게를 AI에게 묻기 시작하면, AI가 이름을 부르는 가게로 손님이 가요. 이 지도는 그 흐름을 동네 단위로 보여 줘요.</p>
 <ul class="doors">
@@ -69,6 +60,15 @@ ${mapFig(gym, href, true)}
 <li><a href="${esc(href('b', top1(G).slug))}"><b>프랜차이즈·브랜드 담당자</b><span>"AI가 우리를 추천하는데 매장은 있나?" 예: ${esc(top1(G).name)}는 AI가 꼽는 ${esc(top1(G).g.word)} 1위인데, ${esc(top1(G).g.word)}가 많은 시·군·구 ${num(top1(G).bigN)}곳 중 ${num(top1(G).bigN - top1(G).bigHas)}곳엔 매장이 없어요</span><i>놓치는 지역 보기 →</i></a></li>
 </ul>
 <p class="sub">GenRank.com이 매주 AI 답변을 다시 재면 1~${d.top}위가 바뀌고, 진단·빈자리·지도도 다시 계산돼요.</p></section>
+<section class="groups"><h2>업종마다 AI 추천 사막</h2><p class="sub">AI 추천 브랜드 매장이 전체에서 차지하는 비율이 낮은 순서예요. ${G.length}개 업종 ${num(allStores)}곳 중 AI 1~${d.top}위 매장은 ${num(allAi)}곳(${pct(allAi / allStores)})뿐이에요.</p>
+<ol class="glist">${lowest.map((g) => `<li><a href="${esc(href('g', g.key))}"><b>${esc(g.name)}</b><span class="v">${pct(g.share)}</span>${bar(g.share)}<span class="t">${num(g.total)}곳 중 ${num(g.ai)}곳 · 사막 동네 ${pct(g.dongs ? g.deserts / g.dongs : 0, 0)}</span></a></li>`).join('')}</ol>
+</section>
+<section class="find" id="find"><h2>우리 동네 찾기</h2>
+<form class="search" action="${esc(href('check'))}" role="search"><label for="q">시·군·구나 동 이름</label><input id="q" name="q" type="search" autocomplete="off" placeholder="예: 마포구, 청송군, 역삼1동" enterkeyhint="search"><button type="submit">찾기</button></form>
+<p class="loc"><button type="button" class="pill locate">내 위치로 찾기</button></p>
+<ul class="hits" hidden></ul><p class="none" role="status" hidden></p>
+<details class="all"><summary>시·도별 전체 목록 (${d.sgg.length}곳)</summary>${sido.map((s) => `<h3>${esc(s)}</h3><p class="sgg">${d.sgg.filter((x) => x.sido === s).map((x) => `<a href="${esc(href('r', x.code))}">${esc(x.name)}</a>`).join(' ')}</p>`).join('')}</details>
+</section>
 </main>`;
 }
 
@@ -115,6 +115,14 @@ ${brands.length ? `<p class="sm">이 지역 AI 순위 브랜드 매장: ${brands
 </main>`;
 }
 
+// 진단 예시: AI 추천 매장이 가장 많은 동(헬스장), 빈자리 1위(미용실·헬스장)
+const tryList = (d) => {
+  const by = Object.fromEntries(d.groups.map((g) => [g.key, g])), out = [];
+  const gym = by.gym, hair = by.hair, cafe = by.cafe;
+  if (gym) { const best = d.dong.filter((x) => x.g.gym).sort((a, b) => b.g.gym.ai - a.g.gym.ai)[0]; if (best) out.push({ code: best.code, name: best.name, g: gym }); }
+  for (const g of [hair, gym, cafe]) if (g?.open?.[0]) out.push({ code: g.open[0].code, name: g.open[0].name, g });
+  return out.slice(0, 4);
+};
 export function checkPage(d, href) {
   return `<main class="check">
 ${stale(d)}
@@ -129,6 +137,7 @@ ${stale(d)}
 <button type="submit" class="cta">확인하기</button>
 <button type="button" class="cta ghost locate">내 위치로 동네 찾기</button>
 </form>
+<p class="try"><span>예시로 보기</span>${tryList(d).map((t, i) => `<a class="chip${i ? '' : ' ai'}" href="${esc(href('check', '', `d=${t.code}&g=${t.g.key}`))}">${esc(t.name)} ${esc(t.g.word)}</a>`).join('')}</p>
 <div class="out" aria-live="polite"><noscript><p class="note">자바스크립트가 꺼져 있어요. <a href="${esc(href('home'))}#find">시·군·구 목록</a>에서 동네별 결과를 볼 수 있어요.</p></noscript></div>
 </main>`;
 }
@@ -165,7 +174,7 @@ ${stale(d)}
 <p class="eye">창업 빈자리 · ${esc(weekText(d.week))}</p>
 <h1>AI가 손님을 보낼 곳이<br><em>없는</em> 동네</h1>
 <p class="lead">같은 업종 가게는 많은데(수요), 가장 가까운 AI 추천 브랜드 매장은 2km 넘게 떨어진 동네예요. 이런 곳에선 손님이 AI에게 물어도 근처에 갈 곳을 듣지 못해요. AI가 꼽는 브랜드로 창업하거나, 내 가게를 AI에 알릴 기회예요.</p>
-<ul class="doors">${d.groups.filter((g) => g.open.length).map((g) => { const o = g.open[0]; return `<li><a href="${esc(href('open', g.key))}"><b>${esc(g.name)}</b><span>빈자리 ${g.open.length >= 60 ? '60곳 이상' : `${g.open.length}곳`} · 1위 ${esc(dongLabel(d, o))}: ${esc(g.word)} ${num(o.total)}곳, 가장 가까운 AI 추천 매장 ${o.near ?? '?'}km</span><i>${esc(g.word)} 빈자리 보기 →</i></a></li>`; }).join('')}</ul>
+<ol class="olist">${d.groups.filter((g) => g.open.length).sort((p, q) => (q.open[0].near ?? 0) - (p.open[0].near ?? 0)).map((g) => { const o = g.open[0]; return `<li><a href="${esc(href('open', g.key))}"><span class="on"><b>${esc(g.name)}</b><span>1위 ${esc(dongLabel(d, o))} · ${esc(g.word)} ${num(o.total)}곳 · 빈자리 ${g.open.length >= 60 ? '60곳 이상' : `${g.open.length}곳`}</span></span><span class="km"><b>${o.near ?? '?'}</b>km<small>가장 가까운<br>AI 추천 매장</small></span></a></li>`; }).join('')}</ol>
 </main>`;
 }
 export function openPage(d, g, href) {

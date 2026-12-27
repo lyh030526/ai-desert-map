@@ -134,3 +134,12 @@ a.chip:hover{background:#ffd0b3}
 /* 아주 좁은 폭(글꼴이 늦게 와도)에서는 메뉴가 다음 줄로 */
 .top{flex-wrap:wrap;row-gap:4px}.top nav{margin-left:auto}
 @media (max-width:560px){.top{flex-wrap:wrap}.top nav a{padding:10px 8px}}
+.who{margin-top:8px}
+.olist{list-style:none;margin:18px 0;padding:0;border-top:2px solid var(--ink)}
+.olist a{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;padding:16px 4px;border-bottom:1px solid var(--line);text-decoration:none}
+.olist .on{display:flex;flex-direction:column;gap:2px}.olist .on b{font-size:19px;font-weight:900}.olist .on span{font-size:14px;color:var(--mute)}
+.olist .km{text-align:right;font-weight:700;color:var(--ds-ink);line-height:1}.olist .km b{font:900 34px/1 var(--display);letter-spacing:-.04em}
+.olist .km small{display:block;font-size:13px;font-weight:400;color:var(--mute);margin-top:4px;line-height:1.3}
+.olist a:hover{background:var(--soft)}
+.try{display:flex;flex-wrap:wrap;align-items:center;gap:6px;max-width:560px;margin:16px 0}.try>span{font-size:14px;font-weight:700;color:var(--mute);flex-basis:100%}
+.chip.ai{background:var(--ai-soft)}a.chip.ai:hover{background:#cfdaff}
