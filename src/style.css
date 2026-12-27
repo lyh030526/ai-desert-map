@@ -469,3 +469,4 @@ ul.chips{list-style:none;padding:0}ul.chips .chip{background:var(--soft)}ul.chip
 .flinks a{display:inline-flex;min-height:44px;align-items:center;text-decoration:none;font-weight:700;font-size:14px}
 .flinks a:hover{text-decoration:underline}
 @media (max-width:600px){.endcta{padding:26px 20px}.endcta .cta{flex:1 1 100%}}
+.kmsg a{font-weight:900;white-space:nowrap}

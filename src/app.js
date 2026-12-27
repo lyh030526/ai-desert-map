@@ -68,11 +68,16 @@ async function storeMap(box, sgg, dong, g, top) {
   for (const [name, lon, lat, rank] of [...list].sort((a, b) => (a[3] && a[3] <= top) - (b[3] && b[3] <= top))) {
     const pos = new k.maps.LatLng(lat, lon), ai = rank && rank <= top, b = document.createElement('button');
     b.type = 'button'; b.className = `pin ${ai ? 'ai' : 'ds'}`; b.title = name; b.setAttribute('aria-label', name);
-    b.addEventListener('click', () => { msg.textContent = `${name} · ${rank ? `AI ${g.catName} 순위 ${names[rank]?.gRank ?? rank}위 ${names[rank]?.name ?? ''} 매장` : 'AI 순위에 없는 가게'}`; });
+    const url = `https://map.kakao.com/link/map/${encodeURIComponent(name.replace(/,/g, ' '))},${lat},${lon}`;
+    b.addEventListener('click', () => {
+      const a = document.createElement('a'); a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = '카카오맵에서 열기 →';
+      msg.replaceChildren(`${name} · ${rank ? `AI ${g.catName} 순위 ${names[rank]?.gRank ?? rank}위 ${names[rank]?.name ?? ''} 매장` : 'AI 순위에 없는 가게'} `, a);
+      window.open(url, '_blank', 'noopener'); // 누르면 바로 카카오맵 (막히면 위 링크로)
+    });
     new k.maps.CustomOverlay({ map, position: pos, content: b, yAnchor: 0.5 }); bounds.extend(pos);
   }
   map.relayout(); map.setBounds(bounds);
-  msg.textContent = `점을 누르면 가게 이름이 나와요. ${list.length}곳`;
+  msg.textContent = `점을 누르면 그 가게가 카카오맵에서 바로 열려요. ${list.length}곳`;
 }
 
 // 다시 올 이유: 이 기기에 지난 진단을 남겨 두고, 새 측정 주에 다시 열면 바뀐 점을 알려 준다
