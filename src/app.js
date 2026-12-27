@@ -191,6 +191,7 @@ function mountCheck() {
     try { await load(); picked = await locate(say); q.value = `${picked[1]} ${picked[0]}`; run(); } catch (e) { say(e.message); }
   });
   if (p.get('d') || p.get('r')) run();
+  else if (p.get('loc')) form.querySelector('.locate')?.click();
   else if (p.get('q')) { q.value = p.get('q'); q.dispatchEvent(new Event('input')); }
 }
 
@@ -418,3 +419,9 @@ function mountZoom() {
 }
 
 mountFind(); mountRegion(); mountCheck(); mountCompare(); mountVs(); mountQuiz(); mountList(); mountAge(); mountZoom();
+
+// 복사 단추 (진단 할 일의 소개 문장)
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-copy]'); if (!b) return;
+  try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = '복사했어요'; } catch { b.textContent = '복사하지 못했어요'; }
+});
