@@ -452,3 +452,20 @@ ul.chips{list-style:none;padding:0}ul.chips .chip{background:var(--soft)}ul.chip
 @media (min-width:720px){.mgrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media (min-width:900px){.wkgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;align-items:start}.wkgrid .wk h2{margin-top:28px}}
 .wk h2{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+/* ===== 첫 화면 끝: 진단 권유 ===== */
+.endcta{margin-top:48px;background:var(--ink);color:#fff;border-radius:22px;padding:32px 28px}
+.endcta .eye{color:#9ca2aa;margin:0}.endcta h2{color:#fff;font-size:clamp(26px,4vw,38px);line-height:1.2;margin:6px 0 10px;letter-spacing:-.03em}
+.endcta>p:not(.eye):not(.ctas){color:#c2c7ce;margin:0 0 18px}
+.endcta .ctas{display:flex;gap:8px;flex-wrap:wrap;margin:0}.endcta .cta{background:#fff;color:var(--ink);flex:0 1 auto;min-width:200px;justify-content:center}
+.endcta .cta.ghost{background:#2a3038;color:#fff}
+/* 업종 목록: 넓은 화면 2칸 */
+@media (min-width:900px){.glist{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}}
+/* ===== 바닥글 ===== */
+.ftop{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;padding-bottom:22px;margin-bottom:20px;border-bottom:1px solid #2f353d}
+.foot .logo{font-weight:900;font-size:18px;color:#fff;margin:0}.foot .logo span{background:#fff;color:var(--ink);padding:0 5px;border-radius:5px;margin:0 2px}
+.fnext{margin:6px 0 0;color:#c9cdd3}.fnext b{color:#fff}
+.flinks{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(2,minmax(0,auto));gap:4px 28px}
+@media (min-width:760px){.flinks{grid-template-columns:repeat(3,auto)}}
+.flinks a{display:inline-flex;min-height:44px;align-items:center;text-decoration:none;font-weight:700;font-size:14px}
+.flinks a:hover{text-decoration:underline}
+@media (max-width:600px){.endcta{padding:26px 20px}.endcta .cta{flex:1 1 100%}}

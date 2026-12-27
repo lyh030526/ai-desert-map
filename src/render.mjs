@@ -23,8 +23,10 @@ const stale = (d) => (d.error ? `<p class="stale" role="status">이번 주 새 A
 export function head(href, here = '') {
   return `<header class="top"><a class="logo" href="${esc(href('home'))}"><span>AI 추천</span><b>사막</b><span>지도</span></a><nav>${[['check', '<span class="lw">사장님 </span>진단'], ['open', '<span class="lw">창업 </span>빈자리']].map(([k, t]) => `<a href="${esc(href(k))}"${here === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav><details class="menu"><summary>목차</summary><div class="menu-p"><div class="menu-in"><form class="msearch" action="${esc(href('home'))}#find" role="search"><label for="mq">우리 동네 바로 찾기</label><div class="mrow"><input id="mq" name="q" type="search" autocomplete="off" placeholder="예: 역삼1동, 마포구"><button type="submit" class="cta">찾기</button></div></form><p class="menu-h">목차</p>${moreLinks(href, here)}</div></div></details></header>`;
 }
-export const foot = (d, href) => `<footer class="foot"><p class="src">${source(d)}</p>
-<p>AI 추천 브랜드 = GenRank.com이 AI 6곳에 매주 같은 질문을 던져 매긴 분야 순위 1~${d.top}위. 가게 = 상가정보에 그 업종으로 등록된 곳. 상호명이 브랜드 이름(별칭 포함)으로 시작하면 그 브랜드 매장으로 셉니다. <a href="${esc(href('about'))}">계산 방법</a></p></footer>`;
+export const foot = (d, href) => { const [y, m, dd] = d.week.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, dd + 7)); return `<footer class="foot"><div class="ftop"><div class="fbrand"><p class="logo">AI 추천 <span>사막</span> 지도</p><p class="fnext">매주 자동 갱신 · 다음 갱신 <b>${t.getUTCMonth() + 1}월 ${t.getUTCDate()}일</b></p></div>
+<ul class="flinks"><li><a href="${esc(href('check'))}">사장님 AI 진단</a></li><li><a href="${esc(href('open'))}">창업 빈자리</a></li><li><a href="${esc(href('week'))}">이번 주 순위 변동</a></li><li><a href="${esc(href('gap'))}">AI가 모르는 브랜드</a></li><li><a href="${esc(href('sido'))}">시·도 순위</a></li><li><a href="${esc(href('quiz'))}">AI 추천 퀴즈</a></li></ul></div>
+<p class="src">${source(d)}</p>
+<p>AI 추천 브랜드 = GenRank.com이 AI 6곳에 매주 같은 질문을 던져 매긴 분야 순위 1~${d.top}위. 가게 = 상가정보에 그 업종으로 등록된 곳. 상호명이 브랜드 이름(별칭 포함)으로 시작하면 그 브랜드 매장으로 셉니다. <a href="${esc(href('about'))}">계산 방법</a></p></footer>`; };
 
 // 지도 그림 + 범례 (그림은 빌드 때 상가 좌표로 그린 PNG)
 export const mapFig = (g, href, big = false) => {
@@ -78,7 +80,7 @@ ${mapFig(gym, href, true)}
 <section class="groups"><h2>업종마다 AI 추천 비율</h2><p class="sub">${G.length}개 업종 ${num(allStores)}곳 중 AI 추천 ${num(allAi)}곳(${pct(allAi / allStores)}). 낮은 순서예요.</p>
 <ol class="glist">${lowest.map((g) => `<li><a href="${esc(href('g', g.key))}"><b>${esc(g.name)}</b><span class="v">${pct(g.share)}</span>${bar(g.share)}<span class="t">${num(g.total)}곳 중 ${num(g.ai)}곳 · 사막 동네 ${pct(g.dongs ? g.deserts / g.dongs : 0, 0)}</span></a></li>`).join('')}</ol>
 </section>
-
+<section class="endcta"><p class="eye">내 가게 확인</p><h2>손님이 AI에게 물으면<br>우리 가게가 나올까요?</h2><p>동네와 업종만 고르면 AI가 대신 추천하는 가게와 할 일을 보여 드려요. 가입 없이 바로.</p><p class="ctas"><a class="cta" href="${esc(href('check'))}">우리 가게 AI 진단 →</a><a class="cta ghost" href="${esc(href('quiz'))}">AI 추천 퀴즈 풀기</a></p></section>
 </main>`;
 }
 
