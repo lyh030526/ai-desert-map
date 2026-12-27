@@ -492,8 +492,9 @@ ${row('시·군·구', `<b>${num(Object.keys(A.sgg).length)}</b><small>곳</smal
 ${row('AI 답변 언급률', A.inc != null ? `<b>${pct(A.inc, 0)}</b>` : '-', B.inc != null ? `<b>${pct(B.inc, 0)}</b>` : '-')}
 </tbody></table>
 <div class="vsx"><p><b>둘 다 있는 시·군·구 ${num(both.length)}곳</b> · A만 ${num(onlyA.length)}곳 · B만 ${num(onlyB.length)}곳</p>
+${both.length ? `<h3>둘 다 있는 곳 (매장 많은 순)</h3><ul class="chips">${both.sort((a, b) => (A.sgg[b] + B.sgg[b]) - (A.sgg[a] + B.sgg[a])).slice(0, 8).map((c) => `<li class="chip">${esc(sggName[c] ?? c)} <small>A ${num(A.sgg[c])} · B ${num(B.sgg[c])}</small></li>`).join('')}</ul>` : ''}
 ${onlyA.length ? `<h3>A만 있는 곳 (매장 많은 순)</h3><ul class="chips">${list(onlyA, A)}</ul>` : ''}
-${onlyB.length ? `<h3>B만 있는 곳</h3><ul class="chips">${list(onlyB, B)}</ul>` : ''}</div>
+${onlyB.length ? `<h3>B만 있는 곳 (매장 많은 순)</h3><ul class="chips">${list(onlyB, B)}</ul>` : ''}</div>
 <p class="act"><a class="pill" href="#" data-ba>A 브랜드 화면</a> <a class="pill" href="#" data-bb>B 브랜드 화면</a></p></div>`;
 }
 
