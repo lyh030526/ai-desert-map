@@ -15,12 +15,17 @@ const href = (kind, arg = '', q = '') => {
 fs.rmSync('dist', { recursive: true, force: true });
 fs.mkdirSync('dist/img', { recursive: true }); fs.mkdirSync('dist/data/r', { recursive: true });
 
-// 1. 점 지도: 칸마다 가게 수만큼 크기, AI 추천 매장이 있으면 파랑, 없으면 모래색
+// 1. 점 지도: 칸마다 가게 수만큼 크기, AI 추천 매장이 있으면 검정, 없으면 회색
 const CELL = 0.03, W = 760;
+// 땅 모양: 어느 업종이든 가게가 있는 칸을 옅은 회색으로 먼저 깐다
+const land = new Set(d.groups.flatMap((g) => g.grid.map(([x, y]) => `${x},${y}`)));
+const CITY = [['서울', 126.98, 37.57], ['인천', 126.62, 37.45, 1], ['강릉', 128.9, 37.75], ['청주', 127.49, 36.64], ['대전', 127.38, 36.35], ['전주', 127.15, 35.82], ['대구', 128.6, 35.87], ['광주', 126.85, 35.16, 1], ['울산', 129.31, 35.54], ['부산', 129.07, 35.18], ['제주', 126.53, 33.5]];
 for (const g of d.groups) {
   const P = projector(W), c = new Canvas(W, P.h, '#ffffff'), max = Math.max(1, ...g.grid.map((x) => x[2]));
   const r = (t) => 2.4 + 6 * Math.sqrt(t / max);
-  for (const [x, y, t, a] of g.grid) if (!a) { const [px, py] = P.xy((x + 0.5) * CELL, (y + 0.5) * CELL); c.dot(px, py, r(t), '#a4a8ae', 0.9); }
+  for (const k of land) { const [x, y] = k.split(',').map(Number), [px, py] = P.xy((x + 0.5) * CELL, (y + 0.5) * CELL); c.dot(px, py, 3.2, '#eff1f3', 1); }
+  g.labels = CITY.map(([n, lon, lat, l]) => { const [px, py] = P.xy(lon, lat); return { n, l, x: +(px / W * 100).toFixed(1), y: +(py / P.h * 100).toFixed(1) }; });
+  for (const [x, y, t, a] of g.grid) if (!a) { const [px, py] = P.xy((x + 0.5) * CELL, (y + 0.5) * CELL); c.dot(px, py, r(t), '#8e939a', 0.95); }
   for (const [x, y, t, a] of g.grid) if (a) { const [px, py] = P.xy((x + 0.5) * CELL, (y + 0.5) * CELL); c.dot(px, py, r(t), '#111418', 1); }
   fs.writeFileSync(`dist/img/map-${g.key}.png`, c.png());
   g.mapH = P.h;

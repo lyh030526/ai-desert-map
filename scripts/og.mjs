@@ -17,7 +17,7 @@ h1 em{font-style:normal;text-decoration:underline;text-decoration-thickness:6px;
 .r{background:#fff;box-shadow:inset 3px 0 0 #111418;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px}
 .r img{max-height:560px;max-width:400px;width:auto;height:auto}.k{font-size:19px;color:#4a5260;margin-top:6px}.k i{display:inline-block;width:14px;height:14px;border-radius:50%;margin:0 6px 0 14px;vertical-align:-1px}
 </style></head><body><div class="l"><div><p class="eye">${eye}</p><h1>${title}</h1></div><p class="ln">${line}</p><p class="f"><b>AI 추천 사막 지도</b><span>출처: GenRank.com · 공공데이터포털 · ${weekText(d.week)}</span></p></div>
-<div class="r"><img src="${img(g.key)}"><p class="k"><i style="background:#111418"></i>AI 추천 있음<i style="background:#a4a8ae"></i>AI 추천 없음</p></div></body></html>`;
+<div class="r"><img src="${img(g.key)}"><p class="k"><i style="background:#111418"></i>AI 추천 있음<i style="background:#8e939a"></i>AI 추천 없음</p></div></body></html>`;
 
 const gym = d.groups.find((g) => g.key === 'gym') ?? d.groups[0];
 const jobs = [['home', page(gym, `AI에게 "${gym.ask}"라고 물으면`, `AI 추천 ${gym.word},<br>우리 동네엔 <em>없을</em> 수도`, `전국 ${gym.word} ${num(gym.total)}곳 중 AI가 꼽는 곳 <b>${pct(gym.share)}</b>. ${josa(gym.word, '이', '가')} 있는 동네 <b>${pct(gym.deserts / gym.dongs, 0)}</b>는 AI 추천 사막`)]];
