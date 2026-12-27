@@ -18,10 +18,10 @@ fs.mkdirSync('dist/img', { recursive: true }); fs.mkdirSync('dist/data/r', { rec
 // 1. 점 지도: 칸마다 가게 수만큼 크기, AI 추천 매장이 있으면 파랑, 없으면 모래색
 const CELL = 0.03, W = 760;
 for (const g of d.groups) {
-  const P = projector(W), c = new Canvas(W, P.h, '#f6f0e4'), max = Math.max(1, ...g.grid.map((x) => x[2]));
+  const P = projector(W), c = new Canvas(W, P.h, '#ffffff'), max = Math.max(1, ...g.grid.map((x) => x[2]));
   const r = (t) => 2.4 + 6 * Math.sqrt(t / max);
-  for (const [x, y, t, a] of g.grid) if (!a) { const [px, py] = P.xy((x + 0.5) * CELL, (y + 0.5) * CELL); c.dot(px, py, r(t), '#d29a2c', 0.9); }
-  for (const [x, y, t, a] of g.grid) if (a) { const [px, py] = P.xy((x + 0.5) * CELL, (y + 0.5) * CELL); c.dot(px, py, r(t), '#1f4fd6', 0.92); }
+  for (const [x, y, t, a] of g.grid) if (!a) { const [px, py] = P.xy((x + 0.5) * CELL, (y + 0.5) * CELL); c.dot(px, py, r(t), '#ff6b1a', 0.85); }
+  for (const [x, y, t, a] of g.grid) if (a) { const [px, py] = P.xy((x + 0.5) * CELL, (y + 0.5) * CELL); c.dot(px, py, r(t), '#1747e6', 0.95); }
   fs.writeFileSync(`dist/img/map-${g.key}.png`, c.png());
   g.mapH = P.h;
 }
@@ -35,8 +35,8 @@ const paths = [];
 const doc = ({ title, desc }, path, body, here, og = 'og-home.png') => `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(site + path)}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="AI 추천 사막 지도"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(site + path)}"><meta property="og:image" content="${esc(`${site}/img/${og}`)}"><meta name="twitter:card" content="summary_large_image">
-<meta name="theme-color" content="#f6f0e4"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='5' cy='8' r='3' fill='%23d29a2c'/%3E%3Ccircle cx='11' cy='8' r='3' fill='%231f4fd6'/%3E%3C/svg%3E">
-<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;700&display=swap">
+<meta name="theme-color" content="#111418"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='5' cy='8' r='3' fill='%23ff6b1a'/%3E%3Ccircle cx='11' cy='8' r='3' fill='%231747e6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap">
 <link rel="stylesheet" href="${base}/style.css?v=${VER}"><meta name="data" content="${base}/data/">${HAS_MAP ? '<meta name="map" content="on">' : ''}</head>
 <body>${head(href, here)}${body}${foot(d, href)}<script type="module" src="${base}/app.js?v=${VER}"></script></body></html>`;
 const out = (path, html) => { fs.mkdirSync(`dist${path}`, { recursive: true }); fs.writeFileSync(`dist${path}index.html`, html); paths.push(path); };

@@ -30,7 +30,7 @@ export const mapFig = (g, href, big = false) => `<figure class="map${big ? ' big
 <figcaption><span class="lg"><span class="k ai"></span>AI 추천 ${esc(g.word)} 있음</span><span class="lg"><span class="k ds"></span>${esc(josa(g.word, '은', '는'))} 있는데 AI 추천은 없음</span><span class="n">한 점 = 약 3km 칸, 클수록 가게가 많음 · 울릉도는 옮겨 그림</span></figcaption></figure>`;
 
 // 업종 한 줄 요약 (첫 화면 목록과 지역 화면에서 씀)
-const bar = (share) => `<span class="bar" aria-hidden="true"><i style="width:${Math.max(1.5, Math.min(100, share * 100 * 4))}%"></i></span>`;
+const bar = (share) => `<span class="bar" aria-hidden="true"><i style="width:${Math.max(1.5, Math.min(100, share * 100))}%"></i></span>`;
 
 // 브랜드 화면 예시로 쓸 "AI 1위인데 매장이 없는 큰 지역이 가장 많은" 브랜드
 const top1 = (G) => G.flatMap((g) => g.brands.slice(0, 1).filter((b) => b.stores > 0).map((b) => ({ ...b, g }))).sort((a, b) => (b.bigN - b.bigHas) / (b.bigN || 1) - (a.bigN - a.bigHas) / (a.bigN || 1))[0];
@@ -47,6 +47,7 @@ ${stale(d)}
 <p class="eye">AI에게 "${esc(gym.ask)}"라고 물으면</p>
 <h1>AI가 추천하는 ${esc(gym.word)},<br>우리 동네엔 <em>없을</em> 수도 있어요</h1>
 <p class="lead">전국 ${esc(gym.word)} <b>${num(gym.total)}곳</b> 중 AI가 1~${d.top}위로 꼽는 브랜드 매장은 <b>${num(gym.ai)}곳(${pct(gym.share)})</b>. ${esc(josa(gym.word, '이', '가'))} ${d.min}곳 이상 있는 동네 ${num(gym.dongs)}곳 중 <b>${num(gym.deserts)}곳(${pct(gym.deserts / gym.dongs, 0)})</b>은 AI가 추천하는 곳이 하나도 없는 <b>AI 추천 사막</b>이에요.</p>
+<div class="split" aria-label="전국 ${esc(gym.word)} 중 AI 추천 비율"><p class="a"><b>${pct(gym.share)}</b>AI가 꼽는 브랜드 매장</p><p class="o"><b>${pct(1 - gym.share)}</b>AI 답변에 안 나오는 ${esc(gym.word)}</p>${bar(gym.share)}</div>
 <div class="ctas"><a class="cta" href="${esc(href('check'))}">사장님: 우리 가게 AI 진단</a><a class="cta ghost" href="${esc(href('open'))}">창업: AI 추천 빈자리 찾기</a></div>
 ${mapFig(gym, href, true)}
 </section>
