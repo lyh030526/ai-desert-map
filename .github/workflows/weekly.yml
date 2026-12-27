@@ -1,0 +1,41 @@
+# 매일 GenRank.com 새 측정 주를 확인하고, 바뀌었으면 AI 순위를 받아 다시 계산해 GitHub Pages에 올린다.
+name: weekly
+on:
+  schedule: [{ cron: '17 1 * * *' }] # 매일 10시 17분(KST)
+  push: { branches: [main] }
+  workflow_dispatch:
+permissions: { contents: write, pages: write, id-token: write }
+concurrency: { group: weekly, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20 }
+      - name: GenRank.com AI 순위 받기 (키는 저장소 비밀값에만)
+        env: { GENRANK_API_KEY: '${{ secrets.GENRANK_API_KEY }}' }
+        run: node scripts/fetch.mjs --budget 150
+      - name: 상가정보와 맞춰 계산
+        run: node scripts/match.mjs
+      - name: 사이트 만들기
+        env: { SITE_URL: 'https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}' }
+        run: node scripts/build.mjs
+      - name: 검사
+        env: { GENRANK_API_KEY: '${{ secrets.GENRANK_API_KEY }}' }
+        run: npm test
+      - name: 새 데이터 저장
+        if: github.event_name != 'pull_request'
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/raw data/result.json
+          git diff --cached --quiet || (git commit -m "AI 순위 갱신 $(date -u +%F)" && git pull --rebase origin main && git push)
+      - uses: actions/upload-pages-artifact@v3
+        with: { path: dist }
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment: { name: github-pages, url: '${{ steps.d.outputs.page_url }}' }
+    steps:
+      - id: d
+        uses: actions/deploy-pages@v4

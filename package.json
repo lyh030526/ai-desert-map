@@ -1,0 +1,13 @@
+{
+  "name": "ai-desert-map",
+  "private": true,
+  "type": "module",
+  "description": "AI 추천 사막 지도: GenRank.com AI 순위 × 공공데이터포털 상가정보",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "fetch": "node scripts/fetch.mjs",
+    "match": "node scripts/match.mjs",
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/*.test.mjs"
+  }
+}

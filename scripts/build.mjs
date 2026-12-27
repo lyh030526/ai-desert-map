@@ -1,0 +1,66 @@
+// data/result.json → dist/ 정적 사이트 (패키지 없음)
+//   SITE_URL=https://lyh030526.github.io/ai-desert-map node scripts/build.mjs
+import fs from 'node:fs'; import crypto from 'node:crypto';
+import { home, groupPage, regionPage, checkPage, aboutPage, meta, head, foot, esc } from '../src/render.mjs';
+import { aliasesOf } from '../src/brand.mjs';
+import { Canvas, projector } from './png.mjs';
+
+const d = JSON.parse(fs.readFileSync('data/result.json'));
+d.error = fs.existsSync('data/raw/last-error.txt');
+const site = (process.env.SITE_URL || 'http://localhost:4173').replace(/\/$/, ''), base = new URL(site).pathname.replace(/\/$/, '');
+const href = (kind, arg = '', q = '') => {
+  const p = { home: '/', g: `/g/${arg}/`, r: `/r/${arg}/`, check: '/check/', about: '/about/', img: `/img/${arg}` }[kind];
+  return `${base}${p}${q ? `?${q}` : ''}`;
+};
+fs.rmSync('dist', { recursive: true, force: true });
+fs.mkdirSync('dist/img', { recursive: true }); fs.mkdirSync('dist/data/r', { recursive: true });
+
+// 1. 점 지도: 칸마다 가게 수만큼 크기, AI 추천 매장이 있으면 파랑, 없으면 모래색
+const CELL = 0.03, W = 760;
+for (const g of d.groups) {
+  const P = projector(W), c = new Canvas(W, P.h, '#f6f0e4'), max = Math.max(1, ...g.grid.map((x) => x[2]));
+  const r = (t) => 2.4 + 6 * Math.sqrt(t / max);
+  for (const [x, y, t, a] of g.grid) if (!a) { const [px, py] = P.xy((x + 0.5) * CELL, (y + 0.5) * CELL); c.dot(px, py, r(t), '#d29a2c', 0.9); }
+  for (const [x, y, t, a] of g.grid) if (a) { const [px, py] = P.xy((x + 0.5) * CELL, (y + 0.5) * CELL); c.dot(px, py, r(t), '#1f4fd6', 0.92); }
+  fs.writeFileSync(`dist/img/map-${g.key}.png`, c.png());
+  g.mapH = P.h;
+}
+
+// 2. 페이지
+const css = fs.readFileSync('src/style.css', 'utf8');
+const VER = crypto.createHash('sha1').update(css + fs.readFileSync('src/app.js') + fs.readFileSync('src/render.mjs') + fs.readFileSync('src/brand.mjs')).digest('hex').slice(0, 8);
+const paths = [];
+const doc = ({ title, desc }, path, body, here, og = 'og-home.png') => `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(site + path)}">
+<meta property="og:type" content="website"><meta property="og:site_name" content="AI 추천 사막 지도"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(site + path)}"><meta property="og:image" content="${esc(`${site}/img/${og}`)}"><meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#f6f0e4"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='5' cy='8' r='3' fill='%23d29a2c'/%3E%3Ccircle cx='11' cy='8' r='3' fill='%231f4fd6'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;700&display=swap">
+<link rel="stylesheet" href="${base}/style.css?v=${VER}"><meta name="data" content="${base}/data/"></head>
+<body>${head(href, here)}${body}${foot(d, href)}<script type="module" src="${base}/app.js?v=${VER}"></script></body></html>`;
+const out = (path, html) => { fs.mkdirSync(`dist${path}`, { recursive: true }); fs.writeFileSync(`dist${path}index.html`, html); paths.push(path); };
+
+out('/', doc(meta('home', d), '/', home(d, href), 'home'));
+for (const g of d.groups) out(`/g/${g.key}/`, doc(meta('g', d, g), `/g/${g.key}/`, groupPage(d, g, href), '', fs.existsSync(`public/og/g-${g.key}.png`) ? `og-g-${g.key}.png` : 'og-home.png'));
+for (const s of d.sgg) out(`/r/${s.code}/`, doc(meta('r', d, s), `/r/${s.code}/`, regionPage(d, s, href)));
+out('/check/', doc(meta('check', d), '/check/', checkPage(d, href), 'check'));
+out('/about/', doc(meta('about', d), '/about/', aboutPage(d, href)));
+fs.writeFileSync('dist/404.html', doc({ title: '페이지를 찾을 수 없어요 | AI 추천 사막 지도', desc: '주소가 바뀌었거나 없는 페이지예요.' }, '/404.html', `<main class="about"><h1>페이지를 찾을 수 없어요</h1><p>주소가 바뀌었거나 없는 동네예요. <a href="${esc(href('home'))}#find">우리 동네 찾기</a>로 다시 찾아 주세요.</p></main>`).replace('<meta name="description"', '<meta name="robots" content="noindex"><meta name="description"'));
+
+// 3. 브라우저가 쓰는 작은 데이터: 동네 이름 목록, 시군구마다 동 데이터, 업종과 브랜드 이름표
+const places = [...d.sgg.map((s) => [s.name, s.sido, s.code, '']), ...d.dong.map((x) => { const s = d.sgg.find((y) => y.code === x.sgg); return [x.name, `${s?.sido ?? ''} ${s?.name ?? ''}`, x.sgg, x.code]; })];
+fs.writeFileSync('dist/data/places.json', JSON.stringify(places));
+for (const s of d.sgg) fs.writeFileSync(`dist/data/r/${s.code}.json`, JSON.stringify({ code: s.code, name: s.name, sido: s.sido, g: s.g, dong: d.dong.filter((x) => x.sgg === s.code) }));
+const raw = (id) => (fs.existsSync(`data/raw/ent-${id}.json`) ? JSON.parse(fs.readFileSync(`data/raw/ent-${id}.json`)).entity : null);
+fs.writeFileSync('dist/data/groups.json', JSON.stringify({ week: d.week, top: d.top, groups: d.groups.map((g) => ({ key: g.key, name: g.name, word: g.word, ask: g.ask, cat: g.cat, catName: g.catName,
+  brands: g.brands.map((b) => ({ slug: b.slug, name: b.name, rank: b.rank, gRank: b.gRank, tags: aliasesOf({ name: b.name, ent: raw(b.id) }) })) })) }));
+
+// 4. 정적 파일
+fs.writeFileSync('dist/style.css', css);
+fs.writeFileSync('dist/app.js', fs.readFileSync('src/app.js', 'utf8').replace(/from '\.\/(render|brand)\.mjs'/g, (m, n) => `from './${n}.mjs?v=${VER}'`));
+for (const f of ['render.mjs', 'brand.mjs']) fs.copyFileSync(`src/${f}`, `dist/${f}`);
+if (fs.existsSync('public/og')) for (const f of fs.readdirSync('public/og')) fs.copyFileSync(`public/og/${f}`, `dist/img/og-${f}`);
+if (!fs.existsSync('dist/img/og-home.png')) fs.copyFileSync('dist/img/map-gym.png', 'dist/img/og-home.png');
+fs.writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`);
+fs.writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((p) => `<url><loc>${esc(site + encodeURI(p))}</loc><lastmod>${d.week ?? ''}</lastmod></url>`).join('')}</urlset>\n`);
+fs.writeFileSync('dist/.nojekyll', '');
+console.log(`dist/ ${paths.length}쪽`);
