@@ -532,3 +532,8 @@ ul.chips{list-style:none;padding:0}ul.chips .chip{background:var(--soft)}ul.chip
 .ptab .ab button{min-width:44px;min-height:44px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:10px;font:inherit;font-weight:900;cursor:pointer}
 .ptab .ab button.on{background:var(--ink);color:#fff}
 @media (max-width:480px){.ptab{font-size:14px}.ptab td,.ptab tbody th{padding:6px 4px}.ptab td small{display:block}}
+.ptab .dn{all:unset;cursor:pointer;display:inline-flex;align-items:center;min-height:44px;font-weight:900;text-decoration:underline;text-underline-offset:3px}
+.ptab .dn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.ptab .dn[data-on=A]::after,.ptab .dn[data-on=B]::after{content:attr(data-on);margin-left:8px;background:var(--ink);color:#fff;border-radius:6px;padding:1px 7px;font-size:13px;text-decoration:none}
+.pick.act input{outline:2px solid var(--ink);outline-offset:0;background:#fff}
+.pick.act label::after{content:" · 표에서 동 이름을 누르세요";font-weight:400;color:var(--ds-ink)}

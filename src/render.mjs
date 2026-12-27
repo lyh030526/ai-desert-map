@@ -310,12 +310,12 @@ export function comparePage(d, href) {
 <div class="pick"><label for="ca">동네 A</label><input id="ca" name="a" type="search" autocomplete="off" placeholder="예: 역삼1동" data-side="a"><ul class="hits" hidden></ul></div>
 <div class="pick"><label for="cb">동네 B</label><input id="cb" name="b" type="search" autocomplete="off" placeholder="예: 송도1동" data-side="b"><ul class="hits" hidden></ul></div>
 </form>
-<section class="cpick" aria-labelledby="cph"><h2 id="cph">표에서 고르기</h2><p class="sub">시·도와 시·군·구를 고르면 그 안의 동이 표로 나와요. 동마다 <b>A</b>나 <b>B</b>를 누르면 그 동네로 비교해요.</p>
+<section class="cpick" aria-labelledby="cph"><h2 id="cph">표에서 고르기</h2><p class="sub">시·도와 시·군·구를 고르면 그 안의 동이 표로 나와요. <b>동네 A</b>나 <b>동네 B</b> 칸을 누른 뒤 표에서 동 이름을 누르면 그 칸에 들어가요.</p>
 <div class="psel"><label for="ps">시·도</label><select id="ps">${[...new Set([...d.sgg].sort((x, y) => x.code.localeCompare(y.code)).map((x) => x.sido))].map((x) => `<option${x === '서울특별시' ? ' selected' : ''}>${esc(x)}</option>`).join('')}</select>
 <label for="pg">시·군·구</label><select id="pg">${d.sgg.filter((x) => x.sido === '서울특별시').map((x) => `<option value="${x.code}"${x.code === '11680' ? ' selected' : ''}>${esc(x.name)}</option>`).join('')}</select>
 <label for="pk">업종</label><select id="pk"><option value="">12개 업종 모두</option>${d.groups.map((g) => `<option value="${esc(g.key)}">${esc(g.name)}</option>`).join('')}</select></div>
 <p class="pcount" role="status"></p>
-<div class="tw ptw"><table class="ptab"><thead><tr><th scope="col">동</th><th scope="col">가게</th><th scope="col">AI 추천 비율</th><th scope="col">고르기</th></tr></thead><tbody></tbody></table></div>
+<div class="tw ptw"><table class="ptab"><thead><tr><th scope="col">동</th><th scope="col">가게</th><th scope="col">AI 추천 비율</th></tr></thead><tbody></tbody></table></div>
 </section>
 <p class="try"><span>예시로 보기</span>${(() => { const ds = d.dong; const f = (n) => ds.find((x) => x.name === n); const pairs = [['역삼1동', '송도1동'], ['서교동', '청담동']].map(([a, b]) => [f(a), f(b)]).filter(([a, b]) => a && b); return pairs.map(([a, b]) => `<a class="chip" href="${esc(href('compare', '', `a=${a.code}&b=${b.code}`))}">${esc(a.name)} vs ${esc(b.name)}</a>`).join(''); })()}</p>
 <div class="out" aria-live="polite"><noscript><p class="note">자바스크립트가 꺼져 있어요. <a href="${esc(href('list'))}">시·군·구 표</a>에서 동네별 결과를 볼 수 있어요.</p></noscript></div>

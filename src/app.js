@@ -258,18 +258,20 @@ function mountCompare() {
   // 표에서 고르기: 시·도 → 시·군·구 → 그 안의 동 표, 줄마다 A·B 단추
   const ps = document.getElementById('ps'), pg = document.getElementById('pg'), pk = document.getElementById('pk'), tb = document.querySelector('.ptab tbody'), pc = document.querySelector('.pcount');
   let rr = null;
-  const mark = () => { for (const b of tb.querySelectorAll('button')) { const on = pick[b.dataset.s]?.[3] === b.dataset.c; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } };
+  let act = 'a';
+  const mark = () => { for (const b of tb.querySelectorAll('button')) { const s2 = pick.a?.[3] === b.dataset.c ? 'A' : pick.b?.[3] === b.dataset.c ? 'B' : ''; b.dataset.on = s2; } for (const i of form.querySelectorAll('input')) i.closest('.pick').classList.toggle('act', i.dataset.side === act); };
+  for (const i of form.querySelectorAll('input')) i.addEventListener('focus', () => { act = i.dataset.side; mark(); });
   const table = () => {
     if (!rr) return; const k = pk.value;
     const rows = rr.dong.map((x) => { const cs = k ? [x.g?.[k]] : Object.values(x.g ?? {}); const t = cs.reduce((s, c) => s + (c?.total ?? 0), 0), a = cs.reduce((s, c) => s + (c?.ai ?? 0), 0); return { x, t, a }; }).filter((r) => r.t > 0).sort((p1, p2) => p1.x.name.localeCompare(p2.x.name, 'ko'));
-    tb.innerHTML = rows.map(({ x, t, a }) => `<tr><th scope="row">${esc(x.name)}</th><td>${t.toLocaleString('ko-KR')}</td><td><b>${t ? (a / t * 100).toFixed(1) : 0}%</b><small> ${a.toLocaleString('ko-KR')}곳</small>${k && t >= 3 && !a ? '<span class="dz">사막</span>' : ''}</td><td class="ab"><button type="button" data-s="a" data-c="${esc(x.code)}" aria-label="${esc(x.name)}을 A로">A</button><button type="button" data-s="b" data-c="${esc(x.code)}" aria-label="${esc(x.name)}을 B로">B</button></td></tr>`).join('');
+    tb.innerHTML = rows.map(({ x, t, a }) => `<tr><th scope="row"><button type="button" class="dn" data-c="${esc(x.code)}">${esc(x.name)}</button></th><td>${t.toLocaleString('ko-KR')}</td><td><b>${t ? (a / t * 100).toFixed(1) : 0}%</b><small> ${a.toLocaleString('ko-KR')}곳</small>${k && t >= 3 && !a ? '<span class="dz">사막</span>' : ''}</td></tr>`).join('');
     pc.textContent = `${rr.sido} ${rr.name} · 동 ${rows.length}곳`; mark();
   };
   const loadSgg = async () => { try { await load(); rr = await get(`r/${pg.value}.json`, (t) => { pc.textContent = t; }); table(); } catch { pc.textContent = '이 지역 데이터를 불러오지 못했어요. 잠시 뒤 다시 해 주세요.'; } };
   if (ps) {
     ps.addEventListener('change', async () => { try { await load(); } catch { pc.textContent = '동네 목록을 불러오지 못했어요.'; return; } pg.innerHTML = places.filter((x) => !x[3] && x[1] === ps.value).map((x) => `<option value="${esc(x[2])}">${esc(x[0])}</option>`).join(''); loadSgg(); });
     pg.addEventListener('change', loadSgg); pk.addEventListener('change', table);
-    tb.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const side = b.dataset.s; pick[side] = places.find((x) => x[3] === b.dataset.c); if (!pick[side]) return; form[side].value = `${pick[side][1]} ${pick[side][0]}`; mark(); if (pick.a && pick.b) { run(); out.scrollIntoView({ behavior: 'smooth', block: 'start' }); } else say(`${pick[side][0]}을(를) ${side.toUpperCase()}로 골랐어요. 이제 ${side === 'a' ? 'B' : 'A'}를 골라 주세요.`); });
+    tb.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const side = act; pick[side] = places.find((x) => x[3] === b.dataset.c); if (!pick[side]) return; form[side].value = `${pick[side][1]} ${pick[side][0]}`; const other = side === 'a' ? 'b' : 'a'; if (pick.a && pick.b) { mark(); run(); out.scrollIntoView({ behavior: 'smooth', block: 'start' }); } else { act = other; mark(); say(`${pick[side][0]}을(를) 동네 ${side.toUpperCase()}에 넣었어요. 이제 동네 ${other.toUpperCase()}로 쓸 동을 표에서 눌러 주세요.`); } });
     loadSgg();
   }
   form.addEventListener('submit', (e) => e.preventDefault());
