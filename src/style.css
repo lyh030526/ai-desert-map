@@ -131,3 +131,6 @@ a.chip:hover{background:#ffd0b3}
 .cta.ghost{margin:0;padding:0 20px;border-radius:8px;background:#fff}
 @media (max-width:560px){.ctas .cta,.next .cta{max-width:none}}
 .ctas{align-items:stretch}
+/* 아주 좁은 폭(글꼴이 늦게 와도)에서는 메뉴가 다음 줄로 */
+.top{flex-wrap:wrap;row-gap:4px}.top nav{margin-left:auto}
+@media (max-width:560px){.top{flex-wrap:wrap}.top nav a{padding:10px 8px}}
