@@ -21,7 +21,7 @@ export const source = (d) => `${ext(`${GEN}/ko-kr`, '출처: GenRank.com')} AI �
 const stale = (d) => (d.error ? `<p class="stale" role="status">이번 주 새 AI 순위를 받지 못했어요. ${esc(weekText(d.week))} 측정으로 보여 드려요.</p>` : '');
 
 export function head(href, here = '') {
-  return `<header class="top"><a class="logo" href="${esc(href('home'))}"><span>AI 추천</span><b>사막</b><span>지도</span></a><nav>${[['home', '지도'], ['check', '<span class="lw">사장님 </span>진단'], ['open', '<span class="lw">창업 </span>빈자리']].map(([k, t]) => `<a href="${esc(href(k))}"${here === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></header>`;
+  return `<header class="top"><a class="logo" href="${esc(href('home'))}"><span>AI 추천</span><b>사막</b><span>지도</span></a><nav>${[['check', '<span class="lw">사장님 </span>진단'], ['open', '<span class="lw">창업 </span>빈자리']].map(([k, t]) => `<a href="${esc(href(k))}"${here === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav><details class="menu"><summary>목차</summary><div class="menu-p"><div class="menu-in"><p class="menu-h">목차</p>${moreLinks(href, here)}</div></div></details></header>`;
 }
 export const foot = (d, href) => `<footer class="foot"><p class="src">${source(d)}</p>
 <p>AI 추천 브랜드 = GenRank.com이 AI 6곳에 매주 같은 질문을 던져 매긴 분야 순위 1~${d.top}위. 가게 = 상가정보에 그 업종으로 등록된 곳. 상호명이 브랜드 이름(별칭 포함)으로 시작하면 그 브랜드 매장으로 셉니다. <a href="${esc(href('about'))}">계산 방법</a></p></footer>`;
@@ -66,7 +66,6 @@ ${mapFig(gym, href, true)}
 <section class="groups"><h2>업종마다 AI 추천 비율</h2><p class="sub">${G.length}개 업종 ${num(allStores)}곳 중 AI 추천 ${num(allAi)}곳(${pct(allAi / allStores)}). 낮은 순서예요.</p>
 <ol class="glist">${lowest.map((g) => `<li><a href="${esc(href('g', g.key))}"><b>${esc(g.name)}</b><span class="v">${pct(g.share)}</span>${bar(g.share)}<span class="t">${num(g.total)}곳 중 ${num(g.ai)}곳 · 사막 동네 ${pct(g.dongs ? g.deserts / g.dongs : 0, 0)}</span></a></li>`).join('')}</ol>
 </section>
-<section class="moresec" id="toc"><h2>목차</h2>${moreLinks(href)}</section>
 <section class="find" id="find"><h2>우리 동네 찾기</h2>
 <form class="search" action="${esc(href('check'))}" role="search"><label for="q">시·군·구나 동 이름</label><input id="q" name="q" type="search" autocomplete="off" placeholder="예: 마포구, 청송군, 역삼1동" enterkeyhint="search"><button type="submit">찾기</button></form>
 <p class="loc"><button type="button" class="pill locate">내 위치로 찾기</button></p>
@@ -227,7 +226,7 @@ const TOC = [
   ['브랜드', [['gap', 'AI가 모르는 큰 브랜드', '매장은 많은데 AI엔 없음'], ['site', 'AI를 막아 놓은 브랜드', '홈페이지 AI 준비도'], ['vs', '브랜드 대결', 'AI 순위와 매장 지역']]],
   ['지역·사람', [['age', '나이대별 사막', '청년 동네와 어르신 동네'], ['sido', '우리 시·도 순위', '1만 명당 AI 추천 매장'], ['about', '계산 방법', '데이터와 기준']]],
 ];
-export const moreLinks = (href, here = '') => { let n = 0; return `<nav class="toc" aria-label="목차">${TOC.map(([h, xs]) => `<div class="tg"><h3>${h}</h3><ol>${xs.map(([k, t, sub]) => { n++; const u = k === 'find' || k === 'all' ? `${href('home')}#${k}` : href(k); return `<li${k === here ? ' aria-current="page"' : ''}><a href="${esc(u)}"><span class="tn">${String(n).padStart(2, '0')}</span><b>${t}</b><small>${sub}</small></a></li>`; }).join('')}</ol></div>`).join('')}</nav>`; };
+export const moreLinks = (href, here = '') => { let n = 0; return `<div class="toc" role="navigation" aria-label="목차">${TOC.map(([h, xs]) => `<div class="tg"><h3>${h}</h3><ol>${xs.map(([k, t, sub]) => { n++; const u = k === 'find' || k === 'all' ? `${href('home')}#${k}` : href(k); return `<li${k === here ? ' aria-current="page"' : ''}><a href="${esc(u)}"><span class="tn">${String(n).padStart(2, '0')}</span><b>${t}</b><small>${sub}</small></a></li>`; }).join('')}</ol></div>`).join('')}</div>`; };
 
 export function weekPage(d, href) {
   const G = d.groups, big = [...G].sort((a, b) => b.change.newDesert - a.change.newDesert)[0];
@@ -243,7 +242,6 @@ ${big && big.change.newDesert ? `<p class="callout"><b>${esc(big.name)}</b>: ${b
 ${G.map((g) => { const c = g.change; if (!c.in.length && !c.out.length && !c.up.length && !c.down.length) return ''; return `<section class="wk"><h2>${esc(g.name)}</h2>
 ${c.newDesert || c.goneDesert ? `<p class="tag-row">${c.newDesert ? `<span class="tag">사막 +${num(c.newDesert)}동</span>` : ''}${c.goneDesert ? `<span class="tag ok">사막 −${num(c.goneDesert)}동</span>` : ''}</p>` : ''}
 <ul class="rows plain">${c.in.map((b) => row(b, g, `<b>새로 1~${d.top}위</b> (${b.prev}위 → ${b.gRank}위)`)).join('')}${c.out.map((b) => row(b, g, `<b>1~${d.top}위에서 빠짐</b> (${b.prev}위 → ${b.gRank}위)`)).join('')}${c.up.map((b) => row(b, g, `${b.prev}위 → ${b.gRank}위 ▲${b.prev - b.gRank}`)).join('')}${c.down.map((b) => row(b, g, `${b.prev}위 → ${b.gRank}위 ▼${b.gRank - b.prev}`)).join('')}</ul></section>`; }).join('')}
-<h2>목차</h2>${moreLinks(href, 'week')}
 </main>`;
 }
 
@@ -266,7 +264,6 @@ ${quiet[0] ? tiles([[num(quiet[0].stores), `${esc(quiet[0].name)} 매장`], [`${
 <section><h2>3. 반대로, AI는 꼽는데 매장이 거의 없는 곳</h2><p class="sub">AI 1~${d.top}위인데 상가정보 매장이 10곳 미만이에요. AI가 추천해도 대부분의 동네에선 갈 수 없어요.</p>
 <ul class="chips">${ghost.map((b) => `<li class="chip"><a href="${esc(gEntity(b.slug))}" rel="noopener">${esc(b.name)}</a> <small>${esc(b.g.word)} ${b.rank}위 · ${num(b.stores)}곳</small></li>`).join('')}</ul></section>
 <p class="note">이름이 다르게 등록된 매장(예: 영문·지점명만)은 빠질 수 있어요. <a href="${esc(href('about'))}">계산 방법</a></p>
-<h2>목차</h2>${moreLinks(href, 'gap')}
 </main>`;
 }
 
@@ -278,7 +275,6 @@ ${stale(d)}
 <h1>손님이 이렇게 물으면<br>AI는 <em>누구</em>를 말할까요</h1>
 <p class="lead">GenRank.com이 AI 6곳(ChatGPT·Claude·Gemini·구글·네이버 등)에 매주 던지는 실제 질문과, 4주 동안 브랜드가 답에 나온 비율이에요.</p>
 <ol class="olist">${G.map((g) => `<li><a href="${esc(href('q', g.key))}"><span class="on"><b>${esc(g.name)}</b><span>"${esc(g.questions[0].text)}" 외 ${g.questions.length - 1}개</span></span><span class="km"><b>${g.questions.length}</b>질문</span></a></li>`).join('')}</ol>
-<h2>목차</h2>${moreLinks(href, 'q')}
 </main>`;
 }
 export function qPage(d, g, href) {
@@ -306,7 +302,6 @@ export function comparePage(d, href) {
 </form>
 <p class="try"><span>예시로 보기</span>${(() => { const ds = d.dong; const f = (n) => ds.find((x) => x.name === n); const pairs = [['역삼1동', '송도1동'], ['서교동', '청담동']].map(([a, b]) => [f(a), f(b)]).filter(([a, b]) => a && b); return pairs.map(([a, b]) => `<a class="chip" href="${esc(href('compare', '', `a=${a.code}&b=${b.code}`))}">${esc(a.name)} vs ${esc(b.name)}</a>`).join(''); })()}</p>
 <div class="out" aria-live="polite"><noscript><p class="note">자바스크립트가 꺼져 있어요. <a href="${esc(href('home'))}#find">시·군·구 목록</a>에서 동네별 결과를 볼 수 있어요.</p></noscript></div>
-<h2>목차</h2>${moreLinks(href, 'compare')}
 </main>`;
 }
 export function compareResult(A, B, groups, top) {
@@ -339,7 +334,6 @@ ${tiles([[`${split.length}/${G.length}`, '1위가 AI마다 갈린 업종'], ['6�
 ${G.map((g) => `<section class="am"><h2>${esc(g.name)}</h2>
 <div class="mgrid">${[...g.byModel].sort((a, b) => modelOrder(a.id) - modelOrder(b.id)).map((m) => `<div class="mcol"><h3>${esc(MODEL(m.id))}</h3><ol>${m.brands.slice(0, 3).map((b) => `<li><span>${esc(b.name)}</span><b>${pct(b.rate, 0)}</b></li>`).join('')}</ol></div>`).join('')}</div></section>`).join('')}
 <p class="note">숫자 = 그 AI가 이 업종 질문에 답할 때 브랜드 이름을 말한 비율(최근 4주). 질문 기록이 있는 브랜드만 셌어요. <a href="${esc(href('q'))}">질문 원문 보기</a></p>
-<h2>목차</h2>${moreLinks(href, 'ai')}
 </main>`;
 }
 
@@ -365,7 +359,6 @@ ${sorted.map((b) => `<tr><th scope="row"><a href="${esc(gEntity(b.slug))}" rel="
 <li><b>llms.txt 두기</b>: 가게 이름·주소·메뉴·영업시간을 AI가 읽기 쉬운 글로</li>
 <li><b>사이트맵 두기</b>: 매장·메뉴 페이지를 빠짐없이 알려 주기</li></ol>
 <p class="sm">${ext(`${GEN}/ko-kr`, 'GenRank.com에서 우리 브랜드 홈페이지 점검하기')}</p></section>
-<h2>목차</h2>${moreLinks(href, 'site')}
 </main>`;
 }
 
@@ -388,7 +381,6 @@ ${gap.map((g) => `<tr><th scope="row"><a href="${esc(href('g', g.key))}">${esc(g
 <section class="two"><div><h2>청년이 많은데 AI 추천 ${esc(gym.word)}가 없는 동네</h2><ol class="lb">${gym.youngDesert.map((c) => `<li><span class="nm"><a href="${esc(href('check', '', `d=${c.code}&g=${gym.key}`))}">${esc(nm(c))}</a><small>${esc(gym.word)} ${num(c.total)}곳 · AI 추천 0곳</small></span><span class="n">${man(c.young)}명</span></li>`).join('')}</ol></div>
 <div><h2>어르신이 많은데 AI 추천 ${esc(gym.word)}가 없는 동네</h2><ol class="lb">${gym.oldDesert.map((c) => `<li><span class="nm"><a href="${esc(href('check', '', `d=${c.code}&g=${gym.key}`))}">${esc(nm(c))}</a><small>${esc(gym.word)} ${num(c.total)}곳 · AI 추천 0곳</small></span><span class="n">${man(c.old)}명</span></li>`).join('')}</ol></div></section>
 <p class="note">나이별 인구: ${ext(d.pop?.url ?? '#', '행정안전부 행정동 성별·연령별 주민등록 인구')}. 사막 = 그 업종 가게가 ${d.min}곳 이상인데 AI 1~${d.top}위 매장은 0곳인 동네.</p>
-<h2>목차</h2>${moreLinks(href, 'age')}
 </main>`;
 }
 
@@ -406,7 +398,6 @@ ${S.length ? tiles([[esc(short(S[0].name)), `1위 · 1만 명당 ${S[0].per10k}�
 <div class="tw"><table class="vs sg"><caption>업종별 1만 명당 AI 추천 매장(곳)</caption><thead><tr><th scope="col">시·도</th>${d.groups.map((g) => `<th scope="col">${esc(g.word)}</th>`).join('')}</tr></thead><tbody>
 ${S.map((s2) => `<tr><th scope="row">${esc(short(s2.name))}</th>${d.groups.map((g) => `<td>${s2.g[g.key] ? (s2.g[g.key].ai / s2.pop * 1e4).toFixed(2) : '-'}</td>`).join('')}</tr>`).join('')}
 </tbody></table></div>
-<h2>목차</h2>${moreLinks(href, 'sido')}
 </main>`;
 }
 
@@ -435,7 +426,6 @@ ${stale(d)}
 <div class="trs">${d.groups.map(chart).join('')}</div>
 <div class="tw"><table class="vs"><caption>업종별 사막 동네 수 (주 시작일)</caption><thead><tr><th scope="col">업종</th>${H.map((h) => `<th scope="col">${esc(h.week.slice(5).replace('-', '/'))}</th>`).join('')}</tr></thead><tbody>${d.groups.map((g) => `<tr><th scope="row">${esc(g.name)}</th>${H.map((h) => `<td>${h.g[g.key] ? num(h.g[g.key].deserts) : '-'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
 <p class="note">첫 주는 이번 주 상가 자료에 지난주 GenRank 순위를 대어 다시 센 값이에요.</p>
-<h2>목차</h2>${moreLinks(href, 'trend')}
 </main>`;
 }
 
@@ -451,7 +441,6 @@ ${stale(d)}
 <p class="lead">AI가 몇 위로 꼽는지, 매장은 몇 곳이고 어느 시·군·구에 겹치는지 나란히 봐요.</p>
 <form class="vsf"><div class="pick"><label for="va">브랜드 A</label>${sel('va', '스포애니')}</div><div class="pick"><label for="vb">브랜드 B</label>${sel('vb', '애니타임-피트니스')}</div></form>
 <div class="out" aria-live="polite"><noscript><p class="note">자바스크립트가 꺼져 있어요. 브랜드마다 <a href="${esc(href('open'))}">브랜드 화면</a>을 볼 수 있어요.</p></noscript></div>
-<h2>목차</h2>${moreLinks(href, 'vs')}
 </main>`;
 }
 export function vsResult(A, B, sggName, top) {
@@ -502,7 +491,6 @@ export function quizPage(d, href) {
 <ol class="qz">${Q.map((x, i) => `<li class="qi" data-a="${esc(x.a)}"><fieldset><legend><b>${i + 1}.</b> ${esc(x.q)}</legend><div class="qo">${x.opts.map((o) => `<button type="button" class="qb">${esc(o)}</button>`).join('')}</div><p class="why" hidden>${esc(x.why)}</p></fieldset></li>`).join('')}</ol>
 <div class="qend" aria-live="polite"></div>
 <noscript><p class="note">자바스크립트가 꺼져 있어 정답을 확인할 수 없어요.</p></noscript>
-<h2>목차</h2>${moreLinks(href, 'quiz')}
 </main>`;
 }
 

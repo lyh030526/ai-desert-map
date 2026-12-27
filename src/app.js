@@ -306,4 +306,10 @@ function mountQuiz() {
 // 목차에서 "시·도별 전체 목록"으로 오면 접힌 목록을 연다
 const openAll = () => { if (location.hash === '#all') { const el = document.getElementById('all'); if (el) { el.open = true; el.scrollIntoView(); } } };
 openAll(); addEventListener('hashchange', openAll);
+// 머리 띠 목차: 바깥을 누르거나 Esc, 같은 화면 안 링크를 누르면 닫는다
+const menu = document.querySelector('.menu');
+if (menu) {
+  document.addEventListener('click', (e) => { if (menu.open && (!menu.contains(e.target) || e.target.closest('.menu a'))) menu.open = false; });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
+}
 mountFind(); mountRegion(); mountCheck(); mountCompare(); mountVs(); mountQuiz();
