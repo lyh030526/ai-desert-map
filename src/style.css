@@ -116,3 +116,18 @@ input:focus-visible,select:focus-visible,a:focus-visible,button:focus-visible{ou
 .split .a b{color:var(--ai)}.split .o{text-align:right}.split .o b{color:var(--ds-ink)}
 .split .bar{height:18px;border-radius:4px}
 [tabindex="-1"]:focus{outline:none}
+/* PC: 글과 지도 나란히 */
+@media (min-width:960px){.hero{display:grid;grid-template-columns:1.15fr .85fr;gap:0 40px;align-items:start}.hero .map{margin-top:34px;position:sticky;top:16px}.hero .map img{max-width:100%}}
+/* 휴대폰 머리말 한 줄 */
+@media (max-width:560px){.top{flex-wrap:nowrap;padding-bottom:10px}.top nav{width:auto;gap:2px}.top nav a{flex:none;padding:10px 9px;font-size:15px}.lw{display:none}.logo{font-size:17px}}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px}
+.chip{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:0 12px;border-radius:999px;background:var(--ds-soft);color:var(--ink);font-weight:700;font-size:15px;text-decoration:none}
+.chip small{font-size:13px;font-weight:400;color:#7a2600}.chip.more{background:var(--soft);font-weight:400}
+a.chip:hover{background:#ffd0b3}
+.res .split{margin-top:12px}
+.group .hero h1,.home .hero h1{margin-top:4px}
+.top nav a{gap:.3em}
+.ctas .cta,.next .cta{flex:1 1 220px;max-width:360px}
+.cta.ghost{margin:0;padding:0 20px;border-radius:8px;background:#fff}
+@media (max-width:560px){.ctas .cta,.next .cta{max-width:none}}
+.ctas{align-items:stretch}
