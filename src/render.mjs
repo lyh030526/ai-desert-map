@@ -191,23 +191,35 @@ ${[['이름을 한결같이', `지도 앱·간판·SNS에 같은 이름("○○$
 
 const popOf = (d, code) => d.dong.find((x) => x.code === code)?.pop ?? null;
 const dongLabel = (d, o) => { const s = d.sgg.find((x) => x.code === o.sgg); return `${s ? `${s.sido} ${s.name} ` : ''}${o.name}`; };
+// 창업 빈자리: "가게(손님)는 있는데 AI가 추천할 가게는 멀다"를 그림처럼 보여 준다
+const openHow = (word = '가게') => `<ol class="ohow" aria-label="빈자리란">
+<li><b>1</b><p><strong>${esc(josa(word, '이', '가'))} 많아요</strong><span>이 동네엔 이미 같은 업종 가게가 많아요. 찾는 손님이 있다는 뜻이에요.</span></p></li>
+<li><b>2</b><p><strong>그런데 AI 추천 매장은 멀어요</strong><span>손님이 AI에게 물으면 AI는 2km 넘게 먼 가게를 알려 줘요.</span></p></li>
+<li><b>3</b><p><strong>그래서 빈자리예요</strong><span>AI가 꼽는 브랜드나 AI에 잘 보이는 가게가 이곳에 생기면, 이 동네 손님을 받을 수 있어요.</span></p></li></ol>`;
+const kmLine = (km) => `<span class="kml" aria-hidden="true"><i class="me"></i><span class="ln"></span><i class="ai"></i></span><span class="kmt"><span><b>${km ?? '?'}km</b> 떨어진 AI 추천 매장</span></span>`;
 export function openIndex(d, href) {
+  const G = d.groups.filter((g) => g.open.length).sort((p, q) => (q.open[0].near ?? 0) - (p.open[0].near ?? 0));
+  const all = d.groups.flatMap((g) => g.open);
   return `<main class="open">
 ${stale(d)}
 <p class="eye">창업 빈자리 · ${esc(weekText(d.week))}</p>
-<h1>AI가 손님을 보낼 곳이<br><em>없는</em> 동네</h1>
-<p class="lead">가게는 많은데 가장 가까운 AI 추천 매장이 2km 넘게 먼 동네예요. 손님이 AI에게 물어도 근처 답이 없어요.</p>
-${(() => { const all = d.groups.flatMap((g) => g.open), far = d.groups.filter((g) => g.open.length).map((g) => [g, g.open[0]]).sort((p, q) => (q[1].near ?? 0) - (p[1].near ?? 0))[0]; return tiles([[`${num(all.length)}곳`, '업종별 빈자리 동네'], [`${num(all.reduce((a, o) => a + o.total, 0))}곳`, '그 동네 같은 업종 가게'], far ? [`${far[1].near}km`, `가장 먼 곳 · ${esc(far[0].word)}`] : ['-', '']]); })()}
-<ol class="olist">${d.groups.filter((g) => g.open.length).sort((p, q) => (q.open[0].near ?? 0) - (p.open[0].near ?? 0)).map((g) => { const o = g.open[0]; return `<li><a href="${esc(href('open', g.key))}"><span class="on"><b>${esc(g.name)}</b><span>1위 ${esc(dongLabel(d, o))} · ${esc(g.word)} ${num(o.total)}곳 · 빈자리 ${g.open.length >= 60 ? '60곳 이상' : `${g.open.length}곳`}</span></span><span class="km"><b>${o.near ?? '?'}</b>km<small>가장 가까운<br>AI 추천 매장</small></span></a></li>`; }).join('')}</ol>
+<h1>손님은 있는데<br>AI가 추천할 가게는 <em>없는</em> 동네</h1>
+<p class="lead">창업할 동네를 고를 때 보세요. 업종마다 이런 "빈자리" 동네를 찾아 놨어요.</p>
+${openHow()}
+${tiles([[`${num(all.length)}곳`, '업종별 빈자리 동네'], [`${num(all.reduce((a, o) => a + o.total, 0))}곳`, '그 동네들에 있는 같은 업종 가게'], [`${num(G.length)}개`, '빈자리가 있는 업종']])}
+<h2>업종을 골라 보세요</h2>
+<p class="sub">카드마다 그 업종의 첫 번째 빈자리 동네예요. 누르면 빈자리 동네 전체가 나와요.</p>
+<ul class="ocards">${G.map((g) => { const o = g.open[0]; return `<li><a href="${esc(href('open', g.key))}"><p class="og">${esc(g.name)}<small>빈자리 ${g.open.length >= 60 ? '60곳 이상' : `${g.open.length}곳`}</small></p><p class="odn">${esc(dongLabel(d, o))}</p><p class="ost"><span><b>${num(o.total)}곳</b>${esc(g.word)}</span><span><b>0곳</b>AI 추천 매장</span></p><p class="okm">${kmLine(o.near)}</p><p class="ogo">${esc(g.word)} 빈자리 보기 →</p></a></li>`; }).join('')}</ul>
 </main>`;
 }
 export function openPage(d, g, href) {
   return `<main class="open">
 ${stale(d)}
 <p class="eye">창업 빈자리 · ${esc(g.name)} · ${esc(weekText(d.week))}</p>
-<h1>${esc(g.word)}는 많은데<br>AI 추천 ${esc(g.word)}는 <em>먼</em> 동네</h1>
-<p class="lead">AI 1~${d.top}위 매장이 동네에 없고, 가장 가까운 곳도 2km 넘게 먼 곳. ${esc(g.word)} 많은 순서예요.</p>
-<ol class="opps">${g.open.slice(0, 40).map((o, i) => `<li><span class="rk">${i + 1}</span><div><p class="nm"><a href="${esc(href('r', o.sgg, `d=${o.code}`))}">${esc(dongLabel(d, o))}</a></p><p class="st">${esc(g.word)} <b>${num(o.total)}곳</b> · AI 추천 매장 0곳 · 가장 가까운 AI 추천 매장 <b>${o.near ?? '?'}km</b>${popOf(d, o.code) ? ` · 주민 ${man(popOf(d, o.code))}명` : ''}</p><p class="sm"><a href="${esc(href('check', '', `d=${o.code}&g=${g.key}`))}">이 동네 진단</a></p></div></li>`).join('')}</ol>
+<h1>${esc(g.word)} 손님은 있는데<br>AI 추천 ${esc(g.word)}는 <em>먼</em> 동네</h1>
+<p class="lead">${esc(g.word)}가 많은 순서예요. 모두 동네 안에 AI 1~${d.top}위 ${esc(g.word)}가 0곳이고, 가장 가까운 곳도 2km 넘게 떨어져 있어요.</p>
+${openHow(g.word)}
+<ol class="ocards olist2">${g.open.slice(0, 40).map((o, i) => `<li><div class="oin"><p class="og"><span class="orank">${i + 1}</span>${popOf(d, o.code) ? `<small>주민 ${man(popOf(d, o.code))}명</small>` : ''}</p><p class="odn"><a href="${esc(href('r', o.sgg, `d=${o.code}`))}">${esc(dongLabel(d, o))}</a></p><p class="ost"><span><b>${num(o.total)}곳</b>${esc(g.word)}</span><span><b>0곳</b>AI 추천 매장</span></p><p class="okm">${kmLine(o.near)}</p><p class="oact"><a class="pill" href="${esc(href('check', '', `d=${o.code}&g=${g.key}`))}">이 동네 AI 진단</a></p></div></li>`).join('')}</ol>
 <p class="sub">AI가 꼽는 ${esc(g.word)} 브랜드: ${g.brands.slice(0, d.top).filter((b) => b.stores > 0).map((b) => `<a href="${esc(href('b', b.slug))}">${esc(b.name)}</a>`).join(' · ')}</p>
 <p class="next"><a class="cta ghost" href="${esc(href('open'))}">다른 업종 빈자리</a> <a class="cta ghost" href="${esc(href('g', g.key))}">${esc(g.name)} 전국 지도</a></p>
 </main>`;
@@ -380,23 +392,38 @@ ${sorted.map((b) => `<tr><th scope="row"><a href="${esc(gEntity(b.slug))}" rel="
 }
 
 // ===== 나이대별 사막 =====
+// 나이대 고르기 판: A = { labels, groups: [{ key, name, word, b: [[사막, 전체, [[어디, 동코드, 사람, 가게]]]] }] }
+export function agePanel(A, bi, gk, link) {
+  const r = (x) => (x[1] ? x[0] / x[1] : 0), L = A.labels[bi], g = A.groups.find((x) => x.key === gk) ?? A.groups[0], me = g.b[bi];
+  const rows = [...A.groups].sort((x, y) => r(y.b[bi]) - r(x.b[bi]));
+  const wa = (w) => /[가-힣]$/.test(w) && (w.charCodeAt(w.length - 1) - 0xac00) % 28 ? `${w}이` : `${w}가`;
+  return `<div class="apan"><p class="abig"><b>${pct(r(me), 0)}</b><span>${esc(L)} ${num(Math.round(me[1] / 1e4))}만 명 중 ${num(Math.round(me[0] / 1e4))}만 명이<br>AI 추천 ${esc(wa(g.word))} 없는 동네에 살아요</span></p>
+<div class="acols"><div><h3>${esc(L)} · 업종별 사막 비율</h3><ol class="abars">${rows.map((x) => `<li${x.key === g.key ? ' class="on"' : ''}><span>${esc(x.name)}</span><b>${pct(r(x.b[bi]), 0)}</b><span class="sb" aria-hidden="true"><i style="width:${r(x.b[bi]) * 100}%"></i></span></li>`).join('')}</ol></div>
+<div><h3>${esc(wa(L))} 많은데 AI 추천 ${esc(g.word)} 없는 동네</h3><ol class="lb">${me[2].map(([w, code, n, t]) => `<li><span class="nm"><a href="${esc(link(code, g.key))}">${esc(w)}</a><small>${esc(g.word)} ${num(t)}곳 · AI 추천 0곳</small></span><span class="n">${num(n)}명</span></li>`).join('')}</ol></div></div></div>`;
+}
 export function agePage(d, href) {
-  const G = d.groups.filter((g) => g.age);
+  const G = d.groups.filter((g) => g.age && g.bands);
   const r = (x) => (x[1] ? x[0] / x[1] : 0);
-  const gap = [...G].sort((a, b) => (r(b.age.young) - r(b.age.old)) - (r(a.age.young) - r(a.age.old)));
   const gym = G.find((g) => g.key === 'gym') ?? G[0];
   const nm = (c) => { const s2 = d.sgg.find((x) => x.code === c.sgg); return `${s2 ? `${s2.name} ` : ''}${c.name}`; };
+  const A = { labels: gym.bands.map((b) => b.label), groups: G.map((g) => ({ key: g.key, name: g.name, word: g.word, b: g.bands.map((b) => [b.n[0], b.n[1], b.top.map((c) => [nm(c), c.code, c.n, c.total])]) })) };
+  const bi0 = A.labels.indexOf('20대') < 0 ? 0 : A.labels.indexOf('20대');
+  const link = (code, k) => href('check', '', `d=${code}&g=${k}`);
   return `<main class="agep">
 ${stale(d)}
 <p class="eye">나이대별 사막 · 주민등록 인구 ${esc(d.pop?.month ?? '')}</p>
 <h1>청년 ${pct(r(gym.age.young), 0)}가<br>AI 추천 ${esc(gym.word)} <em>없는</em> 동네에</h1>
-<p class="lead">20~39세와 65세 이상 중 "AI 추천 사막" 동네에 사는 사람의 비율이에요. AI로 가게를 찾는 청년층이 오히려 사막에 많이 살기도 해요.</p>
+<p class="lead">나이대마다 "AI 추천 사막" 동네에 사는 사람의 비율이에요. 아래에서 나이대와 업종을 골라 보세요.</p>
 ${tiles([[pct(r(gym.age.young), 0), `20~39세 · ${esc(gym.word)} 사막`], [pct(r(gym.age.old), 0), `65세 이상 · ${esc(gym.word)} 사막`], [`${man(gym.age.young[0])}명`, '사막에 사는 청년']])}
-<div class="tw"><table class="vs agt"><caption>업종별: 그 나이대 중 AI 추천 사막 동네에 사는 비율</caption><thead><tr><th scope="col">업종</th><th scope="col">20~39세</th><th scope="col">65세 이상</th></tr></thead><tbody>
-${gap.map((g) => `<tr><th scope="row"><a href="${esc(href('g', g.key))}">${esc(g.name)}</a></th>${[g.age.young, g.age.old].map((x) => `<td><b>${pct(r(x), 0)}</b><span class="sb" aria-hidden="true"><i style="width:${r(x) * 100}%"></i></span></td>`).join('')}</tr>`).join('')}
+<section class="apick" aria-labelledby="aph"><h2 id="aph">나이대 골라 보기</h2>
+<div class="lsido" role="group" aria-label="나이대">${A.labels.map((l, i) => `<button type="button" class="chip${i === bi0 ? ' on' : ''}" data-b="${i}" aria-pressed="${i === bi0}">${esc(l)}</button>`).join('')}</div>
+<label for="ak">업종</label><select id="ak">${G.map((g) => `<option value="${esc(g.key)}"${g === gym ? ' selected' : ''}>${esc(g.name)}</option>`).join('')}</select>
+<div class="aout" aria-live="polite">${agePanel(A, bi0, gym.key, link)}</div>
+<script type="application/json" id="agedata">${JSON.stringify(A).replace(/</g, '\\u003c')}</script>
+</section>
+<div class="tw"><table class="vs agt"><caption>업종 × 나이대: 그 나이대 중 AI 추천 사막 동네에 사는 비율</caption><thead><tr><th scope="col">업종</th>${A.labels.map((l) => `<th scope="col">${esc(l)}</th>`).join('')}</tr></thead><tbody>
+${G.map((g) => `<tr><th scope="row"><a href="${esc(href('g', g.key))}">${esc(g.name)}</a></th>${g.bands.map((b) => `<td>${pct(r(b.n), 0)}</td>`).join('')}</tr>`).join('')}
 </tbody></table></div>
-<section class="two"><div><h2>청년이 많은데 AI 추천 ${esc(gym.word)}가 없는 동네</h2><ol class="lb">${gym.youngDesert.map((c) => `<li><span class="nm"><a href="${esc(href('check', '', `d=${c.code}&g=${gym.key}`))}">${esc(nm(c))}</a><small>${esc(gym.word)} ${num(c.total)}곳 · AI 추천 0곳</small></span><span class="n">${man(c.young)}명</span></li>`).join('')}</ol></div>
-<div><h2>어르신이 많은데 AI 추천 ${esc(gym.word)}가 없는 동네</h2><ol class="lb">${gym.oldDesert.map((c) => `<li><span class="nm"><a href="${esc(href('check', '', `d=${c.code}&g=${gym.key}`))}">${esc(nm(c))}</a><small>${esc(gym.word)} ${num(c.total)}곳 · AI 추천 0곳</small></span><span class="n">${man(c.old)}명</span></li>`).join('')}</ol></div></section>
 <p class="note">나이별 인구: ${ext(d.pop?.url ?? '#', '행정안전부 행정동 성별·연령별 주민등록 인구')}. 사막 = 그 업종 가게가 ${d.min}곳 이상인데 AI 1~${d.top}위 매장은 0곳인 동네.</p>
 </main>`;
 }

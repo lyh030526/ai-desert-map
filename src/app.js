@@ -1,5 +1,5 @@
 // 브라우저: 동네 찾기, 사장님 확인, 결과 보내기. 데이터는 /data/ 아래 작은 JSON을 필요할 때만 받는다.
-import { checkResult, compareResult, vsResult, gEntity, esc } from './render.mjs';
+import { checkResult, compareResult, vsResult, gEntity, esc, agePanel } from './render.mjs';
 import { norm } from './brand.mjs';
 
 const DATA = document.querySelector('meta[name="data"]')?.content ?? '/data/';
@@ -305,6 +305,11 @@ function mountVs() {
 function mountQuiz() {
   const qs = [...document.querySelectorAll('.qi')]; if (!qs.length) return;
   const end = document.querySelector('.qend'); let right = 0, done = 0;
+  // 한 문제씩 넘기기: 진행 막대 + 답하면 "다음 문제" 단추
+  const qz = document.querySelector('.qz'); qz.classList.add('slides');
+  const prog = document.createElement('div'); prog.className = 'qprog'; prog.innerHTML = '<span></span><i aria-hidden="true"><b></b></i><em></em>'; qz.before(prog);
+  const show = (i, focus = true) => { qs.forEach((li, k) => li.classList.toggle('cur', k === i)); prog.querySelector('span').textContent = `${i + 1} / ${qs.length}`; prog.querySelector('b').style.width = `${(i + 1) / qs.length * 100}%`; prog.querySelector('em').textContent = `맞힌 문제 ${right}`; if (focus) { const h = qs[i].querySelector('legend'); h.setAttribute('tabindex', '-1'); h.focus({ preventScroll: true }); } };
+  show(0, false);
   for (const li of qs) li.querySelector('.qo').addEventListener('click', (e) => {
     const b = e.target.closest('.qb'); if (!b || li.dataset.done) return;
     li.dataset.done = 1; done++;
@@ -312,9 +317,13 @@ function mountQuiz() {
     for (const x of li.querySelectorAll('.qb')) { x.disabled = true; if (x.textContent === li.dataset.a) x.classList.add('ok'); }
     if (!ok) b.classList.add('no');
     const why = li.querySelector('.why'); why.hidden = false; why.textContent = `${ok ? '정답!' : `정답: ${li.dataset.a}.`} ${why.textContent}`;
+    prog.querySelector('em').textContent = `맞힌 문제 ${right}`;
+    const last = qs.indexOf(li) === qs.length - 1, nx = document.createElement('button'); nx.type = 'button'; nx.className = 'cta qnext'; nx.textContent = last ? '내 점수 보기 →' : '다음 문제 →';
+    why.after(nx); nx.focus();
+    nx.addEventListener('click', () => { if (!last) { show(qs.indexOf(li) + 1); return; } qz.hidden = true; prog.hidden = true; end.hidden = false; end.querySelector('h2')?.focus(); });
     if (done === qs.length) {
       end.innerHTML = `<div class="rtop qres"><p class="eye">내 점수</p><h2>${right} / ${qs.length}</h2><p>${right === qs.length ? 'AI 추천을 다 꿰뚫고 있네요.' : right >= qs.length / 2 ? 'AI 순위를 꽤 아시네요.' : 'AI가 추천하는 곳은 생각과 많이 달라요.'}</p></div><p class="act"><button type="button" class="pill qshare">결과 보내기</button> <button type="button" class="pill qcard">이미지로 저장</button></p>`;
-      end.querySelector('h2').setAttribute('tabindex', '-1'); end.querySelector('h2').focus();
+      end.querySelector('h2').setAttribute('tabindex', '-1'); end.hidden = true;
       const text = `AI 추천 퀴즈 ${right}/${qs.length}점 (AI 추천 사막 지도, 출처: GenRank.com·공공데이터포털)`;
       end.querySelector('.qshare').addEventListener('click', async () => { if (navigator.share) { try { await navigator.share({ title: 'AI 추천 퀴즈', text, url: location.href }); } catch { /* 닫음 */ } return; } try { await navigator.clipboard.writeText(`${text}\n${location.href}`); end.querySelector('.qshare').textContent = '복사했어요'; } catch { /* 무시 */ } });
       end.querySelector('.qcard').addEventListener('click', async () => {
@@ -363,4 +372,14 @@ function mountList() {
   paint();
 }
 
-mountFind(); mountRegion(); mountCheck(); mountCompare(); mountVs(); mountQuiz(); mountList();
+// 나이대별 사막: 나이대 단추와 업종으로 판 바꾸기
+function mountAge() {
+  const el = document.getElementById('agedata'); if (!el) return;
+  const A = JSON.parse(el.textContent), out = document.querySelector('.aout'), ak = document.getElementById('ak'), box = document.querySelector('.apick .lsido');
+  let bi = Number(box.querySelector('.on')?.dataset.b ?? 0);
+  const paint = () => { out.innerHTML = agePanel(A, bi, ak.value, (c, k) => `${base}check/?d=${c}&g=${k}`); for (const b of box.children) { const on = Number(b.dataset.b) === bi; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); } };
+  box.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; bi = Number(b.dataset.b); paint(); });
+  ak.addEventListener('change', paint);
+}
+
+mountFind(); mountRegion(); mountCheck(); mountCompare(); mountVs(); mountQuiz(); mountList(); mountAge();

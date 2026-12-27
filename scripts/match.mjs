@@ -110,6 +110,9 @@ if (POP) {
     // 나이대: 20~39세와 65세 이상 중 AI 추천 사막 동네에 사는 비율, 청년이 많은데 사막인 동네
     const dz = ds.filter((d) => d.g[g.key].desert);
     g.age = { young: [dz.reduce((a, d) => a + (d.young ?? 0), 0), allYoung], old: [dz.reduce((a, d) => a + (d.old ?? 0), 0), allOld] };
+    // 10살 단위: 나이대마다 [사막 동네에 사는 사람, 전체], 그 나이대가 많은데 사막인 동네 5곳
+    g.bands = (POP.cols ?? []).slice(3).map((label, j) => { const i = j + 3, all = Object.values(POP.dong).reduce((a, n) => a + (n[i] ?? 0), 0); const v = (d) => POP.dong[d.code]?.[i] ?? 0;
+      return { label, n: [dz.reduce((a, d) => a + v(d), 0), all], top: dz.filter((d) => v(d)).sort((x, y) => v(y) - v(x)).slice(0, 5).map((d) => ({ code: d.code, sgg: d.sgg, name: d.name, n: v(d), total: d.g[g.key].total })) }; });
     g.youngDesert = dz.filter((d) => d.young).sort((a, b) => b.young - a.young).slice(0, 5).map((d) => ({ code: d.code, sgg: d.sgg, name: d.name, young: d.young, pop: d.pop, total: d.g[g.key].total }));
     g.oldDesert = dz.filter((d) => d.old).sort((a, b) => b.old - a.old).slice(0, 5).map((d) => ({ code: d.code, sgg: d.sgg, name: d.name, old: d.old, pop: d.pop, total: d.g[g.key].total }));
     g.crowd = ds.filter((d) => d.g[g.key].ai === 0 && d.g[g.key].total >= MIN).sort((a, b) => b.pop - a.pop).slice(0, 10).map((d) => ({ code: d.code, sgg: d.sgg, name: d.name, pop: d.pop, total: d.g[g.key].total, near: d.g[g.key].near }));
