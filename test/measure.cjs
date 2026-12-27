@@ -34,5 +34,5 @@ const WIDTHS = [320, 390, 768, 1280];
   const md = `# 휴대폰 화면 측정\n\n[test/measure.cjs](../test/measure.cjs)가 폭 ${WIDTHS.join('·')}에서 실제 화면을 열어 잰 값입니다. 매번 빌드 뒤 다시 잴 수 있습니다.\n\n- 가로 넘침: 모든 폭·화면 0px\n- 가장 낮은 누르는 곳: ${minTap[0]}px (${minTap[1]})\n- 가장 작은 글자: ${minFont[0]}px (${minFont[1]})\n- 가장 낮은 글자 대비: ${minCon[0]}:1 (${minCon[1]})\n\n| 폭 | 화면 | 가로 넘침 | 가장 낮은 누르는 곳 | 가장 작은 글자 | 가장 낮은 대비 |\n|---|---|---|---|---|---|\n${rows.join('\n')}\n`;
   fs.writeFileSync('docs/phone.md', md);
   console.log(md.split('\n').slice(4, 8).join('\n'));
-  if (rows.some((r) => !/^\| \d+ \| [^|]+ \| 0 \|/.test(r))) { console.log('가로 넘침 있음'); process.exit(1); }
+  const bad = rows.filter((r) => !/^\| \d+ \| [^|]+ \| 0 \|/.test(r)); if (bad.length) { console.log('가로 넘침 있음\n' + bad.join('\n')); process.exit(1); }
 })();

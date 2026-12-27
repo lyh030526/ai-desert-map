@@ -400,3 +400,4 @@ ul.chips{list-style:none;padding:0}ul.chips .chip{background:var(--soft)}ul.chip
 .map.dark .mtop,.map.dark .ms,.map.dark .ms b{color:#fff}.map.dark figcaption.mtop{justify-content:flex-start}
 .map.dark .ms{font-size:clamp(22px,2.6vw,30px)}
 .tiles b{white-space:nowrap;font-size:clamp(19px,5.4vw,28px)}
+.tiles p{min-width:0}.tiles b{white-space:nowrap;font-size:clamp(17px,5vw,28px);letter-spacing:-.03em}
