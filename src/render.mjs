@@ -79,7 +79,7 @@ ${mapFig(gym, href, true)}
 <section class="groups"><h2>업종마다 AI 추천 비율</h2><p class="sub">${G.length}개 업종 ${num(allStores)}곳 중 AI 추천 ${num(allAi)}곳(${pct(allAi / allStores)}). 낮은 순서예요.</p>
 <ol class="glist">${lowest.map((g) => `<li><a href="${esc(href('g', g.key))}"><b>${esc(g.name)}</b><span class="v">${pct(g.share)}</span>${bar(g.share)}<span class="t">${num(g.total)}곳 중 ${num(g.ai)}곳 · 사막 동네 ${pct(g.dongs ? g.deserts / g.dongs : 0, 0)}</span></a></li>`).join('')}</ol>
 </section>
-<section class="allsec" id="all"><a class="lcard" href="${esc(href('list'))}"><span><b>우리 지역 찾기</b>전국 ${num(d.sgg.length)}개 시·군·구를 표에서 시·도·업종별로 골라 보세요</span><i>표로 고르기 →</i></a></section>
+
 </main>`;
 }
 
