@@ -303,4 +303,7 @@ function mountQuiz() {
   });
 }
 
+// 목차에서 "시·도별 전체 목록"으로 오면 접힌 목록을 연다
+const openAll = () => { if (location.hash === '#all') { const el = document.getElementById('all'); if (el) { el.open = true; el.scrollIntoView(); } } };
+openAll(); addEventListener('hashchange', openAll);
 mountFind(); mountRegion(); mountCheck(); mountCompare(); mountVs(); mountQuiz();
