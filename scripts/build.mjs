@@ -67,7 +67,7 @@ if (fs.existsSync('data/points.json')) {
 }
 if (HAS_MAP) fs.writeFileSync('dist/data/map.json', JSON.stringify({ kakao: KAKAO }));
 const raw = (id) => (fs.existsSync(`data/raw/ent-${id}.json`) ? JSON.parse(fs.readFileSync(`data/raw/ent-${id}.json`)).entity : null);
-fs.writeFileSync('dist/data/groups.json', JSON.stringify({ week: d.week, top: d.top, groups: d.groups.map((g) => ({ key: g.key, name: g.name, word: g.word, ask: g.ask, cat: g.cat, catName: g.catName,
+fs.writeFileSync('dist/data/groups.json', JSON.stringify({ week: d.week, top: d.top, groups: d.groups.map((g) => ({ key: g.key, name: g.name, word: g.word, ask: g.ask, cat: g.cat, catName: g.catName, share: g.share,
   brands: g.brands.map((b) => ({ slug: b.slug, name: b.name, rank: b.rank, gRank: b.gRank, tags: aliasesOf({ name: b.name, ent: raw(b.id) }) })) })) }));
 
 // 4. 정적 파일

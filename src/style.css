@@ -182,3 +182,82 @@ a.chip:hover{background:#dfe2e6}
 .chip{border-radius:999px}
 .city.l{transform:translate(calc(-100% - 7px),-50%)}.city.l::before{left:auto;right:-7px}
 .poster .mega{margin-bottom:0}.poster h1{margin-top:0}
+/* ===== 대담하게 + 부드럽게: 굵고 큰 글자, 검은 띠, 테두리 없는 둥근 회색 칸, 넓은 여백 ===== */
+:root{--r:16px;--soft:#f2f3f5}
+body{font-size:16.5px}
+main{padding-bottom:24px}
+h1{font-size:clamp(34px,7.4vw,64px);letter-spacing:-.045em;line-height:1.12}
+h2{font-size:clamp(25px,4.4vw,34px);letter-spacing:-.04em;margin-top:56px}
+.eye{text-transform:none;font-size:13px;letter-spacing:.02em}
+.map,.res,.todo,.ghost,.stale,.was,.mine,.kmap{border:0;border-radius:var(--r)}
+.map{background:var(--soft);padding:14px}.map .pic img{mix-blend-mode:multiply}
+.cta,.cta.ghost,.pill,.search button{border-radius:12px}
+.cta.ghost,.pill{border:0;background:var(--soft)}
+.cta.ghost:hover,.pill:hover{background:#e4e6e9}
+input,select{border:0;background:var(--soft);border-radius:12px;box-shadow:inset 0 0 0 1.5px transparent}
+input:focus,select:focus{box-shadow:inset 0 0 0 2px var(--ink)}
+.hits{border:0;border-radius:12px;background:var(--soft)}
+.doors{border:0;gap:12px;overflow:visible}
+@media (min-width:860px){.doors li+li a{box-shadow:none}}
+.doors li+li a{border-top:0}
+.doors a{background:var(--soft);border-radius:var(--r);padding:22px}
+.doors li:first-child a{background:var(--ink);color:#fff}.doors li:first-child span,.doors li:first-child small,.doors li:first-child i{color:#fff}.doors li:first-child em{color:#fff}
+.doors a:hover{background:#2b2f36}
+.glist,.brands,.opps,.olist{border-top:0}
+.glist a,.brands li,.opps li,.olist a{border-bottom:1px solid #e6e8eb}
+.foot{background:var(--ink);color:#c9cdd3;max-width:none;border:0;margin-top:72px;padding:36px max(calc((100vw - 1040px)/2 + 4.5vw),16px) 48px}
+.foot a{color:#fff}.foot .src{color:#e6e8eb}
+/* 숫자 3칸 */
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:16px 0 18px}
+.tiles p{margin:0;background:var(--soft);border-radius:14px;padding:14px 14px 12px;font-size:13px;font-weight:700;color:var(--mute);display:flex;flex-direction:column;gap:4px}
+.tiles b{font:900 clamp(22px,5.6vw,34px)/1 var(--display);letter-spacing:-.04em;color:var(--ink)}
+.tiles p:first-child{background:var(--ink);color:#c9cdd3}.tiles p:first-child b{color:#fff}
+/* 진단서 = 성적표 */
+.res{background:#fff;padding:0;overflow:hidden;box-shadow:0 0 0 1px #e6e8eb}
+.res>*:not(.rtop){margin-left:20px;margin-right:20px}
+.rtop{background:var(--ink);color:#fff;padding:20px 20px 18px}
+.rtop .eye{color:#b8bdc4;margin:0}.rtop h2{margin:6px 0 12px;font-size:clamp(21px,4.6vw,28px);color:#fff}
+.grade{margin:0 0 14px;display:flex;flex-direction:column;gap:4px}
+.grade b{font:900 clamp(34px,8.4vw,52px)/1 var(--display);letter-spacing:-.05em}
+.grade span{font-size:15px;color:#d5d8dc}
+.grade.zero b{display:inline-block;background:#fff;color:var(--ink);padding:6px 12px;border-radius:10px;align-self:flex-start}
+.nums{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.nums p{margin:0;background:#262a31;border-radius:12px;padding:10px 12px;font-size:13px;color:#b8bdc4;font-weight:700;display:flex;flex-direction:column;gap:2px}
+.nums b{font:900 22px/1.1 var(--display);color:#fff;letter-spacing:-.03em}.nums small{font-size:13px;font-weight:700;color:#b8bdc4}
+.res .split{margin-top:18px}
+.res h3{font-size:18px;font-weight:900;margin:22px 20px 8px;letter-spacing:-.02em}
+.comp{list-style:none;padding:0;margin:0 20px}
+.comp li{display:grid;grid-template-columns:44px 1fr auto;gap:2px 8px;align-items:center;padding:10px 0;border-bottom:1px solid #e6e8eb}
+.comp .rk{font-weight:900;font-size:14px}.comp .nm{font-weight:700}.comp .n{font-weight:900}
+.comp .sb{grid-column:2/-1;margin:2px 0 0}
+.res .big{margin-top:14px}
+.todo{background:var(--soft);padding:4px 18px 10px;margin-top:20px!important}
+.todo h3{margin:16px 0 6px!important}
+.todo ul{list-style:none;margin:0;padding:0}
+.todo li{margin:0;border-bottom:1px solid #e1e3e7}.todo li:last-child{border:0}
+.todo label{display:flex;gap:12px;align-items:flex-start;padding:12px 0;cursor:pointer;min-height:44px}
+.todo input{appearance:none;flex:none;width:24px;height:24px;min-height:0;padding:0;margin-top:1px;border-radius:7px;background:#fff;box-shadow:inset 0 0 0 2px var(--ink);display:grid;place-content:center;cursor:pointer}
+.todo input:checked{background:var(--ink)}
+.todo input:checked::after{content:"";width:6px;height:11px;border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.todo label span{display:flex;flex-direction:column;font-size:14.5px;color:var(--mute)}.todo label b{color:var(--ink);font-size:16px}
+.todo input:checked+span b{text-decoration:line-through;color:var(--mute)}
+.res .act{margin-top:18px}.res .src{margin-bottom:20px}
+.was{background:var(--soft);border:0;margin-top:16px!important}
+.mine{margin-top:16px!important}
+/* 지역 화면 접기 */
+details.rg{background:var(--soft);border-radius:var(--r);padding:0 18px;margin:12px 0}
+details.rg summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:64px;cursor:pointer}
+details.rg summary::-webkit-details-marker{display:none}
+details.rg summary h2{margin:0;font-size:21px}
+details.rg summary::after{content:"+";font:900 24px/1 var(--display)}details.rg[open] summary::after{content:"−"}
+details.rg .tag{margin-left:auto;font-size:13px;font-weight:700;background:var(--ink);color:#fff;padding:5px 10px;border-radius:999px;white-space:nowrap}
+details.rg .tag.ok{background:#fff;color:var(--mute)}
+details.rg[open]{padding-bottom:14px}
+.chip{background:#fff}.chip.more{background:transparent}
+.cmp th,.cmp td{border-bottom-color:#e6e8eb}
+/* 체크 상자: 보이는 네모는 24px, 누르는 곳은 44px */
+.todo label{align-items:center;gap:6px;padding:4px 0}
+.todo input{width:44px;height:44px;margin:0 0 0 -10px;background:transparent;box-shadow:none;position:relative}
+.todo input::before{content:"";position:absolute;left:10px;top:10px;width:24px;height:24px;border-radius:7px;background:#fff;box-shadow:inset 0 0 0 2px var(--ink)}
+.todo input:checked{background:transparent}.todo input:checked::before{background:var(--ink)}
+.todo input:checked::after{position:relative;z-index:1}

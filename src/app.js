@@ -83,6 +83,18 @@ export function compare(prev, now, week) {
   const diff = now.ai - prev.ai;
   return `지난번(${m}월 ${d}일 주) 진단 때 AI 추천 매장은 ${prev.ai}곳, 지금은 ${now.ai}곳이에요${diff ? ` (${diff > 0 ? `${diff}곳 늘었어요` : `${-diff}곳 줄었어요`})` : ' (그대로예요)'}.`;
 }
+// 할 일 체크는 이 기기에 남긴다
+function todo(box, dong, g) {
+  const key = `ad:todo:${dong}:${g.key}`; let done = [];
+  try { done = JSON.parse(localStorage.getItem(key)) ?? []; } catch { /* 무시 */ }
+  for (const el of box.querySelectorAll('.todo input')) {
+    el.checked = done.includes(Number(el.dataset.k));
+    el.addEventListener('change', () => {
+      const now = [...box.querySelectorAll('.todo input')].filter((e) => e.checked).map((e) => Number(e.dataset.k));
+      try { localStorage.setItem(key, JSON.stringify(now)); } catch { /* 무시 */ }
+    });
+  }
+}
 function remember(box, dong, g, c, week) {
   const el = box.querySelector('.was'); if (!el || !c) return;
   const key = `ad:${dong}:${g.key}`; let prev = null;
@@ -165,6 +177,7 @@ function mountCheck() {
     out.querySelector('.res h2').setAttribute('tabindex', '-1'); out.querySelector('.res h2').focus();
     storeMap(out, picked[2], picked[3], g, groups.top);
     remember(out, picked[3], g, x?.g?.[g.key], groups.week);
+    todo(out, picked[3], g);
   }
   form.addEventListener('submit', (e) => { e.preventDefault(); run(); });
   form.querySelector('.locate')?.addEventListener('click', async () => {
