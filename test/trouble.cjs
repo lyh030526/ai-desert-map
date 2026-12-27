@@ -66,6 +66,8 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
   p = await page(); await p.goto(`${U}/r/${d1[2]}/?d=${d1[3]}`); await p.waitForSelector('.dpin', { timeout: 15000 }); t = await p.evaluate(() => document.querySelector('.dpin').getBoundingClientRect().width); ok('지역 화면 동 안내', t > 200, `${Math.round(t)}px`);
   // 12. 자바스크립트 꺼짐
   p = await page({ javaScriptEnabled: false }); await p.goto(`${U}/check/`); t = await p.textContent('.check .out'); ok('자바스크립트 꺼짐', /시·군·구 표/.test(t), t);
+  // 12-3. 두 동네를 표에서 A·B로 고르기
+  p = await page(); await p.goto(`${U}/compare/`); await p.waitForSelector('.ptab button[data-s=a]', { timeout: 15000 }); await p.click('.ptab button[data-s=a] >> nth=0'); await p.click('.ptab button[data-s=b] >> nth=1'); await p.waitForSelector('.cmpres', { timeout: 15000 }); ok('표에서 두 동네 고르기', true, await p.textContent('.cmpres h2'));
   await b.close(); srv.close();
   console.log(fail ? `실패 ${fail}` : '모두 통과'); process.exit(fail ? 1 : 0);
 })();

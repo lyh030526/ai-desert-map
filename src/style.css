@@ -513,3 +513,22 @@ ul.chips{list-style:none;padding:0}ul.chips .chip{background:var(--soft)}ul.chip
 .lcard{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:var(--soft);border-radius:var(--r);padding:22px;text-decoration:none;color:var(--ink)}
 .lcard span{display:flex;flex-direction:column;gap:4px;color:var(--ds-ink)}.lcard b{font-size:22px;font-weight:900;color:var(--ink)}
 .lcard i{font-style:normal;font-weight:900;background:var(--ink);color:#fff;border-radius:12px;padding:12px 18px}
+/* ===== 두 동네: 표에서 고르기 ===== */
+.cpick{margin:28px 0 8px;background:var(--soft);border-radius:var(--r);padding:20px}
+.cpick h2{margin:0 0 4px;font-size:22px}.cpick .sub{margin:0 0 12px}
+.psel{display:grid;gap:4px 12px}
+@media (min-width:700px){.psel{grid-template-columns:repeat(3,1fr);grid-template-rows:auto auto;grid-auto-flow:column}}
+.psel label{font-weight:700;font-size:14px}.psel select{background:#fff}
+.pcount{font-size:14px;font-weight:700;color:var(--ds-ink);margin:14px 0 6px}
+.ptw{max-height:420px;overflow:auto;background:#fff;border-radius:12px}
+.ptab{width:100%;border-collapse:collapse;font-size:15px}
+.ptab thead th{position:sticky;top:0;background:#fff;z-index:1;text-align:right;font-size:13px;padding:10px 8px;border-bottom:2px solid var(--ink)}
+.ptab thead th:first-child{text-align:left}
+.ptab tbody tr{border-bottom:1px solid #e6e8eb}
+.ptab tbody th{text-align:left;padding:6px 8px;font-weight:900}
+.ptab td{text-align:right;padding:6px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ptab td small{color:var(--mute);font-size:13px}.ptab .dz{margin-left:6px}
+.ptab .ab{display:flex;gap:6px;justify-content:flex-end}
+.ptab .ab button{min-width:44px;min-height:44px;border:2px solid var(--ink);background:#fff;color:var(--ink);border-radius:10px;font:inherit;font-weight:900;cursor:pointer}
+.ptab .ab button.on{background:var(--ink);color:#fff}
+@media (max-width:480px){.ptab{font-size:14px}.ptab td,.ptab tbody th{padding:6px 4px}.ptab td small{display:block}}
