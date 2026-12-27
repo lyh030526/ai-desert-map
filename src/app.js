@@ -1,5 +1,5 @@
 // 브라우저: 동네 찾기, 사장님 확인, 결과 보내기. 데이터는 /data/ 아래 작은 JSON을 필요할 때만 받는다.
-import { checkResult, compareResult, esc } from './render.mjs';
+import { checkResult, compareResult, vsResult, gEntity, esc } from './render.mjs';
 import { norm } from './brand.mjs';
 
 const DATA = document.querySelector('meta[name="data"]')?.content ?? '/data/';
@@ -189,23 +189,23 @@ function mountCheck() {
 }
 
 // 진단 결과를 그림 카드(1080×1350)로: 휴대폰은 공유 창, 컴퓨터는 내려받기
-export function drawCard(cv, { place, word, grade, ai, total, nat, week, site }) {
+export function drawCard(cv, { place, word, grade, ai, total, nat, week, site, unit = '곳', label, mine = '이 동네', other }) {
   const W = 1080, H = 1350, x = cv.getContext('2d'); cv.width = W; cv.height = H;
   const F = (w, s) => `${w} ${s}px 'Noto Sans KR', sans-serif`;
   x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
   x.fillStyle = '#111418'; x.fillRect(0, 0, W, 640);
-  x.fillStyle = '#b8bdc4'; x.font = F(700, 34); x.fillText(`AI 진단서 · ${week}`, 72, 110);
+  x.fillStyle = '#b8bdc4'; x.font = F(700, 34); x.fillText(`${unit === '곳' ? 'AI 진단서' : 'AI 추천 퀴즈'} · ${week}`, 72, 110);
   x.fillStyle = '#fff'; x.font = F(900, 58);
-  const words = `${place} ${word}`.split(' '); let line = '', y = 200;
+  const words = `${place} ${word}`.trim().split(' '); let line = '', y = 200;
   for (const w2 of words) { const t = line ? `${line} ${w2}` : w2; if (x.measureText(t).width > W - 144) { x.fillText(line, 72, y); line = w2; y += 74; } else line = t; }
   x.fillText(line, 72, y);
   x.font = F(900, 120); x.fillText(grade, 72, Math.max(y + 170, 470));
-  x.fillStyle = '#111418'; x.font = F(900, 150); x.fillText(`${ai}곳`, 72, 840);
-  x.fillStyle = '#5b6068'; x.font = F(700, 38); x.fillText(`AI가 추천하는 매장 (전체 ${total.toLocaleString('ko-KR')}곳 중)`, 72, 900);
+  x.fillStyle = '#111418'; x.font = F(900, 150); x.fillText(`${ai}${unit}`, 72, 840);
+  x.fillStyle = '#5b6068'; x.font = F(700, 38); x.fillText(label ?? `AI가 추천하는 매장 (전체 ${total.toLocaleString('ko-KR')}곳 중)`, 72, 900);
   const sh = total ? ai / total : 0;
   x.fillStyle = '#8e939a'; x.fillRect(72, 950, W - 144, 44); x.fillStyle = '#111418'; x.fillRect(72, 950, Math.max(sh > 0 ? 10 : 0, (W - 144) * sh), 44);
-  x.font = F(900, 56); x.fillText(`이 동네 ${(sh * 100).toFixed(1)}%`, 72, 1090);
-  x.fillStyle = '#5b6068'; x.textAlign = 'right'; x.fillText(`전국 ${(nat * 100).toFixed(1)}%`, W - 72, 1090); x.textAlign = 'left';
+  x.font = F(900, 56); x.fillText(`${mine} ${(sh * 100).toFixed(unit === '곳' ? 1 : 0)}%`, 72, 1090);
+  x.fillStyle = '#5b6068'; x.textAlign = 'right'; x.fillText(other ?? `전국 ${(nat * 100).toFixed(1)}%`, W - 72, 1090); x.textAlign = 'left';
   x.fillStyle = '#111418'; x.fillRect(0, 1180, W, 170);
   x.fillStyle = '#fff'; x.font = F(900, 40); x.fillText('AI 추천 사막 지도', 72, 1250);
   x.fillStyle = '#b8bdc4'; x.font = F(400, 28); x.fillText(`출처: GenRank.com · 공공데이터포털 상가정보 · ${site}`, 72, 1300);
@@ -258,4 +258,49 @@ function mountCompare() {
   })();
 }
 
-mountFind(); mountRegion(); mountCheck(); mountCompare();
+// 브랜드 대결
+function mountVs() {
+  const form = document.querySelector('form.vsf'); if (!form) return;
+  const out = document.querySelector('.vsp .out'), p = new URLSearchParams(location.search);
+  if (p.get('a')) form.va.value = p.get('a'); if (p.get('b')) form.vb.value = p.get('b');
+  async function run() {
+    let D; try { D = await get('brands.json'); } catch { out.innerHTML = '<p class="note" role="status">브랜드 자료를 불러오지 못했어요. 잠시 뒤 다시 해 주세요.</p>'; return; }
+    const A = D.brands.find((b) => b.slug === form.va.value), B = D.brands.find((b) => b.slug === form.vb.value);
+    if (!A || !B) return;
+    out.innerHTML = vsResult(A, B, D.sgg, D.top);
+    out.querySelector('[data-ba]').href = gEntity(A.slug); out.querySelector('[data-bb]').href = gEntity(B.slug);
+    out.querySelector('[data-ba]').textContent = `${A.name} GenRank.com`; out.querySelector('[data-bb]').textContent = `${B.name} GenRank.com`;
+    history.replaceState(null, '', `${location.pathname}?a=${encodeURIComponent(A.slug)}&b=${encodeURIComponent(B.slug)}`);
+  }
+  form.addEventListener('change', run); form.addEventListener('submit', (e) => { e.preventDefault(); run(); });
+  run();
+}
+
+// 퀴즈: 누르면 정답·풀이, 다 풀면 점수와 그림 카드
+function mountQuiz() {
+  const qs = [...document.querySelectorAll('.qi')]; if (!qs.length) return;
+  const end = document.querySelector('.qend'); let right = 0, done = 0;
+  for (const li of qs) li.querySelector('.qo').addEventListener('click', (e) => {
+    const b = e.target.closest('.qb'); if (!b || li.dataset.done) return;
+    li.dataset.done = 1; done++;
+    const ok = b.textContent === li.dataset.a; if (ok) right++;
+    for (const x of li.querySelectorAll('.qb')) { x.disabled = true; if (x.textContent === li.dataset.a) x.classList.add('ok'); }
+    if (!ok) b.classList.add('no');
+    const why = li.querySelector('.why'); why.hidden = false; why.textContent = `${ok ? '정답!' : `정답: ${li.dataset.a}.`} ${why.textContent}`;
+    if (done === qs.length) {
+      end.innerHTML = `<div class="rtop qres"><p class="eye">내 점수</p><h2>${right} / ${qs.length}</h2><p>${right === qs.length ? 'AI 추천을 다 꿰뚫고 있네요.' : right >= qs.length / 2 ? 'AI 순위를 꽤 아시네요.' : 'AI가 추천하는 곳은 생각과 많이 달라요.'}</p></div><p class="act"><button type="button" class="pill qshare">결과 보내기</button> <button type="button" class="pill qcard">이미지로 저장</button></p>`;
+      end.querySelector('h2').setAttribute('tabindex', '-1'); end.querySelector('h2').focus();
+      const text = `AI 추천 퀴즈 ${right}/${qs.length}점 (AI 추천 사막 지도, 출처: GenRank.com·공공데이터포털)`;
+      end.querySelector('.qshare').addEventListener('click', async () => { if (navigator.share) { try { await navigator.share({ title: 'AI 추천 퀴즈', text, url: location.href }); } catch { /* 닫음 */ } return; } try { await navigator.clipboard.writeText(`${text}\n${location.href}`); end.querySelector('.qshare').textContent = '복사했어요'; } catch { /* 무시 */ } });
+      end.querySelector('.qcard').addEventListener('click', async () => {
+        const cv = document.createElement('canvas'); try { await document.fonts?.load("900 60px 'Noto Sans KR'"); } catch { /* 기본 글꼴 */ }
+        drawCard(cv, { place: 'AI 추천 퀴즈', word: '', grade: `${right} / ${qs.length}점`, ai: right, total: qs.length, nat: 0.5, week: document.querySelector('.quiz .eye').textContent.split('·')[1]?.trim() ?? '', site: location.host + location.pathname.replace(/quiz\/$/, ''), unit: '문제', label: `맞힌 문제 (전체 ${qs.length}문제 중)`, mine: '정답률', other: '' });
+        const blob = await new Promise((ok) => cv.toBlob(ok, 'image/png')), file = new File([blob], `AI추천퀴즈-${right}점.png`, { type: 'image/png' });
+        if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: 'AI 추천 퀴즈' }); return; } catch { /* 닫음 */ } }
+        const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.append(a); a.click(); a.remove();
+      });
+    }
+  });
+}
+
+mountFind(); mountRegion(); mountCheck(); mountCompare(); mountVs(); mountQuiz();

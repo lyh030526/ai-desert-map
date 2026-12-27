@@ -5,8 +5,14 @@ import fs from 'node:fs';
 const f = process.argv[2];
 if (!f) { console.error('사용법: node scripts/pop.mjs <인구 CSV>'); process.exit(1); }
 const text = new TextDecoder('euc-kr').decode(fs.readFileSync(f));
-const rows = text.split(/\r?\n/).slice(1).filter(Boolean).map((l) => l.split(','));
+const [head, ...lines] = text.split(/\r?\n/).filter(Boolean);
+const H = head.split(','), rows = lines.map((l) => l.split(','));
+// 나이 칸: "0세남자" … "100세 이상여자"
+const age = (c) => { const m = /^(\d+)세/.exec(c); return m ? Number(m[1]) : null; };
+const pick = (lo, hi) => H.map((c, i) => (age(c) != null && age(c) >= lo && age(c) <= hi ? i : -1)).filter((i) => i >= 0);
+const young = pick(20, 39), old = pick(65, 999);
+const sum = (r, ix) => ix.reduce((a, i) => a + (Number(r[i]) || 0), 0);
 const dong = {}; let month = '';
-for (const r of rows) { if (!r[4]) continue; month ||= r[1]; dong[r[0].slice(0, 8)] = Number(r[5]); }
-fs.writeFileSync('data/pop.json', JSON.stringify({ month, source: '행정안전부_지역별(행정동) 성별 연령별 주민등록 인구수', url: 'https://www.data.go.kr/data/15097972/fileData.do', dong }));
-console.log(`data/pop.json 행정동 ${Object.keys(dong).length}곳 (${month})`);
+for (const r of rows) { if (!r[4]) continue; month ||= r[1]; dong[r[0].slice(0, 8)] = [Number(r[5]), sum(r, young), sum(r, old)]; } // [전체, 20~39세, 65세 이상]
+fs.writeFileSync('data/pop.json', JSON.stringify({ month, source: '행정안전부_지역별(행정동) 성별 연령별 주민등록 인구수', url: 'https://www.data.go.kr/data/15097972/fileData.do', cols: ['전체', '20~39세', '65세 이상'], dong }));
+console.log(`data/pop.json 행정동 ${Object.keys(dong).length}곳 (${month}), 나이 칸 ${young.length}+${old.length}`);

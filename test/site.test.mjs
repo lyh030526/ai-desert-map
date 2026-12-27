@@ -96,3 +96,17 @@ test('더 읽을거리: 변동·큰 브랜드·질문·비교 화면과 인구 �
   assert.match(fs.readFileSync(qs.find((f) => f.includes('/gym/')), 'utf8'), /href="https:\/\/www\.genrank\.com\/ko-kr\/q\//);
   for (const g of R.groups) { assert.ok(g.change && Number.isInteger(g.change.newDesert), g.key); if (g.allPop) assert.ok(g.desertPop <= g.allPop, g.key); }
 });
+
+test('AI별 답·홈페이지·나이대·시도·주간 기록·대결·퀴즈 화면', () => {
+  for (const p of ['ai', 'site', 'age', 'sido', 'trend', 'vs', 'quiz']) {
+    const h = fs.readFileSync(`dist/${p}/index.html`, 'utf8');
+    assert.match(h, /출처: GenRank\.com/, p); assert.match(h, /<h1>/, p);
+  }
+  assert.ok(R.sido.length >= 16 && R.sido.every((s) => s.per10k > 0), '시·도 16곳 이상');
+  assert.ok(R.history.length >= 2 && R.history.every((h) => /^\d{4}-\d{2}-\d{2}$/.test(h.week)), '주간 기록');
+  for (const g of R.groups) if (g.age) assert.ok(g.age.young[0] <= g.age.young[1] && g.age.old[0] <= g.age.old[1], g.key);
+  const B = JSON.parse(fs.readFileSync('dist/data/brands.json', 'utf8'));
+  for (const b of B.brands) assert.equal(Object.values(b.sgg).reduce((a, n) => a + n, 0), b.stores, `${b.name} 시·군·구 합 = 매장 수`);
+  const quiz = fs.readFileSync('dist/quiz/index.html', 'utf8');
+  for (const m of quiz.matchAll(/data-a="([^"]+)"[\s\S]*?<div class="qo">([\s\S]*?)<\/div>/g)) assert.ok(m[2].includes(`>${m[1]}<`), `퀴즈 정답이 보기에 있음: ${m[1]}`);
+});

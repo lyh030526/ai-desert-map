@@ -8,12 +8,15 @@ const RAW = 'data/raw', read = (n) => (fs.existsSync(`${RAW}/${n}.json`) ? JSON.
 const stores = JSON.parse(fs.readFileSync('data/stores.json'));
 const prev = fs.existsSync('data/result.json') ? JSON.parse(fs.readFileSync('data/result.json')) : null;
 
+// 브랜드 홈페이지의 AI 준비도(GenRank가 읽은 robots.txt·llms.txt·사이트맵): AI 검색 로봇을 막았나
+const AI_BOTS = ['gptbot', 'chatgpt-user', 'oai-searchbot', 'claudebot', 'claude-user', 'claude-searchbot', 'google-extended', 'perplexitybot', 'perplexity-user', 'yeti', 'daum', 'ccbot', 'meta-externalagent', 'bytespider', 'amazonbot', 'applebot-extended'];
+const siteOf = (e) => { const s = e?.site, r = s?.reading; if (!r) return null; const c = r.crawlers ?? {}; return { host: s.host, status: r.status, blocked: AI_BOTS.filter((k) => c[k] && c[k] !== 'open'), llms: !!r.llms_txt, sitemap: !!r.sitemap, cited: s.cited_answers ?? 0 }; };
 // 1. 업종마다 AI 순위와 맞춤 이름표
 const G = GROUPS.map((g) => {
   const r = read(`rank-${g.cat}`) ?? { rankings: [] };
   const list = (r.rankings ?? []).map((x) => ({ ...x, ent: read(`ent-${x.id}`)?.entity ?? null, q: read(`ent-${x.id}`)?.questions ?? [] }))
     .filter((x) => isStoreBrand(x));
-  const brands = list.map((x, i) => ({ id: x.id, slug: x.slug, name: x.name.replace(/\s*\((?:[^)]*(?:브랜드|프랜차이즈|체인)[^)]*)\)\s*/g, '').trim(), rank: i + 1, gRank: x.rank, prev: x.previous_rank ?? null, aliases: aliasesOf(x), stores: 0, sido: {}, sgg: {} }));
+  const brands = list.map((x, i) => ({ id: x.id, slug: x.slug, name: x.name.replace(/\s*\((?:[^)]*(?:브랜드|프랜차이즈|체인)[^)]*)\)\s*/g, '').trim(), rank: i + 1, gRank: x.rank, prev: x.previous_rank ?? null, aliases: aliasesOf(x), site: siteOf(x.ent), inc: x.ent?.score_summary?.inclusion_rate_4w ?? null, stores: 0, sido: {}, sgg: {} }));
   const q = list.flatMap((x) => x.q).find((x) => x.status === 'active') ?? null;
   // AI가 실제로 받은 질문: 브랜드 자료에 적힌 질문마다 어느 브랜드가 얼마나 자주 나왔나 (4주)
   const qs = {};
@@ -96,14 +99,19 @@ for (const g of G) {
 // 4-2. 주민등록 인구(행정동): 1만 명당 AI 추천 매장, AI 추천 사막에 사는 사람
 const POP = fs.existsSync('data/pop.json') ? JSON.parse(fs.readFileSync('data/pop.json')) : null;
 if (POP) {
-  for (const d of Object.values(dong)) d.pop = POP.dong[d.code] ?? null;
-  const allPop = Object.values(POP.dong).reduce((a, n) => a + n, 0);
+  for (const d of Object.values(dong)) { const p = POP.dong[d.code]; d.pop = p?.[0] ?? null; d.young = p?.[1] ?? null; d.old = p?.[2] ?? null; }
+  const allPop = Object.values(POP.dong).reduce((a, n) => a + n[0], 0), allYoung = Object.values(POP.dong).reduce((a, n) => a + n[1], 0), allOld = Object.values(POP.dong).reduce((a, n) => a + n[2], 0);
   for (const g of G) {
     const ds = Object.values(dong).filter((d) => d.pop && d.g[g.key]);
     g.per10k = +(g.ai / allPop * 1e4).toFixed(2);
     g.desertPop = ds.filter((d) => d.g[g.key].desert).reduce((a, d) => a + d.pop, 0);
     g.noAiPop = Object.values(dong).filter((d) => d.pop && !(d.g[g.key]?.ai)).reduce((a, d) => a + d.pop, 0); // 동네 안에 AI 추천 매장이 없는 곳에 사는 사람
     g.allPop = allPop;
+    // 나이대: 20~39세와 65세 이상 중 AI 추천 사막 동네에 사는 비율, 청년이 많은데 사막인 동네
+    const dz = ds.filter((d) => d.g[g.key].desert);
+    g.age = { young: [dz.reduce((a, d) => a + (d.young ?? 0), 0), allYoung], old: [dz.reduce((a, d) => a + (d.old ?? 0), 0), allOld] };
+    g.youngDesert = dz.filter((d) => d.young).sort((a, b) => b.young - a.young).slice(0, 5).map((d) => ({ code: d.code, sgg: d.sgg, name: d.name, young: d.young, pop: d.pop, total: d.g[g.key].total }));
+    g.oldDesert = dz.filter((d) => d.old).sort((a, b) => b.old - a.old).slice(0, 5).map((d) => ({ code: d.code, sgg: d.sgg, name: d.name, old: d.old, pop: d.pop, total: d.g[g.key].total }));
     g.crowd = ds.filter((d) => d.g[g.key].ai === 0 && d.g[g.key].total >= MIN).sort((a, b) => b.pop - a.pop).slice(0, 10).map((d) => ({ code: d.code, sgg: d.sgg, name: d.name, pop: d.pop, total: d.g[g.key].total, near: d.g[g.key].near }));
   }
 }
@@ -124,9 +132,32 @@ for (const g of G) {
 }
 for (const d of Object.values(dong)) for (const c of Object.values(d.g)) delete c.wai;
 for (const s2 of Object.values(sgg)) for (const c of Object.values(s2.g)) delete c.wai;
+// 7. AI마다 다른 답: 질문 기록을 모델별로 모아 브랜드 언급률(4주)
+for (const g of G) {
+  const m = {};
+  for (const Q of g.questions) for (const b of Q.brands) for (const [id, t, n] of b.models ?? []) { const x = ((m[id] ??= {})[b.slug] ??= { slug: b.slug, name: b.name, rank: b.rank, t: 0, n: 0 }); x.t += t; x.n += n; }
+  g.byModel = Object.entries(m).map(([id, bs]) => ({ id, brands: Object.values(bs).filter((b) => b.t).map((b) => ({ slug: b.slug, name: b.name, rank: b.rank, rate: +(b.n / b.t).toFixed(3) })).sort((a, b) => b.rate - a.rate).slice(0, 5) })).sort((a, b) => a.id.localeCompare(b.id));
+}
+// 8. 시·도 순위: 주민 1만 명당 AI 추천 매장
+let sido = null;
+if (POP) {
+  const S = {};
+  for (const d of Object.values(dong)) { const s2 = sgg[d.sgg]; if (!s2 || !d.pop) continue; (S[s2.sido] ??= { name: s2.sido, pop: 0, g: {} }).pop += d.pop; }
+  for (const s2 of Object.values(sgg)) { const x = S[s2.sido]; if (!x) continue; for (const [k, c] of Object.entries(s2.g)) { const y = (x.g[k] ??= { ai: 0, total: 0 }); y.ai += c.ai; y.total += c.total; } }
+  sido = Object.values(S).map((x) => { const ai = Object.values(x.g).reduce((a, c) => a + c.ai, 0), total = Object.values(x.g).reduce((a, c) => a + c.total, 0); return { ...x, ai, total, per10k: +(ai / x.pop * 1e4).toFixed(2) }; }).sort((a, b) => b.per10k - a.per10k);
+}
+// 9. 주간 기록: 매주 한 줄씩 쌓는다 (data/history.json). 처음엔 지난주 사막 수를 이번 주 변동으로 되짚어 넣는다
+const HIST = fs.existsSync('data/history.json') ? JSON.parse(fs.readFileSync('data/history.json')) : [];
+const row = (week, f) => ({ week, g: Object.fromEntries(G.map((g) => [g.key, f(g)])) });
+if (!HIST.length && G[0].prevWeek) HIST.push(row(G[0].prevWeek, (g) => ({ deserts: g.deserts - g.change.newDesert + g.change.goneDesert, ai: null, top: g.brands.filter((b) => b.wasTop).sort((a, b) => a.prev - b.prev).slice(0, 3).map((b) => b.name) })));
+const nowRow = row(G[0].week, (g) => ({ deserts: g.deserts, ai: g.ai, top: g.brands.slice(0, 3).map((b) => b.name) }));
+const hi = HIST.findIndex((h) => h.week === nowRow.week); if (hi >= 0) HIST[hi] = nowRow; else HIST.push(nowRow);
+HIST.sort((a, b) => a.week.localeCompare(b.week));
+fs.writeFileSync('data/history.json', JSON.stringify(HIST));
+
 const old = prev ? Object.fromEntries(prev.groups.map((g) => [g.key, g])) : {};
 const out = {
-  week: G[0].week, prevWeek: G[0].prevWeek, stores: stores, pop: POP && { month: POP.month, source: POP.source, url: POP.url }, min: MIN, top: TOP,
+  week: G[0].week, prevWeek: G[0].prevWeek, stores: stores, pop: POP && { month: POP.month, source: POP.source, url: POP.url }, min: MIN, top: TOP, sido, history: HIST,
   groups: G.map(({ brands, ...g }) => ({ ...g, brands: brands.slice(0, 30).map(({ aliases, ...b }) => b), was: old[g.key] && old[g.key].week !== g.week ? { week: old[g.key].week, share: old[g.key].share, deserts: old[g.key].deserts, top: old[g.key].brands.slice(0, TOP).map((b) => b.slug) } : old[g.key]?.was ?? null })),
   sgg: Object.values(sgg).sort((a, b) => a.code.localeCompare(b.code)),
   dong: Object.values(dong).sort((a, b) => a.code.localeCompare(b.code)),

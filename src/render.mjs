@@ -96,7 +96,7 @@ ${mapFig(g, href, true)}</section>
 ${ghost.length ? `<p class="ghost"><b>AI 말로는 유명, 현실엔 드문 곳</b> ${ghost.map((b) => `${esc(b.name)}(${b.rank}위, 매장 ${num(b.stores)}곳)`).join(', ')}. AI가 이 브랜드를 추천해도 대부분의 동네에서는 갈 수 없어요.</p>` : ''}
 </section>
 ${g.crowd?.length ? `<section><h2>사람은 많은데 AI 추천 ${esc(g.word)}가 없는 동네</h2><p class="sub">주민등록 인구가 많은 순서예요. 1만 명당 AI 추천 ${esc(g.word)}는 전국 평균 ${g.per10k}곳이에요.</p>
-<ol class="rank">${g.crowd.map((c) => { const s2 = d.sgg.find((x) => x.code === c.sgg); return `<li><span class="nm"><a href="${esc(href('check', '', `d=${c.code}&g=${g.key}`))}">${esc(s2 ? `${s2.name} ` : '')}${esc(c.name)}</a><small>${esc(g.word)} ${num(c.total)}곳 · AI 추천 0곳${c.near != null ? ` · 가장 가까운 AI 추천 ${c.near}km` : ''}</small></span><span class="n">${man(c.pop)}명</span></li>`; }).join('')}</ol></section>` : ''}
+<ol class="lb">${g.crowd.map((c) => { const s2 = d.sgg.find((x) => x.code === c.sgg); return `<li><span class="nm"><a href="${esc(href('check', '', `d=${c.code}&g=${g.key}`))}">${esc(s2 ? `${s2.name} ` : '')}${esc(c.name)}</a><small>${esc(g.word)} ${num(c.total)}곳 · AI 추천 0곳${c.near != null ? ` · 가장 가까운 AI 추천 ${c.near}km` : ''}</small></span><span class="n">${man(c.pop)}명</span></li>`; }).join('')}</ol></section>` : ''}
 <section class="two"><div><h2>AI 추천이 가장 드문 시·군·구</h2><ol class="rows">${g.low.map((s) => `<li><a href="${esc(href('r', s.code))}">${esc(s.name)}</a><span><b class="${s.share < g.share ? 'lo' : 'hi'}">${pct(s.share)}</b> · ${num(s.total)}곳 중 ${num(s.ai)}곳</span>${bar(s.share)}</li>`).join('')}</ol></div>
 <div><h2>AI 추천이 가장 많은 곳</h2><ol class="rows">${g.high.map((s) => `<li><a href="${esc(href('r', s.code))}">${esc(s.name)}</a><span><b class="${s.share < g.share ? 'lo' : 'hi'}">${pct(s.share)}</b> · ${num(s.total)}곳 중 ${num(s.ai)}곳</span>${bar(s.share)}</li>`).join('')}</ol></div></section>
 <p class="next"><a class="cta" href="${esc(href('check', '', `g=${g.key}`))}">우리 동네 ${esc(g.word)} 확인하기</a> <a class="cta ghost" href="${esc(href('home'))}#find">다른 업종 보기</a></p>
@@ -220,7 +220,7 @@ ${split(b.bigHas / (b.bigN || 1), `${num(b.bigHas)}곳`, '매장이 있는 시·
 
 // ===== 더 읽을거리: 이번 주 변동, AI가 모르는 큰 브랜드, AI가 받은 질문, 두 동네 비교 =====
 const MODEL = (id) => (/claude/.test(id) ? 'Claude' : /gemini/.test(id) ? 'Gemini' : /gpt/.test(id) ? 'ChatGPT' : /google-ai/.test(id) ? '구글 AI 개요' : /naver-ai-mode/.test(id) ? '네이버 AI 모드' : /naver/.test(id) ? '네이버 AI 브리핑' : id);
-export const moreLinks = (href, here = '') => `<ul class="more">${[['week', '이번 주 AI 순위 변동', '오르고 내린 브랜드와 새로 생긴 사막'], ['gap', 'AI가 모르는 큰 브랜드', '매장은 많은데 AI 답변엔 없는 곳'], ['q', 'AI가 실제로 받은 질문', '질문마다 어느 브랜드가 나왔나'], ['compare', '두 동네 비교', '창업·이사 전에 나란히']].filter(([k]) => k !== here).map(([k, t, s]) => `<li><a href="${esc(href(k))}"><b>${t}</b><span>${s}</span></a></li>`).join('')}</ul>`;
+export const moreLinks = (href, here = '') => `<ul class="more">${[['week', '이번 주 AI 순위 변동', '오르고 내린 브랜드와 새로 생긴 사막'], ['ai', 'AI마다 다른 답', 'ChatGPT·네이버·Gemini가 꼽는 곳'], ['gap', 'AI가 모르는 큰 브랜드', '매장은 많은데 AI 답변엔 없는 곳'], ['site', 'AI를 막아 놓은 브랜드', '홈페이지가 AI 로봇을 받아 주나'], ['age', '나이대별 사막', '청년 동네와 어르신 동네'], ['sido', '우리 시·도 순위', '1만 명당 AI 추천 매장'], ['q', 'AI가 실제로 받은 질문', '질문마다 어느 브랜드가 나왔나'], ['vs', '브랜드 대결', '두 브랜드의 AI 순위와 매장 지역'], ['compare', '두 동네 비교', '창업·이사 전에 나란히'], ['trend', '주간 기록', '사막 동네가 주마다 어떻게 바뀌나'], ['quiz', 'AI 추천 퀴즈', 'AI가 1위로 꼽는 곳 맞히기']].filter(([k]) => k !== here).map(([k, t, s]) => `<li><a href="${esc(href(k))}"><b>${t}</b><span>${s}</span></a></li>`).join('')}</ul>`;
 
 export function weekPage(d, href) {
   const G = d.groups, big = [...G].sort((a, b) => b.change.newDesert - a.change.newDesert)[0];
@@ -253,9 +253,9 @@ ${stale(d)}
 <p class="lead">AI가 꼽는 순위와 실제 간판 수를 맞대 봤어요. 손님이 AI에게 물으면 동네에 가장 흔한 가게가 빠질 수 있어요.</p>
 ${quiet[0] ? tiles([[num(quiet[0].stores), `${esc(quiet[0].name)} 매장`], [`${quiet[0].gRank}위`, `AI ${esc(quiet[0].g.word)} 순위`], [num(unknown.length ? unknown[0].stores : 0), `${esc(unknown[0]?.word ?? '')} 간판 (AI 100위 밖)`]]) : ''}
 <section><h2>1. 매장은 많은데 AI 1~${d.top}위 밖</h2><p class="sub">GenRank.com 순위엔 있지만 AI 답변 앞쪽엔 잘 안 나와요.</p>
-<ol class="rank">${quiet.map((b) => `<li><span class="nm"><a href="${esc(gEntity(b.slug))}" rel="noopener">${esc(b.name)}</a><small>${esc(b.g.word)} · AI ${b.gRank}위</small></span><span class="n">${num(b.stores)}곳</span>${sb(b.stores)}</li>`).join('')}</ol></section>
+<ol class="lb">${quiet.map((b) => `<li><span class="nm"><a href="${esc(gEntity(b.slug))}" rel="noopener">${esc(b.name)}</a><small>${esc(b.g.word)} · AI ${b.gRank}위</small></span><span class="n">${num(b.stores)}곳</span>${sb(b.stores)}</li>`).join('')}</ol></section>
 <section><h2>2. 간판은 많은데 AI 순위 100위 안에 없는 이름</h2><p class="sub">상가정보에서 같은 이름으로 시작하는 가게 수예요. 체인이거나 흔한 상호예요.</p>
-<ol class="rank">${unknown.map((u) => `<li><span class="nm">${esc(u.word)}<small>${esc(u.g.word)}</small></span><span class="n">${num(u.stores)}곳</span>${sb(u.stores)}</li>`).join('')}</ol></section>
+<ol class="lb">${unknown.map((u) => `<li><span class="nm">${esc(u.word)}<small>${esc(u.g.word)}</small></span><span class="n">${num(u.stores)}곳</span>${sb(u.stores)}</li>`).join('')}</ol></section>
 <section><h2>3. 반대로, AI는 꼽는데 매장이 거의 없는 곳</h2><p class="sub">AI 1~${d.top}위인데 상가정보 매장이 10곳 미만이에요. AI가 추천해도 대부분의 동네에선 갈 수 없어요.</p>
 <ul class="chips">${ghost.map((b) => `<li class="chip"><a href="${esc(gEntity(b.slug))}" rel="noopener">${esc(b.name)}</a> <small>${esc(b.g.word)} ${b.rank}위 · ${num(b.stores)}곳</small></li>`).join('')}</ul></section>
 <p class="note">이름이 다르게 등록된 매장(예: 영문·지점명만)은 빠질 수 있어요. <a href="${esc(href('about'))}">계산 방법</a></p>
@@ -281,7 +281,7 @@ ${stale(d)}
 <h1>${esc(g.word)}를 물으면<br>AI가 <em>먼저</em> 말하는 곳</h1>
 <p class="lead">막대 = 최근 4주 그 질문의 AI 답변에 이름이 나온 비율. 동네 가게 이름은 거의 나오지 않아요.</p>
 ${g.questions.map((Q) => { const top = Q.brands[0]; return `<section class="qcard"><h2>"${esc(Q.text)}"</h2>
-<ol class="rank">${Q.brands.map((b) => `<li><span class="nm">${esc(b.name)}<small>AI ${esc(g.word)} ${b.rank}위</small></span><span class="n">${pct(b.rate, 0)}</span><span class="sb" aria-hidden="true"><i style="width:${b.rate * 100}%"></i></span></li>`).join('')}</ol>
+<ol class="lb">${Q.brands.map((b) => `<li><span class="nm">${esc(b.name)}<small>AI ${esc(g.word)} ${b.rank}위</small></span><span class="n">${pct(b.rate, 0)}</span><span class="sb" aria-hidden="true"><i style="width:${b.rate * 100}%"></i></span></li>`).join('')}</ol>
 ${top?.models?.length ? `<p class="models"><b>${esc(top.name)}</b>를 말한 AI: ${top.models.map(([m, t, n]) => `<span class="${n ? 'on' : 'off'}">${esc(MODEL(m))} ${n}/${t}</span>`).join('')}</p>` : ''}
 <p class="sm">${ext(gQuestion(Q.slug), 'GenRank.com에서 이 질문의 AI 답변 보기')}</p></section>`; }).join('')}
 <p class="next"><a class="cta" href="${esc(href('check', '', `g=${g.key}`))}">우리 동네 ${esc(g.word)} 진단</a><a class="cta ghost" href="${esc(href('q'))}">다른 업종 질문</a></p>
@@ -317,6 +317,188 @@ export function compareResult(A, B, groups, top) {
 <p class="act"><a class="pill" href="#" data-ca>A 진단</a> <a class="pill" href="#" data-cb>B 진단</a></p></div>`;
 }
 
+// ===== AI마다 다른 답 =====
+const MODELS = ['gpt', 'gemini', 'claude', 'google-ai', 'naver-ai-overview', 'naver-ai-mode'];
+const modelOrder = (id) => { const i = MODELS.findIndex((m) => id.includes(m)); return i < 0 ? 9 : i; };
+export function aiPage(d, href) {
+  const G = d.groups.filter((g) => g.byModel?.length >= 2);
+  const split = G.filter((g) => new Set(g.byModel.map((m) => m.brands[0]?.slug)).size > 1);
+  return `<main class="aimodel">
+${stale(d)}
+<p class="eye">AI마다 다른 답 · ${esc(weekText(d.week))}</p>
+<h1>같은 질문인데<br>AI마다 <em>다른</em> 곳을 말해요</h1>
+<p class="lead">GenRank.com이 AI 6곳에 같은 질문을 던진 4주 기록이에요. 손님이 어떤 AI를 쓰느냐에 따라 추천받는 가게가 달라져요.</p>
+${tiles([[`${split.length}/${G.length}`, '1위가 AI마다 갈린 업종'], ['6곳', 'ChatGPT·Claude·Gemini·구글·네이버 2'], ['4주', '질문 기록']])}
+${G.map((g) => `<section class="am"><h2>${esc(g.name)}</h2>
+<div class="mgrid">${[...g.byModel].sort((a, b) => modelOrder(a.id) - modelOrder(b.id)).map((m) => `<div class="mcol"><h3>${esc(MODEL(m.id))}</h3><ol>${m.brands.slice(0, 3).map((b) => `<li><span>${esc(b.name)}</span><b>${pct(b.rate, 0)}</b></li>`).join('')}</ol></div>`).join('')}</div></section>`).join('')}
+<p class="note">숫자 = 그 AI가 이 업종 질문에 답할 때 브랜드 이름을 말한 비율(최근 4주). 질문 기록이 있는 브랜드만 셌어요. <a href="${esc(href('q'))}">질문 원문 보기</a></p>
+<h2>더 보기</h2>${moreLinks(href, 'ai')}
+</main>`;
+}
+
+// ===== AI를 막아 놓은 브랜드 =====
+export function sitePage(d, href) {
+  const bs = d.groups.flatMap((g) => g.brands.filter((b) => b.site).map((b) => ({ ...b, g }))).sort((a, b) => a.rank - b.rank).filter((b, i, a) => a.findIndex((x) => x.slug === b.slug) === i);
+  const shut = bs.filter((b) => b.site.status !== 200 || b.site.blocked.length);
+  const noLlms = bs.filter((b) => !b.site.llms).length;
+  const mark = (ok, t, f) => `<td class="${ok ? 'y' : 'n'}">${ok ? t : f}</td>`;
+  const sorted = [...bs].sort((a, b) => (b.site.status !== 200) - (a.site.status !== 200) || b.site.blocked.length - a.site.blocked.length || a.rank - b.rank);
+  return `<main class="sitep">
+${stale(d)}
+<p class="eye">AI를 막아 놓은 브랜드 · ${esc(weekText(d.week))}</p>
+<h1>홈페이지가 AI를<br><em>받아 주나요</em></h1>
+<p class="lead">AI는 답을 만들 때 브랜드 홈페이지를 읽어요. GenRank.com이 브랜드 홈페이지의 robots.txt·llms.txt·사이트맵을 읽은 결과예요.</p>
+${tiles([[`${shut.length}곳`, 'AI 로봇을 막거나 거절'], [`${noLlms}/${bs.length}`, 'llms.txt 없음'], [`${bs.filter((b) => b.site.cited).length}곳`, 'AI 답변에 홈페이지가 인용됨']])}
+${shut.length ? (() => { const deny = shut.filter((b) => b.site.status !== 200), blk = shut.filter((b) => b.site.status === 200); const nm = (xs) => xs.map((b) => `<b>${esc(b.name)}</b>(AI ${esc(b.g.word)} ${b.rank}위)`).join(', '); return `<p class="callout">${deny.length ? `${nm(deny)}: 홈페이지가 로봇의 접속을 거절해요(응답 ${deny.map((b) => b.site.status).filter((v, i, a) => a.indexOf(v) === i).join('·')}). ` : ''}${blk.length ? `${nm(blk)}: robots.txt로 AI 로봇 ${blk[0].site.blocked.length}종을 막아 두었어요. ` : ''}지금은 순위가 높아도, AI가 최신 메뉴·매장 정보를 홈페이지에서 직접 읽지 못해요.</p>`; })() : ''}
+<div class="tw"><table class="stt"><caption>AI 1~30위 브랜드 중 GenRank가 홈페이지를 읽은 ${bs.length}곳</caption><thead><tr><th scope="col">브랜드</th><th scope="col">접속</th><th scope="col">AI 로봇</th><th scope="col">llms.txt</th><th scope="col">사이트맵</th><th scope="col">AI 인용</th></tr></thead><tbody>
+${sorted.map((b) => `<tr><th scope="row"><a href="${esc(gEntity(b.slug))}" rel="noopener">${esc(b.name)}</a><small>${esc(b.g.word)} ${b.rank}위 · ${esc(b.site.host)}</small></th>${mark(b.site.status === 200, '열림', b.site.status < 0 ? '실패' : `거절 ${b.site.status}`)}${mark(!b.site.blocked.length, '모두 허용', `${b.site.blocked.length}종 막음`)}${mark(b.site.llms, '있음', '없음')}${mark(b.site.sitemap, '있음', '없음')}<td>${num(b.site.cited)}회</td></tr>`).join('')}
+</tbody></table></div>
+<section class="how"><h2>사장님 홈페이지라면</h2><ol class="steps">
+<li><b>robots.txt에서 AI 로봇을 막지 않기</b>: GPTBot, ClaudeBot, Google-Extended, Yeti(네이버) 등</li>
+<li><b>llms.txt 두기</b>: 가게 이름·주소·메뉴·영업시간을 AI가 읽기 쉬운 글로</li>
+<li><b>사이트맵 두기</b>: 매장·메뉴 페이지를 빠짐없이 알려 주기</li></ol>
+<p class="sm">${ext(`${GEN}/ko-kr`, 'GenRank.com에서 우리 브랜드 홈페이지 점검하기')}</p></section>
+<h2>더 보기</h2>${moreLinks(href, 'site')}
+</main>`;
+}
+
+// ===== 나이대별 사막 =====
+export function agePage(d, href) {
+  const G = d.groups.filter((g) => g.age);
+  const r = (x) => (x[1] ? x[0] / x[1] : 0);
+  const gap = [...G].sort((a, b) => (r(b.age.young) - r(b.age.old)) - (r(a.age.young) - r(a.age.old)));
+  const gym = G.find((g) => g.key === 'gym') ?? G[0];
+  const nm = (c) => { const s2 = d.sgg.find((x) => x.code === c.sgg); return `${s2 ? `${s2.name} ` : ''}${c.name}`; };
+  return `<main class="agep">
+${stale(d)}
+<p class="eye">나이대별 사막 · 주민등록 인구 ${esc(d.pop?.month ?? '')}</p>
+<h1>청년 ${pct(r(gym.age.young), 0)}가<br>AI 추천 ${esc(gym.word)} <em>없는</em> 동네에</h1>
+<p class="lead">20~39세와 65세 이상 중 "AI 추천 사막" 동네에 사는 사람의 비율이에요. AI로 가게를 찾는 청년층이 오히려 사막에 많이 살기도 해요.</p>
+${tiles([[pct(r(gym.age.young), 0), `20~39세 · ${esc(gym.word)} 사막`], [pct(r(gym.age.old), 0), `65세 이상 · ${esc(gym.word)} 사막`], [`${man(gym.age.young[0])}명`, '사막에 사는 청년']])}
+<div class="tw"><table class="vs agt"><caption>업종별: 그 나이대 중 AI 추천 사막 동네에 사는 비율</caption><thead><tr><th scope="col">업종</th><th scope="col">20~39세</th><th scope="col">65세 이상</th></tr></thead><tbody>
+${gap.map((g) => `<tr><th scope="row"><a href="${esc(href('g', g.key))}">${esc(g.name)}</a></th>${[g.age.young, g.age.old].map((x) => `<td><b>${pct(r(x), 0)}</b><span class="sb" aria-hidden="true"><i style="width:${r(x) * 100}%"></i></span></td>`).join('')}</tr>`).join('')}
+</tbody></table></div>
+<section class="two"><div><h2>청년이 많은데 AI 추천 ${esc(gym.word)}가 없는 동네</h2><ol class="lb">${gym.youngDesert.map((c) => `<li><span class="nm"><a href="${esc(href('check', '', `d=${c.code}&g=${gym.key}`))}">${esc(nm(c))}</a><small>${esc(gym.word)} ${num(c.total)}곳 · AI 추천 0곳</small></span><span class="n">${man(c.young)}명</span></li>`).join('')}</ol></div>
+<div><h2>어르신이 많은데 AI 추천 ${esc(gym.word)}가 없는 동네</h2><ol class="lb">${gym.oldDesert.map((c) => `<li><span class="nm"><a href="${esc(href('check', '', `d=${c.code}&g=${gym.key}`))}">${esc(nm(c))}</a><small>${esc(gym.word)} ${num(c.total)}곳 · AI 추천 0곳</small></span><span class="n">${man(c.old)}명</span></li>`).join('')}</ol></div></section>
+<p class="note">나이별 인구: ${ext(d.pop?.url ?? '#', '행정안전부 행정동 성별·연령별 주민등록 인구')}. 사막 = 그 업종 가게가 ${d.min}곳 이상인데 AI 1~${d.top}위 매장은 0곳인 동네.</p>
+<h2>더 보기</h2>${moreLinks(href, 'age')}
+</main>`;
+}
+
+// ===== 시·도 순위 =====
+export function sidoPage(d, href) {
+  const S = d.sido ?? [], max = Math.max(...S.map((s2) => s2.per10k), 1), nat = S.reduce((a, s2) => a + s2.ai, 0) / S.reduce((a, s2) => a + s2.pop, 0) * 1e4;
+  const short = (n) => n.replace(/특별자치시|특별자치도|특별시|광역시|통합특별시/, '').replace(/^(경상|전라|충청)(남|북)도$/, (m, a, b) => ({ 경상: '경', 전라: '전', 충청: '충' }[a] + b)).replace(/도$/, '') || n;
+  return `<main class="sidop">
+${stale(d)}
+<p class="eye">우리 시·도 순위 · ${esc(weekText(d.week))}</p>
+<h1>주민 1만 명당<br>AI 추천 매장, <em>우리 지역</em>은?</h1>
+<p class="lead">12개 업종의 AI 1~${d.top}위 브랜드 매장 수를 주민등록 인구로 나눴어요. 숫자가 작을수록 AI가 추천해도 가까이 갈 곳이 적어요.</p>
+${S.length ? tiles([[esc(short(S[0].name)), `1위 · 1만 명당 ${S[0].per10k}곳`], [esc(short(S.at(-1).name)), `${S.length}위 · ${S.at(-1).per10k}곳`], [nat.toFixed(2), '전국 평균']]) : ''}
+<ol class="lb sido">${S.map((s2) => `<li><span class="nm">${esc(s2.name)}<small>주민 ${man(s2.pop)}명 · AI 추천 매장 ${num(s2.ai)}곳</small></span><span class="n">${s2.per10k}곳</span><span class="sb" aria-hidden="true"><i style="width:${s2.per10k / max * 100}%"></i></span></li>`).join('')}</ol>
+<div class="tw"><table class="vs sg"><caption>업종별 1만 명당 AI 추천 매장(곳)</caption><thead><tr><th scope="col">시·도</th>${d.groups.map((g) => `<th scope="col">${esc(g.word)}</th>`).join('')}</tr></thead><tbody>
+${S.map((s2) => `<tr><th scope="row">${esc(short(s2.name))}</th>${d.groups.map((g) => `<td>${s2.g[g.key] ? (s2.g[g.key].ai / s2.pop * 1e4).toFixed(2) : '-'}</td>`).join('')}</tr>`).join('')}
+</tbody></table></div>
+<h2>더 보기</h2>${moreLinks(href, 'sido')}
+</main>`;
+}
+
+// ===== 주간 기록 =====
+export function trendPage(d, href) {
+  const H = d.history ?? [];
+  const W = 280, Hh = 120, P = 28;
+  const chart = (g) => {
+    const ys = H.map((h) => h.g[g.key]?.deserts ?? null), ok = ys.filter((y) => y != null);
+    if (!ok.length) return '';
+    const lo = Math.min(...ok) * 0.95, hi = Math.max(...ok) * 1.05 || 1;
+    const X = (i) => (H.length < 2 ? W / 2 : P + (i * (W - 2 * P)) / (H.length - 1)), Y = (y) => Hh - 24 - ((y - lo) / (hi - lo || 1)) * (Hh - 48);
+    const pts = ys.map((y, i) => (y == null ? null : [X(i), Y(y), y, H[i].week])).filter(Boolean);
+    const last = pts.at(-1), first = pts[0], diff = last[2] - first[2];
+    return `<figure class="tr"><figcaption><b>${esc(g.name)}</b><span>${diff ? `${diff > 0 ? '+' : '−'}${num(Math.abs(diff))}동` : '변화 없음'}</span></figcaption>
+<svg viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(g.name)} 사막 동네 수: ${pts.map((p) => `${p[3]} ${p[2]}곳`).join(', ')}"><line x1="0" x2="${W}" y1="${Hh - 12}" y2="${Hh - 12}" stroke="#dfe2e6"/>
+<polyline points="${pts.map((p) => `${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ')}" fill="none" stroke="#111418" stroke-width="2" stroke-linejoin="round"/>
+${pts.map((p, i) => `<circle cx="${p[0].toFixed(1)}" cy="${p[1].toFixed(1)}" r="5" fill="#111418" stroke="#fff" stroke-width="2"><title>${esc(p[3])} 주: 사막 ${num(p[2])}동</title></circle>${i === 0 || i === pts.length - 1 ? `<text x="${p[0].toFixed(1)}" y="${(p[1] - 10).toFixed(1)}" text-anchor="middle" font-size="13" font-weight="700" fill="#111418">${num(p[2])}</text>` : ''}`).join('')}
+<text x="${first[0]}" y="${Hh - 0}" text-anchor="middle" font-size="11" fill="#5b6068">${esc(first[3].slice(5).replace('-', '/'))}</text>${pts.length > 1 ? `<text x="${last[0]}" y="${Hh}" text-anchor="middle" font-size="11" fill="#5b6068">${esc(last[3].slice(5).replace('-', '/'))}</text>` : ''}</svg></figure>`;
+  };
+  return `<main class="trend">
+${stale(d)}
+<p class="eye">주간 기록 · ${H.length}주</p>
+<h1>AI 추천 사막은<br>매주 <em>움직여요</em></h1>
+<p class="lead">GenRank.com이 매주 AI 답변을 다시 재면 1~${d.top}위가 바뀌고, 그만큼 사막 동네 수도 바뀌어요. 매주 월요일 자동으로 한 점씩 늘어나요.</p>
+<div class="trs">${d.groups.map(chart).join('')}</div>
+<div class="tw"><table class="vs"><caption>업종별 사막 동네 수 (주 시작일)</caption><thead><tr><th scope="col">업종</th>${H.map((h) => `<th scope="col">${esc(h.week.slice(5).replace('-', '/'))}</th>`).join('')}</tr></thead><tbody>${d.groups.map((g) => `<tr><th scope="row">${esc(g.name)}</th>${H.map((h) => `<td>${h.g[g.key] ? num(h.g[g.key].deserts) : '-'}</td>`).join('')}</tr>`).join('')}</tbody></table></div>
+<p class="note">첫 주는 이번 주 상가 자료에 지난주 GenRank 순위를 대어 다시 센 값이에요.</p>
+<h2>더 보기</h2>${moreLinks(href, 'trend')}
+</main>`;
+}
+
+// ===== 브랜드 대결 (화면에서 고름) =====
+export function vsPage(d, href) {
+  const bs = d.groups.flatMap((g) => g.brands.filter((b) => b.stores > 0).map((b) => ({ ...b, g }))).filter((b, i, a) => a.findIndex((x) => x.slug === b.slug) === i);
+  const opt = bs.sort((a, b) => a.g.name.localeCompare(b.g.name) || a.rank - b.rank);
+  const sel = (id, v) => `<select id="${id}" name="${id}">${d.groups.map((g) => `<optgroup label="${esc(g.name)}">${opt.filter((b) => b.g.key === g.key).map((b) => `<option value="${esc(b.slug)}"${b.slug === v ? ' selected' : ''}>${esc(b.name)} (AI ${b.rank}위)</option>`).join('')}</optgroup>`).join('')}</select>`;
+  return `<main class="vsp">
+${stale(d)}
+<p class="eye">브랜드 대결 · ${esc(weekText(d.week))}</p>
+<h1>AI 순위와 매장,<br>두 브랜드를 <em>맞대기</em></h1>
+<p class="lead">AI가 몇 위로 꼽는지, 매장은 몇 곳이고 어느 시·군·구에 겹치는지 나란히 봐요.</p>
+<form class="vsf"><div class="pick"><label for="va">브랜드 A</label>${sel('va', '스포애니')}</div><div class="pick"><label for="vb">브랜드 B</label>${sel('vb', '애니타임-피트니스')}</div></form>
+<div class="out" aria-live="polite"><noscript><p class="note">자바스크립트가 꺼져 있어요. 브랜드마다 <a href="${esc(href('open'))}">브랜드 화면</a>을 볼 수 있어요.</p></noscript></div>
+<h2>더 보기</h2>${moreLinks(href, 'vs')}
+</main>`;
+}
+export function vsResult(A, B, sggName, top) {
+  const codes = new Set([...Object.keys(A.sgg), ...Object.keys(B.sgg)]);
+  const both = [...codes].filter((c) => A.sgg[c] && B.sgg[c]), onlyA = [...codes].filter((c) => A.sgg[c] && !B.sgg[c]), onlyB = [...codes].filter((c) => !A.sgg[c] && B.sgg[c]);
+  const max = Math.max(A.stores, B.stores, 1);
+  const row = (k, a, b) => `<tr><th scope="row">${k}</th><td>${a}</td><td>${b}</td></tr>`;
+  const sb = (n) => `<span class="sb" aria-hidden="true"><i style="width:${n / max * 100}%"></i></span>`;
+  const list = (cs, X) => cs.sort((a, b) => (X.sgg[b] ?? 0) - (X.sgg[a] ?? 0)).slice(0, 8).map((c) => `<li class="chip">${esc(sggName[c] ?? c)} <small>${num(X.sgg[c])}</small></li>`).join('');
+  return `<div class="res cmpres"><div class="rtop"><p class="eye">브랜드 대결</p><h2>${esc(A.name)} <span>vs</span> ${esc(B.name)}</h2>
+<div class="nums two"><p><b>${A.rank}위</b>A · AI ${esc(A.word)} 순위${A.rank <= top ? '' : ` (1~${top}위 밖)`}</p><p><b>${B.rank}위</b>B · AI ${esc(B.word)} 순위${B.rank <= top ? '' : ` (1~${top}위 밖)`}</p></div></div>
+<table class="vs"><thead><tr><th scope="col"></th><th scope="col">A ${esc(A.name)}</th><th scope="col">B ${esc(B.name)}</th></tr></thead><tbody>
+${row('매장', `<b>${num(A.stores)}</b><small>곳</small>${sb(A.stores)}`, `<b>${num(B.stores)}</b><small>곳</small>${sb(B.stores)}`)}
+${row('시·군·구', `<b>${num(Object.keys(A.sgg).length)}</b><small>곳</small>`, `<b>${num(Object.keys(B.sgg).length)}</b><small>곳</small>`)}
+${row('AI 답변 언급률', A.inc != null ? `<b>${pct(A.inc, 0)}</b>` : '-', B.inc != null ? `<b>${pct(B.inc, 0)}</b>` : '-')}
+</tbody></table>
+<div class="vsx"><p><b>둘 다 있는 시·군·구 ${num(both.length)}곳</b> · A만 ${num(onlyA.length)}곳 · B만 ${num(onlyB.length)}곳</p>
+${onlyA.length ? `<h3>A만 있는 곳 (매장 많은 순)</h3><ul class="chips">${list(onlyA, A)}</ul>` : ''}
+${onlyB.length ? `<h3>B만 있는 곳</h3><ul class="chips">${list(onlyB, B)}</ul>` : ''}</div>
+<p class="act"><a class="pill" href="#" data-ba>A 브랜드 화면</a> <a class="pill" href="#" data-bb>B 브랜드 화면</a></p></div>`;
+}
+
+// ===== AI 추천 퀴즈: 이번 주 데이터로 문제를 만든다 =====
+export function quizData(d) {
+  let seed = [...d.week].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0;
+  const rnd = () => ((seed = (seed * 1103515245 + 12345) >>> 0) / 2 ** 32);
+  const shuf = (a) => a.map((x) => [rnd(), x]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
+  const Q = [];
+  for (const g of shuf(d.groups.filter((g) => g.brands.length >= 4)).slice(0, 4)) {
+    const a = g.brands[0], wrong = shuf(g.brands.slice(1).filter((b) => b.stores > 0 || b.rank <= 10)).slice(0, 3);
+    Q.push({ q: `손님이 AI에게 "${g.ask}"라고 물으면, AI가 가장 먼저 꼽는 ${g.word}는?`, opts: shuf([a, ...wrong]).map((b) => b.name), a: a.name, why: `${a.name}: AI ${g.word} 1위 · 전국 매장 ${a.stores.toLocaleString('ko-KR')}곳` });
+  }
+  for (const g of shuf(d.groups.filter((g) => g.quiet?.length && g.brands[0].stores)).slice(0, 2)) {
+    const a = g.brands[0], b = g.quiet[0], more = a.stores >= b.stores ? a : b;
+    Q.push({ q: `매장이 더 많은 곳은? (AI ${g.word} 순위 ${a.gRank}위 vs ${b.gRank}위)`, opts: shuf([a.name, b.name]), a: more.name, why: `${a.name} ${a.stores.toLocaleString('ko-KR')}곳, ${b.name} ${b.stores.toLocaleString('ko-KR')}곳. AI 순위와 매장 수는 따로 놀아요.` });
+  }
+  const gym = d.groups.find((g) => g.key === 'gym');
+  if (gym?.allPop) { const v = Math.round(gym.desertPop / gym.allPop * 10) * 10; Q.push({ q: `국민 중 AI 추천 ${gym.word}가 없는 "사막" 동네에 사는 사람은 몇 %쯤일까요?`, opts: [20, 40, 60, 80].map((x) => `${x}%`), a: `${[20, 40, 60, 80].reduce((p, x) => (Math.abs(x - v) < Math.abs(p - v) ? x : p))}%`, why: `${Math.round(gym.desertPop / 1e4).toLocaleString('ko-KR')}만 명, 약 ${Math.round(gym.desertPop / gym.allPop * 100)}%예요.` }); }
+  if (d.sido?.length > 2) { const [a, b] = [d.sido[0], d.sido.at(-1)]; const o = shuf([a, b]); Q.push({ q: `주민 1만 명당 AI 추천 매장이 더 많은 곳은?`, opts: o.map((x) => x.name), a: a.name, why: `${a.name} ${a.per10k}곳, ${b.name} ${b.per10k}곳 (12개 업종)` }); }
+  return Q;
+}
+export function quizPage(d, href) {
+  const Q = quizData(d);
+  return `<main class="quiz">
+<p class="eye">AI 추천 퀴즈 · ${esc(weekText(d.week))} 문제</p>
+<h1>AI가 1위로 꼽는 곳,<br><em>맞혀</em> 보세요</h1>
+<p class="lead">이번 주 GenRank.com AI 순위와 상가정보로 만든 ${Q.length}문제예요. 문제는 매주 바뀌어요.</p>
+<ol class="qz">${Q.map((x, i) => `<li class="qi" data-a="${esc(x.a)}"><fieldset><legend><b>${i + 1}.</b> ${esc(x.q)}</legend><div class="qo">${x.opts.map((o) => `<button type="button" class="qb">${esc(o)}</button>`).join('')}</div><p class="why" hidden>${esc(x.why)}</p></fieldset></li>`).join('')}</ol>
+<div class="qend" aria-live="polite"></div>
+<noscript><p class="note">자바스크립트가 꺼져 있어 정답을 확인할 수 없어요.</p></noscript>
+<h2>더 보기</h2>${moreLinks(href, 'quiz')}
+</main>`;
+}
+
 export function aboutPage(d, href) {
   return `<main class="about"><h1>계산 방법</h1>
 <ol class="how"><li><b>AI가 추천하는 브랜드</b>: ${ext(`${GEN}/ko-kr`, 'GenRank.com')}은 매주 AI 6곳(ChatGPT, Claude, Gemini 등)에 "${esc(d.groups[0].ask)}" 같은 질문을 여러 번 던지고, 답에 나온 브랜드로 분야 순위를 매겨요. 그 순위 1~${d.top}위를 "AI 추천 브랜드"로 봐요. 앱·예약 서비스·운동기구 회사처럼 동네 매장이 아닌 이름은 뺐어요.</li>
@@ -336,6 +518,13 @@ export function meta(kind, d, x) {
     case 'r': { const t = d.groups.filter((g) => x.g[g.key]?.total), ai = t.reduce((a, g) => a + x.g[g.key].ai, 0), tot = t.reduce((a, g) => a + x.g[g.key].total, 0); return { title: `${x.sido} ${x.name} AI 추천 사막: 가게 ${num(tot)}곳 중 AI 추천 ${num(ai)}곳 | AI 추천 사막 지도`, desc: `${x.sido} ${x.name}의 카페·헬스장·미용실 등 ${t.length}개 업종 ${num(tot)}곳을 동네별로: AI 추천 브랜드 매장 ${num(ai)}곳(${pct(tot ? ai / tot : 0)})과 AI 추천이 없는 동네.` }; }
     case 'open': return x ? { title: `${x.name} 창업 빈자리: 수요는 많은데 AI 추천 매장이 먼 동네 | AI 추천 사막 지도`, desc: `${x.word}는 많은데 AI가 꼽는 1~${d.top}위 매장은 2km 넘게 떨어진 동네 순위. 1위 ${x.open[0]?.name ?? ''}: ${x.word} ${x.open[0]?.total ?? 0}곳, 가장 가까운 AI 추천 매장 ${x.open[0]?.near ?? '?'}km.` } : { title: '창업 빈자리: AI가 손님을 보낼 곳이 없는 동네 | AI 추천 사막 지도', desc: '업종마다 가게 수요는 많은데 AI 추천 브랜드 매장은 멀리 있는 동네. GenRank.com AI 순위와 공공 상가정보로 계산.' };
     case 'b': return { title: `${x.b.name}: AI ${x.g.word} ${x.b.rank}위, 매장 없는 지역 ${x.b.bigN - x.b.bigHas}곳 | AI 추천 사막 지도`, desc: `AI가 ${x.g.word} ${x.b.rank}위로 꼽는 ${x.b.name}의 전국 매장 ${num(x.b.stores)}곳과, ${x.g.word}가 많은데 매장이 없는 시·군·구(놓치는 손님).` };
+    case 'ai': return { title: 'AI마다 다른 답: ChatGPT·Claude·Gemini·구글·네이버가 꼽는 브랜드 | AI 추천 사막 지도', desc: '같은 질문에 AI 6곳이 업종마다 어떤 브랜드를 먼저 말하는지, GenRank.com 4주 기록으로 나란히.' };
+    case 'site': return { title: 'AI를 막아 놓은 브랜드: 홈페이지 AI 준비도 | AI 추천 사막 지도', desc: 'AI 1~30위 브랜드 홈페이지가 AI 검색 로봇을 막았는지, llms.txt·사이트맵이 있는지 GenRank.com 점검 결과.' };
+    case 'age': return { title: '나이대별 AI 추천 사막: 청년 동네와 어르신 동네 | AI 추천 사막 지도', desc: '행정안전부 연령별 주민등록 인구로 본, 20~39세와 65세 이상 중 AI 추천 매장이 없는 동네에 사는 비율.' };
+    case 'sido': return { title: '시·도 순위: 주민 1만 명당 AI 추천 매장 | AI 추천 사막 지도', desc: '17개 시·도를 주민 1만 명당 AI 1~10위 브랜드 매장 수로 줄 세웠어요. 업종별 표 포함.' };
+    case 'trend': return { title: '주간 기록: AI 추천 사막 동네 수의 변화 | AI 추천 사막 지도', desc: '매주 GenRank.com AI 순위가 바뀔 때마다 업종별 AI 추천 사막 동네 수가 어떻게 변하는지.' };
+    case 'vs': return { title: '브랜드 대결: AI 순위와 매장 지역 비교 | AI 추천 사막 지도', desc: '두 브랜드의 AI 순위, 매장 수, 겹치는 시·군·구와 한쪽에만 있는 시·군·구.' };
+    case 'quiz': return { title: 'AI 추천 퀴즈: AI가 1위로 꼽는 곳 맞히기 | AI 추천 사막 지도', desc: '이번 주 GenRank.com AI 순위와 상가정보로 만든 퀴즈. 매주 문제가 바뀌어요.' };
     case 'week': return { title: `이번 주 AI 순위 변동과 새로 생긴 사막 동네 | AI 추천 사막 지도`, desc: `${weekText(d.week)} GenRank.com AI 순위에서 1~${d.top}위에 새로 들고 빠진 브랜드, 그 때문에 새로 생기거나 사라진 AI 추천 사막 동네.` };
     case 'gap': return { title: 'AI가 모르는 큰 브랜드: 매장은 많은데 AI 답변엔 없는 곳 | AI 추천 사막 지도', desc: '상가정보 간판 수와 GenRank.com AI 순위를 맞대 본 결과. 매장은 많은데 AI 1~10위 밖인 브랜드와, AI는 꼽는데 매장이 거의 없는 브랜드.' };
     case 'q': return x ? { title: `${x.name}: AI가 실제로 받은 질문과 답에 나온 브랜드 | AI 추천 사막 지도`, desc: `"${x.questions[0]?.text ?? ''}" 등 ${x.questions.length}개 질문에서 최근 4주 AI 답변에 이름이 나온 비율.` } : { title: 'AI가 실제로 받은 질문: 업종별로 AI가 먼저 말하는 브랜드 | AI 추천 사막 지도', desc: 'GenRank.com이 AI 6곳에 매주 던지는 실제 질문과, 브랜드가 답에 나온 비율.' };

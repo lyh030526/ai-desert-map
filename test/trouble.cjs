@@ -59,6 +59,9 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
   { const d2 = places.find((x) => x[0] === '송도1동') ?? places.filter((x) => x[3])[5];
     p = await page(); await p.goto(`${U}/compare/?a=${d1[3]}&b=${d2[3]}`); await p.waitForSelector('.cmpres', { timeout: 15000 }); t = await p.textContent('.cmpres h2'); ok('두 동네 비교', t.includes(d1[0]) && t.includes(d2[0]), t);
     p = await page(); await p.goto(`${U}/check/?d=${d1[3]}&g=gym`); await p.waitForSelector('.card'); const dl = p.waitForEvent('download', { timeout: 10000 }).catch(() => null); await p.click('.card'); const f = await dl; ok('이미지 카드 저장', !!f, f ? 'png' : '없음'); }
+  // 12-3. 브랜드 대결과 퀴즈
+  p = await page(); await p.goto(`${U}/vs/`); await p.waitForSelector('.cmpres', { timeout: 15000 }); await p.selectOption('#vb', { index: 3 }); await p.waitForTimeout(400); t = await p.textContent('.cmpres h2'); ok('브랜드 대결', /vs/.test(t), t);
+  p = await page(); await p.goto(`${U}/quiz/`); for (const li of await p.$$('.qi')) await (await li.$('.qb')).click(); t = await p.textContent('.qend h2'); ok('퀴즈 점수', /\d+ \/ \d+/.test(t), t);
   // 12. 자바스크립트 꺼짐
   p = await page({ javaScriptEnabled: false }); await p.goto(`${U}/check/`); t = await p.textContent('.check .out'); ok('자바스크립트 꺼짐', /시·군·구 목록/.test(t), t);
   await b.close(); srv.close();

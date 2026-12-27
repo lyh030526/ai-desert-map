@@ -39,7 +39,7 @@ jobs:
         if: github.event_name != 'pull_request'
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/raw data/result.json public/og docs/phone.md
+          git add data/raw data/result.json data/history.json public/og docs/phone.md
           git diff --cached --quiet || (git commit -m "AI 순위 갱신 $(date -u +%F)" && git pull --rebase origin main && git push)
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
