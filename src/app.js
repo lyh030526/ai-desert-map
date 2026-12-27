@@ -116,6 +116,7 @@ function mountFind() {
     none.textContent = input.value.trim() && !hits.length ? `"${input.value.trim()}"에 맞는 동네가 없어요. "구", "동" 없이 이름만 넣어 보세요.` : '';
   };
   input.addEventListener('input', show);
+  const q0 = new URLSearchParams(location.search).get('q'); if (q0) { input.value = q0; show(); document.getElementById('find')?.scrollIntoView(); }
   form.addEventListener('submit', (e) => { e.preventDefault(); show().then(() => ul.querySelector('a')?.click()); });
   document.querySelector('.find .locate')?.addEventListener('click', async () => {
     const say = (t) => { none.hidden = false; none.textContent = t; };

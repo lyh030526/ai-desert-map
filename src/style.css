@@ -361,3 +361,22 @@ ul.chips{list-style:none;padding:0}ul.chips .chip{background:var(--soft)}ul.chip
 .top{flex-wrap:nowrap}.top nav{margin-left:auto}.menu{flex:none}
 @media (max-width:400px){.top{gap:6px}.top nav a{padding:10px 6px}.logo{font-size:16px}.menu summary{padding:10px 8px;gap:4px}}
 @media (max-width:360px){.top{gap:2px}.top nav{gap:0}.top nav a{padding:10px 5px;font-size:14px}.logo{font-size:15px}.menu summary{padding:10px 7px;font-size:14px}.menu summary::after{display:none}}
+/* ===== 우리 동네 찾기: 첫 화면 위로 ===== */
+.find.band{background:var(--soft);border-radius:var(--r);padding:22px 22px 18px;margin:28px 0 8px}
+.find.band h2{margin:0 0 4px;font-size:clamp(24px,4vw,30px)}
+.find.band .sub{margin:0 0 14px}
+.find.band input{background:#fff;min-height:56px;font-size:17px}
+.find.band .search button,.find.band .search .cta{min-height:56px;padding:0 24px}
+.find.band details.all{margin-top:10px}
+/* 목차 안 동네 검색 */
+.msearch{margin:0 0 18px;padding:0 0 18px;border-bottom:1px solid #e6e8eb}
+.msearch label{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+.mrow{display:flex;gap:8px;max-width:560px}
+.mrow input{flex:1;min-width:0;min-height:48px;border:0;border-radius:12px;background:var(--soft);padding:0 14px;font:inherit;font-size:16px}
+.mrow .cta{min-height:48px;margin:0;padding:0 20px;border:0;cursor:pointer;font:inherit;font-weight:700}
+/* 목차를 열면 뒤를 어둡게, 휴대폰은 뒤 화면 스크롤 막기 */
+.menu[open] .menu-p{box-shadow:0 0 0 100vmax rgba(17,20,24,.35);clip-path:inset(0 -100vmax -100vmax -100vmax)}
+@media (max-width:560px){html:has(.menu[open]){overflow:hidden}.menu-p{max-height:calc(100dvh - 64px)}}
+/* 휴대폰·태블릿: 동네 찾기를 지도보다 위로 */
+@media (max-width:959px){.home{display:flex;flex-direction:column}.home>*{order:5}.home>.stale{order:0}.home .hero.poster{display:contents}.home .hero .htxt{order:1}.home .find.band{order:2;margin-top:20px}.home .hero .map{order:3;margin-top:24px}}
+.find.band .pill{background:#fff}

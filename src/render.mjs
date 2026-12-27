@@ -21,7 +21,7 @@ export const source = (d) => `${ext(`${GEN}/ko-kr`, '출처: GenRank.com')} AI �
 const stale = (d) => (d.error ? `<p class="stale" role="status">이번 주 새 AI 순위를 받지 못했어요. ${esc(weekText(d.week))} 측정으로 보여 드려요.</p>` : '');
 
 export function head(href, here = '') {
-  return `<header class="top"><a class="logo" href="${esc(href('home'))}"><span>AI 추천</span><b>사막</b><span>지도</span></a><nav>${[['check', '<span class="lw">사장님 </span>진단'], ['open', '<span class="lw">창업 </span>빈자리']].map(([k, t]) => `<a href="${esc(href(k))}"${here === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav><details class="menu"><summary>목차</summary><div class="menu-p"><div class="menu-in"><p class="menu-h">목차</p>${moreLinks(href, here)}</div></div></details></header>`;
+  return `<header class="top"><a class="logo" href="${esc(href('home'))}"><span>AI 추천</span><b>사막</b><span>지도</span></a><nav>${[['check', '<span class="lw">사장님 </span>진단'], ['open', '<span class="lw">창업 </span>빈자리']].map(([k, t]) => `<a href="${esc(href(k))}"${here === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav><details class="menu"><summary>목차</summary><div class="menu-p"><div class="menu-in"><form class="msearch" action="${esc(href('home'))}#find" role="search"><label for="mq">우리 동네 바로 찾기</label><div class="mrow"><input id="mq" name="q" type="search" autocomplete="off" placeholder="예: 역삼1동, 마포구"><button type="submit" class="cta">찾기</button></div></form><p class="menu-h">목차</p>${moreLinks(href, here)}</div></div></details></header>`;
 }
 export const foot = (d, href) => `<footer class="foot"><p class="src">${source(d)}</p>
 <p>AI 추천 브랜드 = GenRank.com이 AI 6곳에 매주 같은 질문을 던져 매긴 분야 순위 1~${d.top}위. 가게 = 상가정보에 그 업종으로 등록된 곳. 상호명이 브랜드 이름(별칭 포함)으로 시작하면 그 브랜드 매장으로 셉니다. <a href="${esc(href('about'))}">계산 방법</a></p></footer>`;
@@ -55,6 +55,12 @@ ${split(gym.share, pct(gym.share), 'AI가 꼽는 매장', pct(1 - gym.share), 'A
 <div class="ctas"><a class="cta" href="${esc(href('check'))}">우리 가게 AI 진단 →</a><a class="cta ghost" href="${esc(href('open'))}">창업 빈자리 찾기</a></div></div>
 ${mapFig(gym, href, true)}
 </section>
+<section class="find band" id="find"><h2>우리 동네 찾기</h2><p class="sub">동네 이름을 넣으면 업종마다 AI가 추천하는 가게가 있는지 바로 보여 줘요.</p>
+<form class="search" action="${esc(href('check'))}" role="search"><label for="q">시·군·구나 동 이름</label><input id="q" name="q" type="search" autocomplete="off" placeholder="예: 역삼1동, 마포구" enterkeyhint="search"><button type="submit">찾기</button></form>
+<p class="loc"><button type="button" class="pill locate">내 위치로 찾기</button></p>
+<ul class="hits" hidden></ul><p class="none" role="status" hidden></p>
+<details class="all" id="all"><summary>시·도별 전체 목록 (${d.sgg.length}곳)</summary>${sido.map((s) => `<h3>${esc(s)}</h3><p class="sgg">${d.sgg.filter((x) => x.sido === s).map((x) => `<a href="${esc(href('r', x.code))}">${esc(x.name)}</a>`).join(' ')}</p>`).join('')}</details>
+</section>
 <section class="who" id="who"><h2>누가 쓰나요</h2>
 <p class="sub">손님은 AI가 이름을 부르는 가게로 가요.</p>
 <ul class="doors">
@@ -66,12 +72,7 @@ ${mapFig(gym, href, true)}
 <section class="groups"><h2>업종마다 AI 추천 비율</h2><p class="sub">${G.length}개 업종 ${num(allStores)}곳 중 AI 추천 ${num(allAi)}곳(${pct(allAi / allStores)}). 낮은 순서예요.</p>
 <ol class="glist">${lowest.map((g) => `<li><a href="${esc(href('g', g.key))}"><b>${esc(g.name)}</b><span class="v">${pct(g.share)}</span>${bar(g.share)}<span class="t">${num(g.total)}곳 중 ${num(g.ai)}곳 · 사막 동네 ${pct(g.dongs ? g.deserts / g.dongs : 0, 0)}</span></a></li>`).join('')}</ol>
 </section>
-<section class="find" id="find"><h2>우리 동네 찾기</h2>
-<form class="search" action="${esc(href('check'))}" role="search"><label for="q">시·군·구나 동 이름</label><input id="q" name="q" type="search" autocomplete="off" placeholder="예: 마포구, 청송군, 역삼1동" enterkeyhint="search"><button type="submit">찾기</button></form>
-<p class="loc"><button type="button" class="pill locate">내 위치로 찾기</button></p>
-<ul class="hits" hidden></ul><p class="none" role="status" hidden></p>
-<details class="all" id="all"><summary>시·도별 전체 목록 (${d.sgg.length}곳)</summary>${sido.map((s) => `<h3>${esc(s)}</h3><p class="sgg">${d.sgg.filter((x) => x.sido === s).map((x) => `<a href="${esc(href('r', x.code))}">${esc(x.name)}</a>`).join(' ')}</p>`).join('')}</details>
-</section>
+
 </main>`;
 }
 
