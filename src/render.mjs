@@ -20,7 +20,7 @@ export const source = (d) => `${ext(`${GEN}/ko-kr`, '출처: GenRank.com')} AI �
 const stale = (d) => (d.error ? `<p class="stale" role="status">이번 주 새 AI 순위를 받지 못했어요. ${esc(weekText(d.week))} 측정으로 보여 드려요.</p>` : '');
 
 export function head(href, here = '') {
-  return `<header class="top"><a class="logo" href="${esc(href('home'))}"><span>AI 추천</span><b>사막</b><span>지도</span></a><nav>${[['home', '지도'], ['check', '내 가게 확인']].map(([k, t]) => `<a href="${esc(href(k))}"${here === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></header>`;
+  return `<header class="top"><a class="logo" href="${esc(href('home'))}"><span>AI 추천</span><b>사막</b><span>지도</span></a><nav>${[['home', '지도'], ['check', '사장님 진단'], ['open', '창업 빈자리']].map(([k, t]) => `<a href="${esc(href(k))}"${here === k ? ' aria-current="page"' : ''}>${t}</a>`).join('')}</nav></header>`;
 }
 export const foot = (d, href) => `<footer class="foot"><p class="src">${source(d)}</p>
 <p>AI 추천 브랜드 = GenRank.com이 AI 6곳에 매주 같은 질문을 던져 매긴 분야 순위 1~${d.top}위. 가게 = 상가정보에 그 업종으로 등록된 곳. 상호명이 브랜드 이름(별칭 포함)으로 시작하면 그 브랜드 매장으로 셉니다. <a href="${esc(href('about'))}">계산 방법</a></p></footer>`;
@@ -31,6 +31,10 @@ export const mapFig = (g, href, big = false) => `<figure class="map${big ? ' big
 
 // 업종 한 줄 요약 (첫 화면 목록과 지역 화면에서 씀)
 const bar = (share) => `<span class="bar" aria-hidden="true"><i style="width:${Math.max(1.5, Math.min(100, share * 100 * 4))}%"></i></span>`;
+
+// 브랜드 화면 예시로 쓸 "AI 1위인데 매장이 없는 큰 지역이 가장 많은" 브랜드
+const top1 = (G) => G.flatMap((g) => g.brands.slice(0, 1).filter((b) => b.stores > 0).map((b) => ({ ...b, g }))).sort((a, b) => (b.bigN - b.bigHas) / (b.bigN || 1) - (a.bigN - a.bigHas) / (a.bigN || 1))[0];
+export const brandList = (d) => { const seen = new Set(); return d.groups.flatMap((g) => g.brands.slice(0, d.top).filter((b) => b.stores > 0 && !seen.has(b.slug) && seen.add(b.slug)).map((b) => ({ b, g }))); };
 
 export function home(d, href) {
   const G = d.groups, gym = G.find((g) => g.key === 'gym') ?? G[0];
@@ -43,7 +47,7 @@ ${stale(d)}
 <p class="eye">AI에게 "${esc(gym.ask)}"라고 물으면</p>
 <h1>AI가 추천하는 ${esc(gym.word)},<br>우리 동네엔 <em>없을</em> 수도 있어요</h1>
 <p class="lead">전국 ${esc(gym.word)} <b>${num(gym.total)}곳</b> 중 AI가 1~${d.top}위로 꼽는 브랜드 매장은 <b>${num(gym.ai)}곳(${pct(gym.share)})</b>. ${esc(josa(gym.word, '이', '가'))} ${d.min}곳 이상 있는 동네 ${num(gym.dongs)}곳 중 <b>${num(gym.deserts)}곳(${pct(gym.deserts / gym.dongs, 0)})</b>은 AI가 추천하는 곳이 하나도 없는 <b>AI 추천 사막</b>이에요.</p>
-<div class="ctas"><a class="cta" href="#find">우리 동네 찾아보기</a><a class="cta ghost" href="${esc(href('check'))}">사장님: 내 가게는 AI에게 보일까</a></div>
+<div class="ctas"><a class="cta" href="${esc(href('check'))}">사장님: 우리 가게 AI 진단</a><a class="cta ghost" href="${esc(href('open'))}">창업: AI 추천 빈자리 찾기</a></div>
 ${mapFig(gym, href, true)}
 </section>
 <section class="find" id="find"><h2>우리 동네 찾기</h2>
@@ -55,10 +59,14 @@ ${mapFig(gym, href, true)}
 <section class="groups"><h2>업종마다 AI 추천 사막</h2><p class="sub">AI 추천 브랜드 매장이 전체에서 차지하는 비율이 낮은 순서예요. ${G.length}개 업종 ${num(allStores)}곳 중 AI 1~${d.top}위 매장은 ${num(allAi)}곳(${pct(allAi / allStores)})뿐이에요.</p>
 <ol class="glist">${lowest.map((g) => `<li><a href="${esc(href('g', g.key))}"><b>${esc(g.name)}</b><span class="v">${pct(g.share)}</span>${bar(g.share)}<span class="t">${num(g.total)}곳 중 ${num(g.ai)}곳 · 사막 동네 ${pct(g.dongs ? g.deserts / g.dongs : 0, 0)}</span></a></li>`).join('')}</ol>
 </section>
-<section class="why"><h2>왜 중요할까요</h2>
-<ul><li><b>손님</b>: 이제 "근처 ${esc(gym.word)} 추천해 줘"를 AI에게 묻는 사람이 많아요. AI가 꼽는 곳이 우리 동네에 없으면, AI 답은 우리 동네에선 쓸모가 없어요.</li>
-<li><b>사장님</b>: 동네 가게 대부분은 AI 답변에 이름이 나오지 않아요. 우리 동네에서 AI가 대신 추천하는 경쟁 브랜드가 몇 곳인지 <a href="${esc(href('check'))}">확인</a>해 보세요.</li>
-<li><b>매주 바뀌어요</b>: GenRank.com이 매주 AI 답변을 다시 재면 1~${d.top}위가 바뀌고, 지도와 사막 동네도 다시 계산돼요.</li></ul></section>
+<section class="who" id="who"><h2>누가, 언제 쓰나요</h2>
+<p class="sub">손님이 가게를 AI에게 묻기 시작하면, AI가 이름을 부르는 가게로 손님이 가요. 이 지도는 그 흐름을 동네 단위로 보여 줘요.</p>
+<ul class="doors">
+<li><a href="${esc(href('check'))}"><b>동네 가게 사장님</b><span>"손님이 AI에게 물으면 우리 가게가 나올까?" 우리 동네에서 AI가 <em>내 가게 대신</em> 추천하는 경쟁 매장과, AI에 보이려면 할 일</span><i>AI 진단 받기 →</i></a></li>
+<li><a href="${esc(href('open'))}"><b>창업 준비자</b><span>"어느 동네에 낼까?" 가게 수요는 많은데 AI 추천 매장은 멀리 있는 동네. 거기선 AI가 보낼 가게가 없어요</span><i>빈자리 찾기 →</i></a></li>
+<li><a href="${esc(href('b', top1(G).slug))}"><b>프랜차이즈·브랜드 담당자</b><span>"AI가 우리를 추천하는데 매장은 있나?" 예: ${esc(top1(G).name)}는 AI가 꼽는 ${esc(top1(G).g.word)} 1위인데, ${esc(top1(G).g.word)}가 많은 시·군·구 ${num(top1(G).bigN)}곳 중 ${num(top1(G).bigN - top1(G).bigHas)}곳엔 매장이 없어요</span><i>놓치는 지역 보기 →</i></a></li>
+</ul>
+<p class="sub">GenRank.com이 매주 AI 답변을 다시 재면 1~${d.top}위가 바뀌고, 진단·빈자리·지도도 다시 계산돼요.</p></section>
 </main>`;
 }
 
@@ -75,7 +83,7 @@ ${stale(d)}
 ${mapFig(g, href, true)}
 <section><h2>AI가 꼽는 ${esc(g.word)} 1~${d.top}위와 실제 매장 수</h2>
 <p class="sub">${g.question ? `AI에게 실제로 던진 질문 예: ${ext(gQuestion(g.question.slug), `"${esc(g.question.text)}"`)} · ` : ''}${ext(gCategory(g.cat), `GenRank.com ${esc(g.catName)} 순위 전체`)}</p>
-<ol class="brands">${top.map((b) => { const m = most(b); return `<li><span class="rk">${b.rank}</span><div><p class="nm">${ext(gEntity(b.slug), esc(b.name))} ${rankMove(b)}</p><p class="st">${b.stores ? `전국 매장 <b>${num(b.stores)}곳</b>${m ? ` · 가장 많은 곳 ${esc(m[0])} ${num(m[1])}곳` : ''}` : '<b>상가정보에서 찾은 매장 없음</b>'}</p></div></li>`; }).join('')}</ol>
+<ol class="brands">${top.map((b) => { const m = most(b); return `<li><span class="rk">${b.rank}</span><div><p class="nm">${b.stores ? `<a href="${esc(href('b', b.slug))}">${esc(b.name)}</a>` : esc(b.name)} ${rankMove(b)} ${ext(gEntity(b.slug), 'GenRank', 'gl')}</p><p class="st">${b.stores ? `전국 매장 <b>${num(b.stores)}곳</b>${m ? ` · 가장 많은 곳 ${esc(m[0])} ${num(m[1])}곳` : ''}` : '<b>상가정보에서 찾은 매장 없음</b>'}</p></div></li>`; }).join('')}</ol>
 ${ghost.length ? `<p class="ghost"><b>AI 말로는 유명, 현실엔 드문 곳</b> ${ghost.map((b) => `${esc(b.name)}(${b.rank}위, 매장 ${num(b.stores)}곳)`).join(', ')}. AI가 이 브랜드를 추천해도 대부분의 동네에서는 갈 수 없어요.</p>` : ''}
 </section>
 <section class="two"><div><h2>AI 추천이 가장 드문 시·군·구</h2><ol class="rows">${g.low.map((s) => `<li><a href="${esc(href('r', s.code))}">${esc(s.name)}</a><span>${pct(s.share)} · ${num(s.total)}곳 중 ${num(s.ai)}곳</span></li>`).join('')}</ol></div>
@@ -106,9 +114,9 @@ ${brands.length ? `<p class="sm">이 지역 AI 순위 브랜드 매장: ${brands
 export function checkPage(d, href) {
   return `<main class="check">
 ${stale(d)}
-<p class="eye">사장님 확인 · ${esc(weekText(d.week))}</p>
-<h1>우리 동네에서 AI는<br>어느 가게를 추천할까요</h1>
-<p class="lead">동네와 업종을 고르면, 그 동네 가게 중 AI가 추천하는 브랜드 매장이 몇 곳인지, 내 가게 이름이 AI 순위에 있는지 바로 보여 드려요.</p>
+<p class="eye">사장님 AI 진단 · ${esc(weekText(d.week))}</p>
+<h1>손님이 AI에게 물으면<br>우리 동네에선 <em>어느 가게</em>가 나올까요</h1>
+<p class="lead">동네와 업종을 고르면 AI가 내 가게 대신 추천하는 경쟁 매장, 내 가게 이름이 AI 순위에 있는지, AI에 보이려면 할 일을 보여 드려요. 다음 주에 다시 열면 바뀐 점을 알려 드려요.</p>
 <form class="ck" novalidate>
 <label for="cq">동네 (시·군·구나 동 이름)</label><input id="cq" name="q" type="search" autocomplete="off" placeholder="예: 성수1가1동, 청송군" required>
 <ul class="hits" hidden></ul>
@@ -129,14 +137,55 @@ export function checkResult({ place, x, g, mine, top, week }) {
   const names = Object.fromEntries(g.brands.map((b) => [b.slug, b]));
   const aiList = brands.filter(([s]) => names[s] && names[s].rank <= top);
   return `<div class="res">
-<h2>${esc(place)} ${esc(g.word)} <b>${num(c.total)}곳</b> 중 AI 추천 <b>${num(c.ai)}곳</b></h2>
+<p class="eye">AI 진단서</p><h2>${esc(place)} ${esc(g.word)} <b>${num(c.total)}곳</b> 중 AI 추천 <b>${num(c.ai)}곳</b></h2>${c.ai === 0 && c.near != null ? `<p>가장 가까운 AI 추천 ${esc(g.word)}: <b>${c.near}km</b></p>` : ''}
 ${c.ai === 0 ? `<p class="big ds">이 동네는 ${esc(g.word)} <b>AI 추천 사막</b>이에요. AI에게 "${esc(g.ask)}"라고 물으면 이 동네에 없는 곳을 알려 줘요.</p>` : `<p class="big ai">AI에게 "${esc(g.ask)}"라고 물으면 나오는 브랜드가 이 동네에 ${num(c.ai)}곳 있어요: ${aiList.map(([s, n]) => `${ext(gEntity(s), esc(names[s].name))} ${n}곳`).join(', ')}.</p>`}
 <p>나머지 ${num(c.total - c.ai)}곳(${pct((c.total - c.ai) / c.total, 0)})은 AI 1~${top}위에 없는 가게예요.</p>
 ${mine ? (mine.b ? `<p class="mine yes"><b>${esc(mine.name)}</b>: GenRank.com ${esc(g.catName)} 순위 <b>${mine.b.gRank}위</b> ${esc(mine.b.name)}와 이름이 맞아요. ${mine.b.rank <= top ? 'AI가 먼저 추천하는 브랜드예요.' : `1~${top}위 밖이라 AI 답변 앞쪽엔 잘 안 나와요.`} ${ext(gEntity(mine.b.slug), 'GenRank.com에서 AI 답변 보기')}</p>` : `<p class="mine no"><b>${esc(mine.name)}</b>: GenRank.com ${esc(g.catName)} 순위 100위 안에 없어요. AI에게 "${esc(g.ask)}"라고 물으면 이 이름은 나오지 않을 가능성이 커요. ${ext(gCategory(g.cat), `AI가 대신 꼽는 ${esc(g.word)} 순위 보기`)}</p>`) : ''}
 <div class="kwrap" hidden><div class="kmap" role="img" aria-label="${esc(place)} ${esc(g.word)} 위치 지도"></div><p class="klg"><span class="lg"><span class="k ai"></span>AI 추천 브랜드 매장</span><span class="lg"><span class="k ds"></span>그 밖의 ${esc(g.word)}</span></p><p class="kmsg" role="status"></p></div>
+<p class="was" hidden></p>
+<details class="todo" open><summary>AI 답변에 우리 가게가 나오게 하려면</summary><ol>
+<li><b>가게 이름에 업종을 붙여 일관되게</b>: 지도 앱·간판·SNS에서 같은 이름("○○${esc(g.word)}")을 써요. AI는 여러 곳에서 같은 이름을 볼 때 그 가게를 확실히 알아봐요.</li>
+<li><b>지도 앱에 등록하고 정보를 채우기</b>: 카카오맵·네이버 지도에 주소·영업시간·사진·대표 메뉴나 서비스를 적어요.</li>
+<li><b>동네 이름과 함께 소개되기</b>: 리뷰나 소개 글에 "${esc(place.split(' ').at(-1))} ${esc(g.word)}"처럼 동네와 업종이 함께 나오면 "근처 ${esc(g.word)}" 질문과 이어지기 쉬워요.</li>
+<li><b>매주 다시 확인</b>: AI 순위는 매주 바뀌어요. ${ext(gCategory(g.cat), `GenRank.com ${esc(g.catName)} 순위`)}에서 AI가 어떤 곳을 꼽는지 보고, 이 진단을 다음 주에 다시 열어 보세요.</li></ol></details>
 <p class="act"><button type="button" class="pill share">이 결과 보내기</button> <a class="pill" href="#" data-r>이 지역 전체 보기</a></p>
 <p class="src">${esc(weekText(week))} AI 순위 · 상가정보 기준. 상호가 브랜드 이름으로 시작하는 가게만 브랜드 매장으로 셉니다.</p>
 </div>`;
+}
+
+const dongLabel = (d, o) => { const s = d.sgg.find((x) => x.code === o.sgg); return `${s ? `${s.sido} ${s.name} ` : ''}${o.name}`; };
+export function openIndex(d, href) {
+  return `<main class="open">
+${stale(d)}
+<p class="eye">창업 빈자리 · ${esc(weekText(d.week))}</p>
+<h1>AI가 손님을 보낼 곳이<br><em>없는</em> 동네</h1>
+<p class="lead">같은 업종 가게는 많은데(수요), 가장 가까운 AI 추천 브랜드 매장은 2km 넘게 떨어진 동네예요. 이런 곳에선 손님이 AI에게 물어도 근처에 갈 곳을 듣지 못해요. AI가 꼽는 브랜드로 창업하거나, 내 가게를 AI에 알릴 기회예요.</p>
+<ul class="doors">${d.groups.filter((g) => g.open.length).map((g) => { const o = g.open[0]; return `<li><a href="${esc(href('open', g.key))}"><b>${esc(g.name)}</b><span>빈자리 ${g.open.length >= 60 ? '60곳 이상' : `${g.open.length}곳`} · 1위 ${esc(dongLabel(d, o))}: ${esc(g.word)} ${num(o.total)}곳, 가장 가까운 AI 추천 매장 ${o.near ?? '?'}km</span><i>${esc(g.word)} 빈자리 보기 →</i></a></li>`; }).join('')}</ul>
+</main>`;
+}
+export function openPage(d, g, href) {
+  return `<main class="open">
+${stale(d)}
+<p class="eye">창업 빈자리 · ${esc(g.name)} · ${esc(weekText(d.week))}</p>
+<h1>${esc(g.word)}는 많은데<br>AI 추천 ${esc(g.word)}는 <em>먼</em> 동네</h1>
+<p class="lead">AI에게 "${esc(g.ask)}"라고 물으면 나오는 1~${d.top}위 브랜드 매장이 동네 안에 없고, 가장 가까운 곳도 2km 넘게 떨어진 곳이에요. ${esc(g.word)} 수가 많은 순서예요.</p>
+<ol class="opps">${g.open.slice(0, 40).map((o, i) => `<li><span class="rk">${i + 1}</span><div><p class="nm"><a href="${esc(href('r', o.sgg, `d=${o.code}`))}">${esc(dongLabel(d, o))}</a></p><p class="st">${esc(g.word)} <b>${num(o.total)}곳</b> · AI 추천 매장 0곳 · 가장 가까운 AI 추천 매장 <b>${o.near ?? '?'}km</b></p><p class="sm"><a href="${esc(href('check', '', `d=${o.code}&g=${g.key}`))}">이 동네 진단</a></p></div></li>`).join('')}</ol>
+<p class="sub">AI가 꼽는 ${esc(g.word)} 브랜드: ${g.brands.slice(0, d.top).filter((b) => b.stores > 0).map((b) => `<a href="${esc(href('b', b.slug))}">${esc(b.name)}</a>`).join(' · ')}</p>
+<p class="next"><a class="cta ghost" href="${esc(href('open'))}">다른 업종 빈자리</a> <a class="cta ghost" href="${esc(href('g', g.key))}">${esc(g.name)} 전국 지도</a></p>
+</main>`;
+}
+export function brandPage(d, g, b, href) {
+  const sido = Object.entries(b.sido).sort((a, c) => c[1] - a[1]);
+  return `<main class="brand">
+${stale(d)}
+<p class="eye">브랜드 · ${esc(g.name)} · ${esc(weekText(d.week))}</p>
+<h1>${esc(b.name)}: AI가 꼽는 ${esc(g.word)} <em>${b.rank}위</em></h1>
+<p class="lead">AI에게 "${esc(g.ask)}"라고 물으면 ${esc(josa(b.name, '이', '가'))} ${b.rank}위로 나와요(GenRank.com ${esc(g.catName)} 순위 ${b.gRank}위). 그런데 전국 매장은 <b>${num(b.stores)}곳</b>, ${esc(josa(g.word, '이', '가'))} 40곳 넘는 시·군·구 ${num(b.bigN)}곳 중 <b>${num(b.bigN - b.bigHas)}곳엔 매장이 없어요</b>. 그 지역 손님에겐 AI가 갈 수 없는 곳을 추천하는 셈이에요.</p>
+<p>${ext(gEntity(b.slug), `GenRank.com에서 ${esc(b.name)}에 대한 AI 답변 보기`, 'cta ghost')}</p>
+<div class="two"><section><h2>AI가 추천하지만 매장이 없는 지역</h2><p class="sub">${esc(g.word)}가 많은 순서 (놓치는 손님이 많은 곳)</p><ol class="rows">${b.miss.map((m) => `<li><a href="${esc(href('r', m.code))}">${esc(m.name)}</a><span>${esc(g.word)} ${num(m.total)}곳 · ${esc(b.name)} 0곳</span></li>`).join('')}</ol></section>
+<section><h2>매장이 있는 곳</h2><ol class="rows">${sido.slice(0, 12).map(([k, n]) => `<li>${esc(k)}<span>${num(n)}곳</span></li>`).join('')}</ol></section></div>
+<p class="next"><a class="cta ghost" href="${esc(href('g', g.key))}">${esc(g.word)} AI 순위 전체</a> <a class="cta ghost" href="${esc(href('open', g.key))}">${esc(g.word)} 창업 빈자리</a></p>
+</main>`;
 }
 
 export function aboutPage(d, href) {
@@ -155,7 +204,9 @@ export function meta(kind, d, x) {
     case 'home': return { title: 'AI 추천 사막 지도: AI가 추천하는 가게, 우리 동네엔 있을까', desc: `전국 ${gym.word} ${num(gym.total)}곳 중 AI가 꼽는 1~${d.top}위 브랜드는 ${pct(gym.share)}. 카페·헬스장·미용실 등 ${d.groups.length}개 업종, 동네 ${num(d.dong.length)}곳을 GenRank.com AI 순위와 공공 상가정보로 비교한 지도.` };
     case 'g': return { title: `${x.name}: AI가 추천하는 곳은 전국의 ${pct(x.share)} | AI 추천 사막 지도`, desc: `AI에게 "${x.ask}"라고 물으면 나오는 1~${d.top}위 매장은 ${num(x.total)}곳 중 ${num(x.ai)}곳. ${x.word}가 있는 동네 ${num(x.dongs)}곳 중 ${num(x.deserts)}곳은 AI 추천 사막.` };
     case 'r': { const t = d.groups.filter((g) => x.g[g.key]?.total), ai = t.reduce((a, g) => a + x.g[g.key].ai, 0), tot = t.reduce((a, g) => a + x.g[g.key].total, 0); return { title: `${x.sido} ${x.name} AI 추천 사막: 가게 ${num(tot)}곳 중 AI 추천 ${num(ai)}곳 | AI 추천 사막 지도`, desc: `${x.sido} ${x.name}의 카페·헬스장·미용실 등 ${t.length}개 업종 ${num(tot)}곳을 동네별로: AI 추천 브랜드 매장 ${num(ai)}곳(${pct(tot ? ai / tot : 0)})과 AI 추천이 없는 동네.` }; }
-    case 'check': return { title: '우리 가게는 AI에게 보일까: 동네별 사장님 확인 | AI 추천 사막 지도', desc: '동네와 업종을 고르면 AI가 추천하는 브랜드 매장 수와 내 가게 이름이 AI 순위에 있는지 보여 줍니다.' };
+    case 'open': return x ? { title: `${x.name} 창업 빈자리: 수요는 많은데 AI 추천 매장이 먼 동네 | AI 추천 사막 지도`, desc: `${x.word}는 많은데 AI가 꼽는 1~${d.top}위 매장은 2km 넘게 떨어진 동네 순위. 1위 ${x.open[0]?.name ?? ''}: ${x.word} ${x.open[0]?.total ?? 0}곳, 가장 가까운 AI 추천 매장 ${x.open[0]?.near ?? '?'}km.` } : { title: '창업 빈자리: AI가 손님을 보낼 곳이 없는 동네 | AI 추천 사막 지도', desc: '업종마다 가게 수요는 많은데 AI 추천 브랜드 매장은 멀리 있는 동네. GenRank.com AI 순위와 공공 상가정보로 계산.' };
+    case 'b': return { title: `${x.b.name}: AI ${x.g.word} ${x.b.rank}위, 매장 없는 지역 ${x.b.bigN - x.b.bigHas}곳 | AI 추천 사막 지도`, desc: `AI가 ${x.g.word} ${x.b.rank}위로 꼽는 ${x.b.name}의 전국 매장 ${num(x.b.stores)}곳과, ${x.g.word}가 많은데 매장이 없는 시·군·구(놓치는 손님).` };
+    case 'check': return { title: '사장님 AI 진단: 손님이 AI에게 물으면 우리 동네에선 어느 가게가 나올까 | AI 추천 사막 지도', desc: '동네와 업종을 고르면 AI가 추천하는 브랜드 매장 수와 내 가게 이름이 AI 순위에 있는지 보여 줍니다.' };
     default: return { title: '계산 방법 | AI 추천 사막 지도', desc: 'GenRank.com AI 순위와 공공데이터포털 상가정보를 맞춰 AI 추천 사막을 계산하는 방법과 한계.' };
   }
 }

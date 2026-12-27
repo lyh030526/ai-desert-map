@@ -13,7 +13,7 @@ const G = GROUPS.map((g) => {
   const r = read(`rank-${g.cat}`) ?? { rankings: [] };
   const list = (r.rankings ?? []).map((x) => ({ ...x, ent: read(`ent-${x.id}`)?.entity ?? null, q: read(`ent-${x.id}`)?.questions ?? [] }))
     .filter((x) => isStoreBrand(x));
-  const brands = list.map((x, i) => ({ id: x.id, slug: x.slug, name: x.name.replace(/\s*\((?:[^)]*(?:브랜드|프랜차이즈|체인)[^)]*)\)\s*/g, '').trim(), rank: i + 1, gRank: x.rank, prev: x.previous_rank ?? null, aliases: aliasesOf(x), stores: 0, sido: {} }));
+  const brands = list.map((x, i) => ({ id: x.id, slug: x.slug, name: x.name.replace(/\s*\((?:[^)]*(?:브랜드|프랜차이즈|체인)[^)]*)\)\s*/g, '').trim(), rank: i + 1, gRank: x.rank, prev: x.previous_rank ?? null, aliases: aliasesOf(x), stores: 0, sido: {}, sgg: {} }));
   const q = list.flatMap((x) => x.q).find((x) => x.status === 'active') ?? null;
   return { ...g, catName: r.category?.name_ko ?? g.name, week: r.week_start ?? null, prevWeek: r.previous_week ?? null, brands, question: q && { slug: q.slug, text: q.text },
     total: 0, ai: 0, any: 0 };
@@ -24,14 +24,15 @@ const tags = Object.fromEntries(G.map((g) => [g.key, g.brands.flatMap((b) => b.a
 const which = (key, name) => { const s = norm(name); for (const [a, b] of tags[key]) if (s.startsWith(a)) return b; return null; };
 
 // 2. 가게를 센다
-const points = {}, sgg = {}, dong = {}, CELL = 0.03, grid = {};
+const aiPts = {}, points = {}, sgg = {}, dong = {}, CELL = 0.03, grid = {};
 const rows = zlib.gunzipSync(fs.readFileSync('data/stores.tsv.gz')).toString('utf8').split('\n').slice(1);
 for (const line of rows) {
   if (!line) continue;
   const [name, key, sido, sCode, sName, dCode, dName, lon, lat] = line.split('\t');
   const g = byKey[key]; if (!g) continue;
   const b = which(key, name), top = b && b.rank <= TOP;
-  g.total++; if (top) g.ai++; if (b) { g.any++; b.stores++; b.sido[sido] = (b.sido[sido] ?? 0) + 1; }
+  g.total++; if (top) g.ai++; if (b) { g.any++; b.stores++; b.sido[sido] = (b.sido[sido] ?? 0) + 1; b.sgg[sCode] = (b.sgg[sCode] ?? 0) + 1; }
+  if (top) (aiPts[key] ??= []).push([Number(lon), Number(lat)]);
   const S = (sgg[sCode] ??= { code: sCode, sido, name: sName, g: {} }), D = (dong[dCode] ??= { code: dCode, sgg: sCode, name: dName, g: {}, x: 0, y: 0, n: 0 });
   D.x += Number(lon); D.y += Number(lat); D.n++; // 동 중심점: 가게 좌표 평균 ("내 위치로 찾기"에 씀)
   // 가게 하나하나 (카카오 지도 핀). 브랜드 매장이면 브랜드 순위, 아니면 0
@@ -57,6 +58,31 @@ for (const g of G) {
   g.grid = Object.values(grid[g.key] ?? {});
 }
 for (const d of Object.values(dong)) for (const [k, c] of Object.entries(d.g)) c.desert = c.total >= MIN && c.ai === 0;
+
+// 4. 가장 가까운 AI 추천 매장까지 거리 (동 중심점에서, km). 0.1도 칸으로 나눠 가까운 칸부터 찾는다
+const km = (a, b) => { const k = Math.cos(((a[1] + b[1]) / 2) * Math.PI / 180); return Math.hypot((a[0] - b[0]) * k * 111.32, (a[1] - b[1]) * 110.57); };
+for (const g of G) {
+  const idx = {}, C = 0.1;
+  for (const p of aiPts[g.key] ?? []) (idx[`${Math.floor(p[0] / C)},${Math.floor(p[1] / C)}`] ??= []).push(p);
+  for (const d of Object.values(dong)) {
+    const c = d.g[g.key]; if (!c) continue;
+    const at = [d.x / d.n, d.y / d.n], cx = Math.floor(at[0] / C), cy = Math.floor(at[1] / C); let best = Infinity;
+    for (let r = 0; r < 25 && best > (r - 1) * 8; r++) for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) {
+      if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue;
+      for (const p of idx[`${cx + i},${cy + j}`] ?? []) best = Math.min(best, km(at, p));
+    }
+    c.near = Number.isFinite(best) ? +best.toFixed(1) : null;
+  }
+  // 창업 빈자리: 그 업종 가게(수요)는 많은데 AI 추천 매장은 0곳인 동. 가게가 많고 AI 추천 매장이 먼 순서
+  // (가장 가까운 AI 추천 매장이 2km 넘게 떨어진 곳만: 바로 옆 동에 있으면 빈자리가 아니다)
+  g.open = Object.values(dong).filter((d) => d.g[g.key]?.ai === 0 && d.g[g.key].total >= 5 && (d.g[g.key].near ?? 99) >= 2)
+    .map((d) => ({ code: d.code, sgg: d.sgg, name: d.name, total: d.g[g.key].total, near: d.g[g.key].near }))
+    .sort((a, b) => b.total - a.total || (b.near ?? 99) - (a.near ?? 99)).slice(0, 60);
+  // 브랜드마다 놓치는 지역: 그 업종 가게가 많은 시군구인데 이 브랜드 매장은 0곳
+  const big = Object.values(sgg).filter((x) => (x.g[g.key]?.total ?? 0) >= 40);
+  for (const b of g.brands) b.miss = big.filter((x) => !b.sgg[x.code]).sort((p, q) => q.g[g.key].total - p.g[g.key].total).slice(0, 15).map((x) => ({ code: x.code, name: `${x.sido} ${x.name}`, total: x.g[g.key].total }));
+  for (const b of g.brands) { b.sggN = Object.keys(b.sgg).length; b.bigN = big.length; b.bigHas = big.filter((x) => b.sgg[x.code]).length; delete b.sgg; }
+}
 
 const old = prev ? Object.fromEntries(prev.groups.map((g) => [g.key, g])) : {};
 const out = {

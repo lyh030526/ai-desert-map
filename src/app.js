@@ -75,6 +75,22 @@ async function storeMap(box, sgg, dong, g, top) {
   msg.textContent = `점을 누르면 가게 이름이 나와요. ${list.length}곳`;
 }
 
+// 다시 올 이유: 이 기기에 지난 진단을 남겨 두고, 새 측정 주에 다시 열면 바뀐 점을 알려 준다
+export function compare(prev, now, week) {
+  const next = (() => { const [y, m, d] = week.split('-').map(Number), t = new Date(Date.UTC(y, m - 1, d + 7)); return `${t.getUTCMonth() + 1}월 ${t.getUTCDate()}일`; })();
+  if (!prev || prev.week === week) return `다음 AI 측정은 ${next} 주에 나와요. 그때 이 진단을 다시 열면 바뀐 점을 알려 드려요.`;
+  const [y, m, d] = prev.week.split('-').map(Number);
+  const diff = now.ai - prev.ai;
+  return `지난번(${m}월 ${d}일 주) 진단 때 AI 추천 매장은 ${prev.ai}곳, 지금은 ${now.ai}곳이에요${diff ? ` (${diff > 0 ? `${diff}곳 늘었어요` : `${-diff}곳 줄었어요`})` : ' (그대로예요)'}.`;
+}
+function remember(box, dong, g, c, week) {
+  const el = box.querySelector('.was'); if (!el || !c) return;
+  const key = `ad:${dong}:${g.key}`; let prev = null;
+  try { prev = JSON.parse(localStorage.getItem(key)); } catch { /* 저장소를 못 쓰는 브라우저 */ }
+  el.textContent = compare(prev, c, week); el.hidden = false;
+  try { if (!prev || prev.week !== week) localStorage.setItem(key, JSON.stringify({ week, ai: c.ai, total: c.total })); } catch { /* 무시 */ }
+}
+
 function mountFind() {
   const form = document.querySelector('.find .search'); if (!form) return;
   const input = form.querySelector('input'), ul = document.querySelector('.find .hits'), none = document.querySelector('.find .none');
@@ -148,6 +164,7 @@ function mountCheck() {
     });
     out.querySelector('.res h2').setAttribute('tabindex', '-1'); out.querySelector('.res h2').focus();
     storeMap(out, picked[2], picked[3], g, groups.top);
+    remember(out, picked[3], g, x?.g?.[g.key], groups.week);
   }
   form.addEventListener('submit', (e) => { e.preventDefault(); run(); });
   form.querySelector('.locate')?.addEventListener('click', async () => {

@@ -1,7 +1,7 @@
 // data/result.json → dist/ 정적 사이트 (패키지 없음)
 //   SITE_URL=https://lyh030526.github.io/ai-desert-map node scripts/build.mjs
 import fs from 'node:fs'; import crypto from 'node:crypto';
-import { home, groupPage, regionPage, checkPage, aboutPage, meta, head, foot, esc } from '../src/render.mjs';
+import { home, groupPage, regionPage, checkPage, aboutPage, openIndex, openPage, brandPage, brandList, meta, head, foot, esc } from '../src/render.mjs';
 import { aliasesOf } from '../src/brand.mjs';
 import { Canvas, projector } from './png.mjs';
 
@@ -9,7 +9,7 @@ const d = JSON.parse(fs.readFileSync('data/result.json'));
 d.error = fs.existsSync('data/raw/last-error.txt');
 const site = (process.env.SITE_URL || 'http://localhost:4173').replace(/\/$/, ''), base = new URL(site).pathname.replace(/\/$/, '');
 const href = (kind, arg = '', q = '') => {
-  const p = { home: '/', g: `/g/${arg}/`, r: `/r/${arg}/`, check: '/check/', about: '/about/', img: `/img/${arg}` }[kind];
+  const p = { home: '/', g: `/g/${arg}/`, r: `/r/${arg}/`, check: '/check/', about: '/about/', img: `/img/${arg}`, open: arg ? `/open/${arg}/` : '/open/', b: `/b/${encodeURIComponent(arg)}/` }[kind];
   return `${base}${p}${q ? `?${q}` : ''}`;
 };
 fs.rmSync('dist', { recursive: true, force: true });
@@ -45,6 +45,9 @@ out('/', doc(meta('home', d), '/', home(d, href), 'home'));
 for (const g of d.groups) out(`/g/${g.key}/`, doc(meta('g', d, g), `/g/${g.key}/`, groupPage(d, g, href), '', fs.existsSync(`public/og/g-${g.key}.png`) ? `og-g-${g.key}.png` : 'og-home.png'));
 for (const s of d.sgg) out(`/r/${s.code}/`, doc(meta('r', d, s), `/r/${s.code}/`, regionPage(d, s, href)));
 out('/check/', doc(meta('check', d), '/check/', checkPage(d, href), 'check'));
+out('/open/', doc(meta('open', d), '/open/', openIndex(d, href), 'open'));
+for (const g of d.groups) if (g.open.length) out(`/open/${g.key}/`, doc(meta('open', d, g), `/open/${g.key}/`, openPage(d, g, href), 'open', fs.existsSync(`public/og/g-${g.key}.png`) ? `og-g-${g.key}.png` : 'og-home.png'));
+for (const { b, g } of brandList(d)) out(`/b/${b.slug}/`, doc(meta('b', d, { b, g }), `/b/${encodeURIComponent(b.slug)}/`, brandPage(d, g, b, href)));
 out('/about/', doc(meta('about', d), '/about/', aboutPage(d, href)));
 fs.writeFileSync('dist/404.html', doc({ title: '페이지를 찾을 수 없어요 | AI 추천 사막 지도', desc: '주소가 바뀌었거나 없는 페이지예요.' }, '/404.html', `<main class="about"><h1>페이지를 찾을 수 없어요</h1><p>주소가 바뀌었거나 없는 동네예요. <a href="${esc(href('home'))}#find">우리 동네 찾기</a>로 다시 찾아 주세요.</p></main>`).replace('<meta name="description"', '<meta name="robots" content="noindex"><meta name="description"'));
 

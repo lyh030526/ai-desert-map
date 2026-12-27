@@ -73,3 +73,13 @@ test('흔한 AI 디자인을 쓰지 않는다', () => {
   assert.doesNotMatch(css, /gradient\(|backdrop-filter|border-left:/);
   assert.doesNotMatch(fs.readFileSync('dist/index.html', 'utf8'), /\p{Extended_Pictographic}/u);
 });
+
+test('창업 빈자리와 브랜드 화면: 누가 무엇을 할지 이어진다', () => {
+  const o = fs.readFileSync('dist/open/hair/index.html', 'utf8');
+  assert.match(o, /가장 가까운 AI 추천 매장/); assert.match(o, /href="[^"]*\/check\/\?d=\d+&amp;g=hair"/);
+  for (const g of R.groups) for (const x of g.open) assert.ok(x.near == null || x.near >= 2, `${g.key} 빈자리는 2km 넘게`);
+  const bs = walk('dist/b').filter((f) => f.endsWith('index.html'));
+  assert.ok(bs.length >= 30, `브랜드 화면 ${bs.length}쪽`);
+  const b = fs.readFileSync(bs[0], 'utf8'); assert.match(b, /매장이 없는 지역/); assert.match(b, /href="https:\/\/www\.genrank\.com\/ko-kr\/e\//);
+  const h = fs.readFileSync('dist/index.html', 'utf8'); assert.match(h, /사장님/); assert.match(h, /창업 준비자/); assert.match(h, /브랜드 담당자/);
+});

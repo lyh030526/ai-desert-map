@@ -52,6 +52,9 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
   p = await page(); await p.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const m = document.createElement('meta'); m.name = 'map'; m.content = 'on'; document.head.append(m); })); await p.route('**/data/map.json', (r) => r.fulfill({ contentType: 'application/json', body: '{"kakao":"0123456789abcdef0123456789abcdef"}' }));
   await p.route('https://dapi.kakao.com/**', (r) => r.abort()); await p.goto(`${U}/check/?d=${d1[3]}&g=cafe`); await p.waitForSelector('.res'); await p.waitForTimeout(600);
   ok('SDK 못 받음', await p.$eval('.kwrap', (e) => e.hidden) && /AI 추천/.test(await p.textContent('.res')), 'hidden');
+  // 12-1. 다시 열면 지난 진단과 비교
+  p = await page(); await p.goto(`${U}/check/`); await p.evaluate((k) => localStorage.setItem(k, JSON.stringify({ week: '2026-12-13', ai: 3, total: 90 })), `ad:${d1[3]}:gym`);
+  await p.goto(`${U}/check/?d=${d1[3]}&g=gym`); await p.waitForSelector('.res'); t = await p.textContent('.was'); ok('지난 진단과 비교', /지난번\(12월 13일 주\)/.test(t), t);
   // 12. 자바스크립트 꺼짐
   p = await page({ javaScriptEnabled: false }); await p.goto(`${U}/check/`); t = await p.textContent('.check .out'); ok('자바스크립트 꺼짐', /시·군·구 목록/.test(t), t);
   await b.close(); srv.close();
