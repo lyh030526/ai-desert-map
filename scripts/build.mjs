@@ -29,13 +29,15 @@ for (const g of d.groups) {
 // 2. 페이지
 const css = fs.readFileSync('src/style.css', 'utf8');
 const VER = crypto.createHash('sha1').update(css + fs.readFileSync('src/app.js') + fs.readFileSync('src/render.mjs') + fs.readFileSync('src/brand.mjs')).digest('hex').slice(0, 8);
+// 카카오 지도 키는 HTML에 넣지 않는다: 지도를 그릴 때만 map.json에서 읽는다 (사이트 주소로 묶인 브라우저용 키). HTML에는 "지도 있음" 표시만
+const KAKAO = (process.env.KAKAO_JS_KEY || '').trim(), HAS_MAP = /^[0-9a-f]{32}$/i.test(KAKAO);
 const paths = [];
 const doc = ({ title, desc }, path, body, here, og = 'og-home.png') => `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${esc(title)}</title><meta name="description" content="${esc(desc)}"><link rel="canonical" href="${esc(site + path)}">
 <meta property="og:type" content="website"><meta property="og:site_name" content="AI 추천 사막 지도"><meta property="og:title" content="${esc(title)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:url" content="${esc(site + path)}"><meta property="og:image" content="${esc(`${site}/img/${og}`)}"><meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#f6f0e4"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='5' cy='8' r='3' fill='%23d29a2c'/%3E%3Ccircle cx='11' cy='8' r='3' fill='%231f4fd6'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@700&family=Noto+Sans+KR:wght@400;700&display=swap">
-<link rel="stylesheet" href="${base}/style.css?v=${VER}"><meta name="data" content="${base}/data/"></head>
+<link rel="stylesheet" href="${base}/style.css?v=${VER}"><meta name="data" content="${base}/data/">${HAS_MAP ? '<meta name="map" content="on">' : ''}</head>
 <body>${head(href, here)}${body}${foot(d, href)}<script type="module" src="${base}/app.js?v=${VER}"></script></body></html>`;
 const out = (path, html) => { fs.mkdirSync(`dist${path}`, { recursive: true }); fs.writeFileSync(`dist${path}index.html`, html); paths.push(path); };
 
@@ -55,9 +57,7 @@ if (fs.existsSync('data/points.json')) {
   fs.mkdirSync('dist/data/p', { recursive: true });
   for (const [sc, gs] of Object.entries(JSON.parse(fs.readFileSync('data/points.json')))) for (const [k, list] of Object.entries(gs)) fs.writeFileSync(`dist/data/p/${sc}-${k}.json`, JSON.stringify(list));
 }
-// 카카오 지도 키는 HTML에 넣지 않는다: 지도를 그릴 때만 map.json에서 읽는다 (사이트 주소로 묶인 브라우저용 키)
-const KAKAO = (process.env.KAKAO_JS_KEY || '').trim();
-if (/^[0-9a-f]{32}$/i.test(KAKAO)) fs.writeFileSync('dist/data/map.json', JSON.stringify({ kakao: KAKAO }));
+if (HAS_MAP) fs.writeFileSync('dist/data/map.json', JSON.stringify({ kakao: KAKAO }));
 const raw = (id) => (fs.existsSync(`data/raw/ent-${id}.json`) ? JSON.parse(fs.readFileSync(`data/raw/ent-${id}.json`)).entity : null);
 fs.writeFileSync('dist/data/groups.json', JSON.stringify({ week: d.week, top: d.top, groups: d.groups.map((g) => ({ key: g.key, name: g.name, word: g.word, ask: g.ask, cat: g.cat, catName: g.catName,
   brands: g.brands.map((b) => ({ slug: b.slug, name: b.name, rank: b.rank, gRank: b.gRank, tags: aliasesOf({ name: b.name, ent: raw(b.id) }) })) })) }));

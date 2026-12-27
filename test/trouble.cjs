@@ -43,13 +43,13 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
   // 9. 카카오 지도 키 없음 → 지도 칸 숨김, 나머지는 그대로
   ok('키 없으면 지도 숨김', await p.$eval('.kwrap', (e) => e.hidden), 'hidden');
   // 10. 카카오 지도 (가짜 SDK) → 가게 핀
-  p = await page(); await p.route('**/data/map.json', (r) => r.fulfill({ contentType: 'application/json', body: '{"kakao":"0123456789abcdef0123456789abcdef"}' }));
+  p = await page(); await p.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const m = document.createElement('meta'); m.name = 'map'; m.content = 'on'; document.head.append(m); })); await p.route('**/data/map.json', (r) => r.fulfill({ contentType: 'application/json', body: '{"kakao":"0123456789abcdef0123456789abcdef"}' }));
   await p.route('https://dapi.kakao.com/**', (r) => r.fulfill({ contentType: 'text/javascript', body: fake }));
   await p.goto(`${U}/check/?d=${d1[3]}&g=cafe`); await p.waitForSelector('.pin', { timeout: 8000 });
   const n = await p.$$eval('.pin', (x) => x.length), ai = await p.$$eval('.pin.ai', (x) => x.length);
   await p.click('.pin.ai'); t = await p.textContent('.kmsg'); ok('가게 핀', n > 5 && ai > 0 && /위/.test(t), `${n}곳, AI ${ai}곳, ${t}`);
   // 11. 카카오 SDK를 못 받음 → 지도 칸만 숨김
-  p = await page(); await p.route('**/data/map.json', (r) => r.fulfill({ contentType: 'application/json', body: '{"kakao":"0123456789abcdef0123456789abcdef"}' }));
+  p = await page(); await p.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const m = document.createElement('meta'); m.name = 'map'; m.content = 'on'; document.head.append(m); })); await p.route('**/data/map.json', (r) => r.fulfill({ contentType: 'application/json', body: '{"kakao":"0123456789abcdef0123456789abcdef"}' }));
   await p.route('https://dapi.kakao.com/**', (r) => r.abort()); await p.goto(`${U}/check/?d=${d1[3]}&g=cafe`); await p.waitForSelector('.res'); await p.waitForTimeout(600);
   ok('SDK 못 받음', await p.$eval('.kwrap', (e) => e.hidden) && /AI 추천/.test(await p.textContent('.res')), 'hidden');
   // 12. 자바스크립트 꺼짐

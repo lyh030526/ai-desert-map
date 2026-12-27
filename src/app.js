@@ -46,6 +46,7 @@ async function locate(say) {
 // 카카오 지도: 키는 HTML에 없고 map.json에서 읽는다. 키·SDK·데이터 중 하나라도 없으면 지도 칸을 숨긴 채 둔다
 let kakaoP = null;
 function loadKakao() {
+  if (!document.querySelector('meta[name="map"]')) return Promise.reject(new Error('no map'));
   return (kakaoP ??= get('map.json').then(({ kakao }) => new Promise((ok, no) => {
     if (!kakao) return no(new Error('no key'));
     const s = document.createElement('script');
