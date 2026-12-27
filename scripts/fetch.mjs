@@ -20,7 +20,11 @@ async function api(path) {
     calls++;
     const r = await fetch(`https://www.genrank.com/api/v2${path}`, { headers: { Authorization: `Bearer ${KEY}` } });
     await sleep(GAP);
-    if (r.status === 429) { const w = Number(r.headers.get('retry-after') || 30); console.log(`잠시 기다림 ${w}초`); await sleep(w * 1000); continue; }
+    if (r.status === 429) {
+      const w = Number(r.headers.get('retry-after') || 30);
+      if (w > 90) { console.log(`하루·달 한도: ${w}초 뒤에야 가능해 이번엔 멈춥니다`); throw new Error('budget'); } // 저장된 데이터로 계속
+      console.log(`잠시 기다림 ${w}초`); await sleep(w * 1000); continue;
+    }
     if (!r.ok) throw new Error(`${r.status} ${path}`);
     return r.json();
   }

@@ -15,6 +15,8 @@ jobs:
         with: { node-version: 20 }
       - name: GenRank.com AI 순위 받기 (키는 저장소 비밀값에만)
         env: { GENRANK_API_KEY: '${{ secrets.GENRANK_API_KEY }}' }
+        timeout-minutes: 25
+        continue-on-error: true
         run: node scripts/fetch.mjs --budget 150
       - name: 상가정보와 맞춰 계산
         run: node scripts/match.mjs
