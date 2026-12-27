@@ -187,10 +187,10 @@ ${mine ? (mine.b ? `<p class="mine yes"><b>${esc(mine.name)}</b>: GenRank.com ${
 <p class="was" hidden></p>
 <section class="todo"><h3>AI에 보이려면 할 일</h3><ul>
 ${(() => { const dn = place.split(' ').at(-1), who = mine?.name || `${dn} ${g.word}`, line = `${dn} ${g.word} ${mine?.name ?? ''}`.trim(); return [
-  ['이름을 한결같이', `지도 앱·간판·SNS에 같은 이름("○○${esc(g.word)}")`, ext(`https://map.kakao.com/?q=${encodeURIComponent(who)}`, '카카오맵에서 내 가게 이름 확인', 'go')],
-  ['지도 앱 정보 채우기', '주소·영업시간·사진·대표 서비스를 빠짐없이', `${ext('https://business.kakao.com/', '카카오 비즈니스(카카오맵 장소 관리)', 'go')}${ext('https://new.smartplace.naver.com/', '네이버 스마트플레이스', 'go')}`],
+  ['이름을 한결같이', `지도 앱·간판·SNS에 같은 이름("○○${esc(g.word)}")`, ext(`https://map.kakao.com/?q=${encodeURIComponent(who)}`, '카카오맵에서 확인', 'go')],
+  ['지도 앱 정보 채우기', '주소·영업시간·사진·대표 서비스를 빠짐없이', `${ext('https://business.kakao.com/', '카카오맵 장소 관리', 'go')}${ext('https://new.smartplace.naver.com/', '네이버 스마트플레이스', 'go')}`],
   ['동네 이름과 함께', `리뷰·소개 글에 "${esc(dn)} ${esc(g.word)}"`, `<button type="button" class="go" data-copy="${esc(`${line} | ${dn}에서 찾으시면 들러 주세요.`)}">소개 문장 복사</button>`],
-  ['매주 다시 확인', '이 진단을 다음 주에 다시 열면 바뀐 점을 알려 줘요', ext(gCategory(g.cat), `GenRank.com ${esc(g.catName)} 순위 보기`, 'go')],
+  ['매주 다시 확인', '이 진단을 다음 주에 다시 열면 바뀐 점을 알려 줘요', ext(gCategory(g.cat), 'GenRank.com 순위', 'go')],
 ].map(([t, d2, a], k) => `<li><label><input type="checkbox" data-k="${k}"><span><b>${t}</b>${d2}</span></label><p class="gos">${a}</p></li>`).join(''); })()}
 </ul></section>
 <p class="act"><button type="button" class="pill share">이 결과 보내기</button> <button type="button" class="pill card">이미지로 저장</button> <a class="pill" href="#" data-r>이 지역 전체 보기</a></p>
