@@ -14,11 +14,11 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
   const page = async (opt = {}) => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, ...opt }); await c.route((url) => !/^http:\/\/(localhost|127\.0\.0\.1)/.test(url.href), (r) => r.abort()); return c.newPage(); }; // 바깥 글꼴은 막아 검사가 글꼴 서버에 묶이지 않게
   let p, t;
   // 1. 동네 이름이 안 맞음
-  p = await page(); await p.goto(`${U}/`); await p.fill('#q', '없는동네이름'); await p.waitForTimeout(500);
-  t = await p.textContent('.find .none'); ok('동네 없음', /맞는 동네가 없어요/.test(t), t);
+  p = await page(); await p.goto(`${U}/check/`); await p.fill('#cq', '없는동네이름'); await p.click('form.ck button[type=submit]'); await p.waitForTimeout(800);
+  t = await p.textContent('.check .out'); ok('동네 없음', /맞는 동이 없어요/.test(t), t);
   // 2. 동네 목록을 못 받음
-  p = await page(); await p.route('**/data/places.json', (r) => r.abort()); await p.goto(`${U}/`); await p.fill('#q', '역삼'); await p.waitForTimeout(500);
-  t = await p.textContent('.find .none'); ok('목록 못 받음', /불러오지 못했어요/.test(t), t);
+  p = await page(); await p.route('**/data/places.json', (r) => r.abort()); await p.goto(`${U}/check/`); await p.fill('#cq', '역삼'); await p.waitForTimeout(800);
+  t = await p.textContent('.check .out'); ok('목록 못 받음', /불러오지 못했어요/.test(t), t);
   // 3. 느린 응답
   p = await page(); await p.route('**/data/r/*.json', async (r) => { await new Promise((z) => setTimeout(z, 6500)); r.continue(); });
   await p.goto(`${U}/check/?d=${d1[3]}&g=gym`); await p.waitForTimeout(5800);

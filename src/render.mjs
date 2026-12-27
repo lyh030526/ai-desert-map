@@ -67,12 +67,7 @@ ${mapFig(gym, href, true)}
 <p class="sub">요즘 손님은 "근처 헬스장 추천해 줘"를 검색창 대신 AI에게 물어요. AI가 이름을 부른 가게로 손님이 가니까, 우리 동네에 AI가 추천하는 가게가 있는지가 장사에 중요해졌어요.</p>
 <ol class="isteps"><li><b>AI에게 묻기</b><span>GenRank.com이 매주 ChatGPT·Claude·Gemini 등 AI 6곳에 같은 질문을 던져 업종마다 1~${d.top}위를 매겨요.</span></li><li><b>실제 가게와 맞추기</b><span>공공데이터포털 상가정보의 ${G.length}개 업종 ${num(G.reduce((a, g) => a + g.total, 0))}곳 상호를 그 순위와 하나하나 맞춰요.</span></li><li><b>동네마다 보기</b><span>전국 ${num(d.dong.length)}개 동마다 AI 추천 가게가 있는지 보고, 없으면 <em>AI 추천 사막</em>으로 표시해요. 매주 자동으로 다시 계산해요.</span></li></ol>
 </section>
-<section class="find band" id="find"><h2>우리 동네 찾기</h2><p class="sub">동네 이름을 넣으면 업종마다 AI가 추천하는 가게가 있는지 바로 보여 줘요.</p>
-<form class="search" action="${esc(href('check'))}" role="search"><label for="q">시·군·구나 동 이름</label><input id="q" name="q" type="search" autocomplete="off" placeholder="예: 역삼1동, 마포구" enterkeyhint="search"><button type="submit">찾기</button></form>
-<p class="loc"><button type="button" class="pill locate">내 위치로 찾기</button></p>
-<ul class="hits" hidden></ul><p class="none" role="status" hidden></p>
-<details class="all" id="all"><summary>시·도별 전체 목록 (${d.sgg.length}곳)</summary>${sido.map((s) => `<h3>${esc(s)}</h3><p class="sgg">${d.sgg.filter((x) => x.sido === s).map((x) => `<a href="${esc(href('r', x.code))}">${esc(x.name)}</a>`).join(' ')}</p>`).join('')}</details>
-</section>
+<section class="endcta" id="find"><p class="eye">내 가게 확인</p><h2>손님이 AI에게 물으면<br>우리 가게가 나올까요?</h2><p>동네와 업종만 고르면 AI가 대신 추천하는 가게와 할 일을 보여 드려요. 가입 없이 바로.</p><p class="ctas"><a class="cta" href="${esc(href('check'))}">우리 가게 AI 진단 →</a><a class="cta ghost" href="${esc(href('quiz'))}">AI 추천 퀴즈 풀기</a></p></section>
 <section class="who" id="who"><h2>누가 쓰나요</h2>
 <p class="sub">손님은 AI가 이름을 부르는 가게로 가요.</p>
 <ul class="doors">
@@ -84,7 +79,7 @@ ${mapFig(gym, href, true)}
 <section class="groups"><h2>업종마다 AI 추천 비율</h2><p class="sub">${G.length}개 업종 ${num(allStores)}곳 중 AI 추천 ${num(allAi)}곳(${pct(allAi / allStores)}). 낮은 순서예요.</p>
 <ol class="glist">${lowest.map((g) => `<li><a href="${esc(href('g', g.key))}"><b>${esc(g.name)}</b><span class="v">${pct(g.share)}</span>${bar(g.share)}<span class="t">${num(g.total)}곳 중 ${num(g.ai)}곳 · 사막 동네 ${pct(g.dongs ? g.deserts / g.dongs : 0, 0)}</span></a></li>`).join('')}</ol>
 </section>
-<section class="endcta"><p class="eye">내 가게 확인</p><h2>손님이 AI에게 물으면<br>우리 가게가 나올까요?</h2><p>동네와 업종만 고르면 AI가 대신 추천하는 가게와 할 일을 보여 드려요. 가입 없이 바로.</p><p class="ctas"><a class="cta" href="${esc(href('check'))}">우리 가게 AI 진단 →</a><a class="cta ghost" href="${esc(href('quiz'))}">AI 추천 퀴즈 풀기</a></p></section>
+<section class="allsec"><h2>시·도별 전체 목록</h2><p class="sub">시·군·구를 누르면 그 지역 업종별 AI 추천 가게와 사막 동네가 나와요.</p><details class="all" id="all" open><summary>시·도별 전체 목록 (${d.sgg.length}곳)</summary>${sido.map((s) => `<h3>${esc(s)}</h3><p class="sgg">${d.sgg.filter((x) => x.sido === s).map((x) => `<a href="${esc(href('r', x.code))}">${esc(x.name)}</a>`).join(' ')}</p>`).join('')}</details></section>
 </main>`;
 }
 
@@ -111,7 +106,7 @@ ${g.crowd?.length ? `<section><h2>사람은 많은데 AI 추천 ${esc(g.word)}�
 <ol class="lb">${g.crowd.map((c) => { const s2 = d.sgg.find((x) => x.code === c.sgg); return `<li><span class="nm"><a href="${esc(href('check', '', `d=${c.code}&g=${g.key}`))}">${esc(s2 ? `${s2.name} ` : '')}${esc(c.name)}</a><small>${esc(g.word)} ${num(c.total)}곳 · AI 추천 0곳${c.near != null ? ` · 가장 가까운 AI 추천 ${c.near}km` : ''}</small></span><span class="n">${man(c.pop)}명</span></li>`; }).join('')}</ol></section>` : ''}
 <section class="two"><div><h2>AI 추천이 가장 드문 시·군·구</h2><ol class="rows">${g.low.map((s) => `<li><a href="${esc(href('r', s.code))}">${esc(s.name)}</a><span><b class="${s.share < g.share ? 'lo' : 'hi'}">${pct(s.share)}</b> · ${num(s.total)}곳 중 ${num(s.ai)}곳</span>${bar(s.share)}</li>`).join('')}</ol></div>
 <div><h2>AI 추천이 가장 많은 곳</h2><ol class="rows">${g.high.map((s) => `<li><a href="${esc(href('r', s.code))}">${esc(s.name)}</a><span><b class="${s.share < g.share ? 'lo' : 'hi'}">${pct(s.share)}</b> · ${num(s.total)}곳 중 ${num(s.ai)}곳</span>${bar(s.share)}</li>`).join('')}</ol></div></section>
-<p class="next"><a class="cta" href="${esc(href('check', '', `g=${g.key}`))}">우리 동네 ${esc(g.word)} 확인하기</a> <a class="cta ghost" href="${esc(href('home'))}#find">다른 업종 보기</a></p>
+<p class="next"><a class="cta" href="${esc(href('check', '', `g=${g.key}`))}">우리 동네 ${esc(g.word)} 확인하기</a> <a class="cta ghost" href="${esc(href('home'))}#all">다른 지역 보기</a></p>
 </main>`;
 }
 
@@ -158,7 +153,7 @@ ${stale(d)}
 </form>
 ${(() => { const t = tryList(d)[0]; if (!t) return ''; const x = d.dong.find((y) => y.code === t.code), c = x?.g?.[t.g.key]; if (!c) return ''; const sh = c.total ? c.ai / c.total : 0, s2 = d.sgg.find((y) => y.code === x.sgg); const grade = c.total >= d.min && !c.ai ? 'AI 추천 사막' : sh < t.g.share * 0.75 ? '전국보다 낮음' : sh > t.g.share * 1.25 ? '전국보다 높음' : '전국과 비슷'; return `<aside class="sample" aria-label="진단서 예시"><p class="sk">이런 진단서를 받아요 · 예시</p><div class="sc"><p class="eye">AI 진단서</p><p class="sp">${esc(s2 ? `${s2.name} ` : '')}${esc(x.name)} ${esc(t.g.word)}</p><p class="sg">${grade}</p><div class="sn"><p><b>${num(c.ai)}<small>/${num(c.total)}</small></b>AI 추천 매장</p><p><b>${pct(sh)}</b>이 동네</p><p><b>${pct(t.g.share)}</b>전국</p></div>${split(sh, `${num(c.ai)}곳`, 'AI가 추천', `${num(c.total - c.ai)}곳`, 'AI 답변에 안 나옴')}<ul class="sl"><li>AI가 대신 추천하는 경쟁 매장</li><li>가장 가까운 AI 추천 매장까지 거리</li><li>AI에 보이려면 할 일 4가지</li><li>다음 주에 열면 지난 진단과 비교</li></ul><a class="cta" href="${esc(href('check', '', `d=${t.code}&g=${t.g.key}`))}">예시 진단서 열기 →</a></div></aside>`; })()}</div>
 <p class="try"><span>예시로 보기</span>${tryList(d).map((t, i) => `<a class="chip${i ? '' : ' ai'}" href="${esc(href('check', '', `d=${t.code}&g=${t.g.key}`))}">${esc(t.name)} ${esc(t.g.word)}</a>`).join('')}</p>
-<div class="out" aria-live="polite"><noscript><p class="note">자바스크립트가 꺼져 있어요. <a href="${esc(href('home'))}#find">시·군·구 목록</a>에서 동네별 결과를 볼 수 있어요.</p></noscript></div>
+<div class="out" aria-live="polite"><noscript><p class="note">자바스크립트가 꺼져 있어요. <a href="${esc(href('home'))}#all">시·군·구 목록</a>에서 동네별 결과를 볼 수 있어요.</p></noscript></div>
 </main>`;
 }
 
@@ -236,7 +231,7 @@ ${split(b.bigHas / (b.bigN || 1), `${num(b.bigHas)}곳`, '매장이 있는 시·
 const MODEL = (id) => (/claude/.test(id) ? 'Claude' : /gemini/.test(id) ? 'Gemini' : /gpt/.test(id) ? 'ChatGPT' : /google-ai/.test(id) ? '구글 AI 개요' : /naver-ai-mode/.test(id) ? '네이버 AI 모드' : /naver/.test(id) ? '네이버 AI 브리핑' : id);
 // 목차: 모든 화면을 쓰임새별로 묶는다 (첫 화면과 각 화면 아래)
 const TOC = [
-  ['내 가게·우리 동네', [['find', '우리 동네 찾기', '동네 이름이나 내 위치로'], ['all', '시·도별 전체 목록', '시·군·구 전체 한눈에'], ['check', '사장님 AI 진단', '우리 동네에서 AI가 꼽는 가게'], ['compare', '두 동네 비교', '창업·이사 전에 나란히'], ['open', '창업 빈자리', 'AI 추천 매장이 먼 동네']]],
+  ['내 가게·우리 동네', [['all', '시·도별 전체 목록', '시·군·구 전체 한눈에'], ['check', '사장님 AI 진단', '우리 동네에서 AI가 꼽는 가게'], ['compare', '두 동네 비교', '창업·이사 전에 나란히'], ['open', '창업 빈자리', 'AI 추천 매장이 먼 동네']]],
   ['이번 주 AI', [['week', '이번 주 AI 순위 변동', '새로 생긴 사막 동네'], ['trend', '주간 기록', '사막 동네 수의 변화'], ['ai', 'AI마다 다른 답', 'ChatGPT·네이버·Gemini'], ['q', 'AI가 실제로 받은 질문', '질문마다 나온 브랜드'], ['quiz', 'AI 추천 퀴즈', 'AI 1위 맞히기']]],
   ['브랜드', [['gap', 'AI가 모르는 큰 브랜드', '매장은 많은데 AI엔 없음'], ['site', 'AI를 막아 놓은 브랜드', '홈페이지 AI 준비도'], ['vs', '브랜드 대결', 'AI 순위와 매장 지역']]],
   ['지역·사람', [['age', '나이대별 사막', '청년 동네와 어르신 동네'], ['sido', '우리 시·도 순위', '1만 명당 AI 추천 매장'], ['about', '계산 방법', '데이터와 기준']]],
@@ -316,7 +311,7 @@ export function comparePage(d, href) {
 <div class="pick"><label for="cb">동네 B</label><input id="cb" name="b" type="search" autocomplete="off" placeholder="예: 송도1동" data-side="b"><ul class="hits" hidden></ul></div>
 </form>
 <p class="try"><span>예시로 보기</span>${(() => { const ds = d.dong; const f = (n) => ds.find((x) => x.name === n); const pairs = [['역삼1동', '송도1동'], ['서교동', '청담동']].map(([a, b]) => [f(a), f(b)]).filter(([a, b]) => a && b); return pairs.map(([a, b]) => `<a class="chip" href="${esc(href('compare', '', `a=${a.code}&b=${b.code}`))}">${esc(a.name)} vs ${esc(b.name)}</a>`).join(''); })()}</p>
-<div class="out" aria-live="polite"><noscript><p class="note">자바스크립트가 꺼져 있어요. <a href="${esc(href('home'))}#find">시·군·구 목록</a>에서 동네별 결과를 볼 수 있어요.</p></noscript></div>
+<div class="out" aria-live="polite"><noscript><p class="note">자바스크립트가 꺼져 있어요. <a href="${esc(href('home'))}#all">시·군·구 목록</a>에서 동네별 결과를 볼 수 있어요.</p></noscript></div>
 </main>`;
 }
 export function compareResult(A, B, groups, top) {

@@ -49,11 +49,11 @@ test('모든 페이지: 제목·설명·주소·공유 그림·두 출처·측�
   }
 });
 
-test('첫 화면: 발견 한 줄, 지도, 동네 찾기, 업종 목록, GenRank 링크', () => {
+test('첫 화면: 발견 한 줄, 지도, 진단 권유, 시·군·구 목록, 업종 목록, GenRank 링크', () => {
   const h = fs.readFileSync('dist/index.html', 'utf8');
   assert.match(h, /<h1>/); assert.match(h, /AI 추천 사막/);
   assert.match(h, /<img src="[^"]*map-gym(-d)?\.png"[^>]*alt="[^"]+"/);
-  assert.match(h, /id="q"/); assert.ok((h.match(/href="[^"]*\/g\/[a-z]+\/"/g) ?? []).length >= 6);
+  assert.match(h, /class="endcta"/); assert.match(h, /id="all"/); assert.ok((h.match(/href="[^"]*\/g\/[a-z]+\/"/g) ?? []).length >= 6);
   assert.match(h, /href="https:\/\/www\.genrank\.com\/ko-kr"/);
   const gp = fs.readFileSync('dist/g/gym/index.html', 'utf8');
   assert.match(gp, /href="https:\/\/www\.genrank\.com\/ko-kr\/e\//); assert.match(gp, /href="https:\/\/www\.genrank\.com\/ko-kr\/c\//);

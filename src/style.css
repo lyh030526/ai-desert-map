@@ -483,3 +483,7 @@ ul.chips{list-style:none;padding:0}ul.chips .chip{background:var(--soft)}ul.chip
 .home .find.band{margin-top:28px}
 @media (max-width:959px){.home .intro{order:4;margin-top:36px}}
 .intro h2 em{font-style:normal;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
+.home .endcta{margin-top:28px}
+@media (max-width:959px){.home .endcta{order:2;margin-top:20px}}
+.allsec{margin-top:48px}.allsec details.all>summary{display:none}.allsec details.all{border:0;padding:0;margin:0}
+@media (max-width:959px){.home .endcta{order:4;margin-top:28px}}
