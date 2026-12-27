@@ -35,6 +35,14 @@ for (const g of d.groups) {
   for (const [x, y, t, a] of g.grid) if (a) { const [px, py] = P.xy((x + 0.5) * CELL, (y + 0.5) * CELL); k.dot(px, py, r(t) + 7, '#ffffff', 0.06); k.dot(px, py, r(t) + 3.5, '#ffffff', 0.14); }
   for (const [x, y, t, a] of g.grid) if (a) { const [px, py] = P.xy((x + 0.5) * CELL, (y + 0.5) * CELL); k.dot(px, py, r(t), '#ffffff', 1); }
   fs.writeFileSync(`dist/img/map-${g.key}-d.png`, k.png());
+  // 확대해서 볼 때 쓰는 3배 큰 그림 (누를 때만 받는다)
+  const Z = 3, z = new Canvas(W * Z, Math.round(P.h * Z), '#111418'), zr = (t) => 1.6 + 4.6 * Math.sqrt(t / max);
+  const at = (x, y) => P.xy((x + 0.5) * CELL, (y + 0.5) * CELL).map((v) => v * Z);
+  for (const q of land) { const [x, y] = q.split(',').map(Number), [px, py] = at(x, y); z.dot(px, py, 3.2 * Z * 0.75, '#232930', 1); }
+  for (const [x, y, t, a] of g.grid) if (!a) { const [px, py] = at(x, y); z.dot(px, py, zr(t) * Z, '#727880', 0.95); }
+  for (const [x, y, t, a] of g.grid) if (a) { const [px, py] = at(x, y); z.dot(px, py, zr(t) * Z + 12, '#ffffff', 0.08); }
+  for (const [x, y, t, a] of g.grid) if (a) { const [px, py] = at(x, y); z.dot(px, py, zr(t) * Z, '#ffffff', 1); }
+  fs.writeFileSync(`dist/img/map-${g.key}-z.png`, z.png());
   g.mapH = P.h;
 }
 

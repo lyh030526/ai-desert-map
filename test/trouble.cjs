@@ -66,6 +66,9 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
   p = await page(); await p.goto(`${U}/r/${d1[2]}/?d=${d1[3]}`); await p.waitForSelector('.dpin', { timeout: 15000 }); t = await p.evaluate(() => document.querySelector('.dpin').getBoundingClientRect().width); ok('지역 화면 동 안내', t > 200, `${Math.round(t)}px`);
   // 12. 자바스크립트 꺼짐
   p = await page({ javaScriptEnabled: false }); await p.goto(`${U}/check/`); t = await p.textContent('.check .out'); ok('자바스크립트 꺼짐', /시·군·구 표/.test(t), t);
+  // 12-4. 첫 화면 지도 확대
+  p = await page(); await p.goto(`${U}/`); await p.click('.zbtn'); await p.waitForSelector('dialog.zoomv[open] .zin img', { timeout: 10000 }); await p.click('.zbar [data-a=in]'); t = await p.$eval('.zin', (e) => e.style.transform); await p.keyboard.press('Escape'); await p.waitForTimeout(200);
+  ok('지도 확대', /scale\(1\.6/.test(t) && !(await p.$('dialog.zoomv')), t);
   // 12-3. 두 동네를 표에서 A·B로 고르기
   p = await page(); await p.goto(`${U}/compare/`); await p.waitForSelector('.ptab .dn', { timeout: 15000 }); await p.click('#ca'); await p.click('.ptab .dn >> nth=0'); await p.click('.ptab .dn >> nth=1'); await p.waitForSelector('.cmpres', { timeout: 15000 }); ok('표에서 두 동네 고르기', true, await p.textContent('.cmpres h2'));
   await b.close(); srv.close();

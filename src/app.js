@@ -382,4 +382,39 @@ function mountAge() {
   ak.addEventListener('change', paint);
 }
 
-mountFind(); mountRegion(); mountCheck(); mountCompare(); mountVs(); mountQuiz(); mountList(); mountAge();
+// 큰 지도 확대: 누르면 전체 화면, 휠·두 손가락·단추로 확대, 끌어서 이동
+function mountZoom() {
+  const pics = document.querySelectorAll('.map.big .pic[data-z]'); if (!pics.length) return;
+  let dlg = null;
+  const open = (pic) => {
+    dlg?.remove();
+    dlg = document.createElement('dialog'); dlg.className = 'zoomv'; dlg.setAttribute('aria-label', '지도 크게 보기');
+    dlg.innerHTML = '<div class="zbar"><button type="button" data-a="in" aria-label="확대">+</button><button type="button" data-a="out" aria-label="축소">−</button><button type="button" data-a="fit">처음 크기</button><button type="button" data-a="x" class="zx">닫기</button></div><p class="zhelp">두 손가락이나 마우스 휠로 확대, 끌어서 이동해요.</p><div class="zstage"><div class="zin"></div></div>';
+    const inner = dlg.querySelector('.zin'), stage = dlg.querySelector('.zstage');
+    const img = new Image(); img.src = pic.dataset.z; img.alt = pic.querySelector('img').alt; img.draggable = false;
+    inner.append(img, ...[...pic.querySelectorAll('.city')].map((c) => c.cloneNode(true)));
+    document.body.append(dlg); dlg.showModal(); document.documentElement.classList.add('zlock');
+    let sc = 1, tx = 0, ty = 0; const pts = new Map(); let last = null, pinch = null;
+    const base0 = () => { const r = stage.getBoundingClientRect(), ratio = pic.querySelector('img').naturalHeight / pic.querySelector('img').naturalWidth || 1.24; const w = Math.min(r.width, r.height / ratio); return { w, h: w * ratio, r }; };
+    const size = () => { const { w, h, r } = base0(); inner.style.width = `${w}px`; inner.style.height = `${h}px`; inner.style.left = `${(r.width - w) / 2}px`; inner.style.top = `${(r.height - h) / 2}px`; };
+    const clamp = () => { sc = Math.min(8, Math.max(1, sc)); const { w, h } = base0(); const mx = (w * (sc - 1)) / 2 + 40, my = (h * (sc - 1)) / 2 + 40; tx = Math.min(mx, Math.max(-mx, tx)); ty = Math.min(my, Math.max(-my, ty)); };
+    const paint = () => { clamp(); inner.style.transform = `translate(${tx}px,${ty}px) scale(${sc})`; inner.style.setProperty('--zs', sc); };
+    const zoomAt = (f, cx, cy) => { const r = inner.getBoundingClientRect(), ox = cx - (r.left + r.width / 2), oy = cy - (r.top + r.height / 2), n = Math.min(8, Math.max(1, sc * f)), k = n / sc; tx -= ox * (k - 1); ty -= oy * (k - 1); sc = n; paint(); };
+    const mid = () => { const r = stage.getBoundingClientRect(); return [r.left + r.width / 2, r.top + r.height / 2]; };
+    size(); paint(); addEventListener('resize', size);
+    const close = () => { dlg.close(); };
+    dlg.addEventListener('close', () => { document.documentElement.classList.remove('zlock'); removeEventListener('resize', size); dlg.remove(); dlg = null; pic.querySelector('.zbtn')?.focus(); });
+    dlg.querySelector('.zbar').addEventListener('click', (e) => { const a = e.target.closest('button')?.dataset.a; if (a === 'in') zoomAt(1.6, ...mid()); if (a === 'out') zoomAt(1 / 1.6, ...mid()); if (a === 'fit') { sc = 1; tx = ty = 0; paint(); } if (a === 'x') close(); });
+    stage.addEventListener('wheel', (e) => { e.preventDefault(); zoomAt(e.deltaY < 0 ? 1.25 : 0.8, e.clientX, e.clientY); }, { passive: false });
+    stage.addEventListener('dblclick', (e) => zoomAt(2, e.clientX, e.clientY));
+    stage.addEventListener('pointerdown', (e) => { stage.setPointerCapture(e.pointerId); pts.set(e.pointerId, [e.clientX, e.clientY]); last = [e.clientX, e.clientY]; if (pts.size === 2) { const [a, b] = [...pts.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); } });
+    stage.addEventListener('pointermove', (e) => { if (!pts.has(e.pointerId)) return; pts.set(e.pointerId, [e.clientX, e.clientY]);
+      if (pts.size === 2 && pinch) { const [a, b] = [...pts.values()], d2 = Math.hypot(a[0] - b[0], a[1] - b[1]); zoomAt(d2 / pinch, (a[0] + b[0]) / 2, (a[1] + b[1]) / 2); pinch = d2; return; }
+      if (pts.size === 1 && last) { tx += e.clientX - last[0]; ty += e.clientY - last[1]; last = [e.clientX, e.clientY]; paint(); } });
+    const up = (e) => { pts.delete(e.pointerId); pinch = null; last = pts.size ? [...pts.values()][0] : null; };
+    stage.addEventListener('pointerup', up); stage.addEventListener('pointercancel', up);
+  };
+  for (const pic of pics) { pic.addEventListener('click', (e) => { if (e.target.closest('a')) return; open(pic); }); }
+}
+
+mountFind(); mountRegion(); mountCheck(); mountCompare(); mountVs(); mountQuiz(); mountList(); mountAge(); mountZoom();
