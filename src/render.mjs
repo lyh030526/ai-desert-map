@@ -248,9 +248,9 @@ ${stale(d)}
 <p class="lead">같은 가게라도 AI가 꼽는 1~${d.top}위가 바뀌면 "AI 추천 매장이 있는 동네"가 달라져요.</p>
 ${tiles([[num(ins), '1~10위에 새로 든 브랜드'], [num(news), '새로 생긴 사막 동네'], [num(gone), '사라진 사막 동네']])}
 ${big && big.change.newDesert ? `<p class="callout"><b>${esc(big.name)}</b>: ${big.change.out.length ? `${big.change.out.slice(0, -1).map((b) => `${esc(b.name)}, `).join('')}${esc(josa(big.change.out.at(-1).name, '이', '가'))} 1~${d.top}위에서 빠지면서` : '순위가 바뀌면서'} AI 추천 매장이 하나도 없는 동네가 <b>${num(big.change.newDesert)}곳</b> 새로 생겼어요.</p>` : ''}
-${G.map((g) => { const c = g.change; if (!c.in.length && !c.out.length && !c.up.length && !c.down.length) return ''; return `<section class="wk"><h2>${esc(g.name)}</h2>
+<div class="wkgrid">${G.map((g) => { const c = g.change; if (!c.in.length && !c.out.length && !c.up.length && !c.down.length) return ''; return `<section class="wk"><h2>${esc(g.name)}</h2>
 ${c.newDesert || c.goneDesert ? `<p class="tag-row">${c.newDesert ? `<span class="tag">사막 +${num(c.newDesert)}동</span>` : ''}${c.goneDesert ? `<span class="tag ok">사막 −${num(c.goneDesert)}동</span>` : ''}</p>` : ''}
-<ul class="rows plain">${c.in.map((b) => row(b, g, `<b>새로 1~${d.top}위</b> (${b.prev}위 → ${b.gRank}위)`)).join('')}${c.out.map((b) => row(b, g, `<b>1~${d.top}위에서 빠짐</b> (${b.prev}위 → ${b.gRank}위)`)).join('')}${c.up.map((b) => row(b, g, `${b.prev}위 → ${b.gRank}위 ▲${b.prev - b.gRank}`)).join('')}${c.down.map((b) => row(b, g, `${b.prev}위 → ${b.gRank}위 ▼${b.gRank - b.prev}`)).join('')}</ul></section>`; }).join('')}
+<ul class="rows plain">${c.in.map((b) => row(b, g, `<b>새로 1~${d.top}위</b> (${b.prev}위 → ${b.gRank}위)`)).join('')}${c.out.map((b) => row(b, g, `<b>1~${d.top}위에서 빠짐</b> (${b.prev}위 → ${b.gRank}위)`)).join('')}${c.up.map((b) => row(b, g, `${b.prev}위 → ${b.gRank}위 ▲${b.prev - b.gRank}`)).join('')}${c.down.map((b) => row(b, g, `${b.prev}위 → ${b.gRank}위 ▼${b.gRank - b.prev}`)).join('')}</ul></section>`; }).join('')}</div>
 </main>`;
 }
 
