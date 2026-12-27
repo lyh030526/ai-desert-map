@@ -11,7 +11,7 @@ let fail = 0;
 const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${name} | ${String(got).replace(/\s+/g, ' ').slice(0, 110)}`); if (!cond) fail++; };
 (async () => {
   const b = await chromium.launch();
-  const page = async (opt = {}) => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, ...opt }); await c.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort()); return c.newPage(); }; // 바깥 글꼴은 막아 검사가 글꼴 서버에 묶이지 않게
+  const page = async (opt = {}) => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, ...opt }); await c.route((url) => !/^http:\/\/(localhost|127\.0\.0\.1)/.test(url.href), (r) => r.abort()); return c.newPage(); }; // 바깥 글꼴은 막아 검사가 글꼴 서버에 묶이지 않게
   let p, t;
   // 1. 동네 이름이 안 맞음
   p = await page(); await p.goto(`${U}/`); await p.fill('#q', '없는동네이름'); await p.waitForTimeout(500);

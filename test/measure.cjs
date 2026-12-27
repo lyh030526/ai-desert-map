@@ -13,7 +13,8 @@ const WIDTHS = [320, 390, 768, 1280];
   const b = await chromium.launch(), rows = []; let minTap = [99, ''], minFont = [99, ''], minCon = [99, ''];
   for (const w of WIDTHS) for (const [name, u] of PAGES) {
     const p = await b.newPage({ viewport: { width: w, height: 800 } });
-    await p.goto(U + u); await p.waitForTimeout(700);
+    await p.route((url) => !/^http:\/\/(localhost|127\.0\.0\.1)/.test(url.href), (r) => r.abort()); // 바깥 서버(글꼴·카카오)는 막아 측정이 그쪽 속도에 묶이지 않게(기본 글꼴로 재서 더 엄격)
+    await p.goto(U + u, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(900);
     const m = await p.evaluate(() => {
       const lum = (c) => { const v = c.match(/[\d.]+/g).slice(0, 3).map((x) => { x /= 255; return x <= 0.03928 ? x / 12.92 : ((x + 0.055) / 1.055) ** 2.4; }); return 0.2126 * v[0] + 0.7152 * v[1] + 0.0722 * v[2]; };
       const bg = (el) => { for (let e = el; e; e = e.parentElement) { const c = getComputedStyle(e).backgroundColor; if (c && !/rgba\(0, 0, 0, 0\)|transparent/.test(c)) return c; } return 'rgb(255,255,255)'; };
