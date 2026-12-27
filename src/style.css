@@ -381,3 +381,22 @@ ul.chips{list-style:none;padding:0}ul.chips .chip{background:var(--soft)}ul.chip
 @media (max-width:959px){.home{display:flex;flex-direction:column}.home>*{order:5}.home>.stale{order:0}.home .hero.poster{display:contents}.home .hero .htxt{order:1}.home .find.band{order:2;margin-top:20px}.home .hero .map{order:3;margin-top:24px}}
 .find.band .pill{background:#fff}
 .dpin{background:var(--soft);border:0;border-radius:var(--r);padding:14px 16px;font-size:15px;margin:14px 0}.dpin a{font-weight:700;margin-left:4px}
+/* ===== 큰 지도: 검은 판, 고정 ===== */
+.hero .map{position:static!important}
+.map.dark{background:var(--ink);border:0;border-radius:22px;padding:22px 20px 18px;color:#fff;box-shadow:0 24px 60px -24px rgba(17,20,24,.55)}
+.map.dark .pic img{mix-blend-mode:normal;border-radius:0}
+.map.dark .mtop{display:flex;flex-direction:column;align-items:flex-start;gap:2px;padding:0 4px 10px;text-align:left}
+.map.dark .mk{font-size:13px;font-weight:700;color:#9ca2aa;letter-spacing:.02em}
+.map.dark .ms{font-size:clamp(26px,5vw,34px);font-weight:900;letter-spacing:-.03em;line-height:1.15}
+.map.dark .ms b{font-size:1.5em;letter-spacing:-.04em;margin-right:2px}
+.map.dark .mt{font-size:14px;color:#c2c7ce}
+.map.dark .city{color:#fff;text-shadow:0 0 3px #111418,0 0 6px #111418}.map.dark .city::before{background:#fff}
+.map.dark .mleg{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin:12px 0 0;font-size:14px;font-weight:700}
+.map.dark .lg{display:inline-flex;align-items:center;gap:6px;background:#22282f;color:#fff;padding:6px 12px;border-radius:999px}
+.map.dark .lg b{font-weight:900;margin-left:2px}
+.map.dark .k{width:11px;height:11px;border-radius:50%;display:inline-block}.map.dark .k.ai{background:#fff;box-shadow:0 0 0 3px rgba(255,255,255,.18)}.map.dark .k.ds{background:#727880}
+.map.dark .n{flex-basis:100%;text-align:center;font-size:13px;font-weight:400;color:#9ca2aa}
+@media (min-width:960px){.hero .map.dark{margin-top:20px}}
+.map.dark .mtop,.map.dark .ms,.map.dark .ms b{color:#fff}.map.dark figcaption.mtop{justify-content:flex-start}
+.map.dark .ms{font-size:clamp(22px,2.6vw,30px)}
+.tiles b{white-space:nowrap;font-size:clamp(19px,5.4vw,28px)}

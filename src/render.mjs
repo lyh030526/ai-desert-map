@@ -27,8 +27,14 @@ export const foot = (d, href) => `<footer class="foot"><p class="src">${source(d
 <p>AI 추천 브랜드 = GenRank.com이 AI 6곳에 매주 같은 질문을 던져 매긴 분야 순위 1~${d.top}위. 가게 = 상가정보에 그 업종으로 등록된 곳. 상호명이 브랜드 이름(별칭 포함)으로 시작하면 그 브랜드 매장으로 셉니다. <a href="${esc(href('about'))}">계산 방법</a></p></footer>`;
 
 // 지도 그림 + 범례 (그림은 빌드 때 상가 좌표로 그린 PNG)
-export const mapFig = (g, href, big = false) => `<figure class="map${big ? ' big' : ''}"><div class="pic"><img src="${esc(href('img', `map-${g.key}.png`))}" width="760" height="${g.mapH}" alt="${esc(`${g.name} 전국 점 지도: 검은 점은 AI 추천 브랜드 매장이 있는 곳, 회색 점은 ${g.word}는 있지만 AI 추천은 없는 곳`)}" loading="${big ? 'eager' : 'lazy'}">${(g.labels ?? []).map((c) => `<span class="city${c.l ? ' l' : ''}" style="left:${c.x}%;top:${c.y}%">${esc(c.n)}</span>`).join('')}</div>
+export const mapFig = (g, href, big = false) => {
+  const pins = (g.labels ?? []).map((c) => `<span class="city${c.l ? ' l' : ''}" style="left:${c.x}%;top:${c.y}%">${esc(c.n)}</span>`).join('');
+  if (big) return `<figure class="map big dark"><figcaption class="mtop"><span class="mk">전국 ${esc(g.word)} 지도 · AI 1~10위 기준</span><span class="ms"><b>${pct(g.share)}</b>만 AI가 추천</span><span class="mt">전국 ${esc(g.word)} ${num(g.total)}곳 중 ${num(g.ai)}곳</span></figcaption>
+<div class="pic"><img src="${esc(href('img', `map-${g.key}-d.png`))}" width="760" height="${g.mapH}" alt="${esc(`${g.name} 전국 점 지도: 흰 점은 AI 추천 브랜드 매장이 있는 곳, 회색 점은 ${g.word}는 있지만 AI 추천은 없는 곳`)}" loading="eager">${pins}</div>
+<p class="mleg"><span class="lg"><span class="k ai"></span>AI 추천 ${esc(g.word)} 있는 동네 <b>${pct(g.dongs ? 1 - g.deserts / g.dongs : 0, 0)}</b></span><span class="lg"><span class="k ds"></span>없는 동네 <b>${pct(g.dongs ? g.deserts / g.dongs : 0, 0)}</b></span><span class="n">점 하나 = 약 3km 칸, 클수록 가게가 많아요</span></p></figure>`;
+  return `<figure class="map"><div class="pic"><img src="${esc(href('img', `map-${g.key}.png`))}" width="760" height="${g.mapH}" alt="${esc(`${g.name} 전국 점 지도: 검은 점은 AI 추천 브랜드 매장이 있는 곳, 회색 점은 ${g.word}는 있지만 AI 추천은 없는 곳`)}" loading="lazy">${pins}</div>
 <figcaption><span class="lg"><span class="k ai"></span>AI 추천 ${esc(g.word)} 있음</span><span class="lg"><span class="k ds"></span>${esc(josa(g.word, '은', '는'))} 있는데 AI 추천은 없음</span><span class="n">점 하나 = 약 3km 칸, 클수록 가게가 많아요</span></figcaption></figure>`;
+};
 
 // 업종 한 줄 요약 (첫 화면 목록과 지역 화면에서 씀)
 export const tiles = (xs) => `<div class="tiles">${xs.map(([v, l]) => `<p><b>${v}</b>${l}</p>`).join('')}</div>`;
