@@ -63,6 +63,10 @@ ${split(gym.share, pct(gym.share), 'AI가 꼽는 매장', pct(1 - gym.share), 'A
 <div class="ctas"><a class="cta" href="${esc(href('check'))}">우리 가게 AI 진단 →</a><a class="cta ghost" href="${esc(href('open'))}">창업 빈자리 찾기</a></div></div>
 ${mapFig(gym, href, true)}
 </section>
+<section class="intro" aria-labelledby="introh"><p class="eye">이 서비스는</p><h2 id="introh">AI가 손님을 어디로 보내는지<br><em>동네마다</em> 보여 주는 지도예요</h2>
+<p class="sub">요즘 손님은 "근처 헬스장 추천해 줘"를 검색창 대신 AI에게 물어요. AI가 이름을 부른 가게로 손님이 가니까, 우리 동네에 AI가 추천하는 가게가 있는지가 장사에 중요해졌어요.</p>
+<ol class="isteps"><li><b>AI에게 묻기</b><span>GenRank.com이 매주 ChatGPT·Claude·Gemini 등 AI 6곳에 같은 질문을 던져 업종마다 1~${d.top}위를 매겨요.</span></li><li><b>실제 가게와 맞추기</b><span>공공데이터포털 상가정보의 ${G.length}개 업종 ${num(G.reduce((a, g) => a + g.total, 0))}곳 상호를 그 순위와 하나하나 맞춰요.</span></li><li><b>동네마다 보기</b><span>전국 ${num(d.dong.length)}개 동마다 AI 추천 가게가 있는지 보고, 없으면 <em>AI 추천 사막</em>으로 표시해요. 매주 자동으로 다시 계산해요.</span></li></ol>
+</section>
 <section class="find band" id="find"><h2>우리 동네 찾기</h2><p class="sub">동네 이름을 넣으면 업종마다 AI가 추천하는 가게가 있는지 바로 보여 줘요.</p>
 <form class="search" action="${esc(href('check'))}" role="search"><label for="q">시·군·구나 동 이름</label><input id="q" name="q" type="search" autocomplete="off" placeholder="예: 역삼1동, 마포구" enterkeyhint="search"><button type="submit">찾기</button></form>
 <p class="loc"><button type="button" class="pill locate">내 위치로 찾기</button></p>

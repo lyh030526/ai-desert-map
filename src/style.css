@@ -470,3 +470,16 @@ ul.chips{list-style:none;padding:0}ul.chips .chip{background:var(--soft)}ul.chip
 .flinks a:hover{text-decoration:underline}
 @media (max-width:600px){.endcta{padding:26px 20px}.endcta .cta{flex:1 1 100%}}
 .kmsg a{font-weight:900;white-space:nowrap}
+/* ===== 첫 화면 서비스 소개 ===== */
+.intro{margin-top:44px}
+.intro .eye{margin:0 0 4px}.intro h2{font-size:clamp(24px,3.4vw,34px);line-height:1.25;letter-spacing:-.03em;margin:0 0 10px}
+.intro .sub{max-width:720px;font-size:16px;line-height:1.7}
+.isteps{list-style:none;padding:0;margin:18px 0 0;display:grid;gap:10px;counter-reset:i}
+@media (min-width:760px){.isteps{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.isteps li{counter-increment:i;background:var(--soft);border-radius:var(--r);padding:18px 18px 18px;display:flex;flex-direction:column;gap:6px}
+.isteps li::before{content:counter(i);width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-weight:900;font-size:14px;display:flex;align-items:center;justify-content:center;margin-bottom:4px}
+.isteps b{font-size:18px;font-weight:900}.isteps span{font-size:14px;line-height:1.65;color:var(--ds-ink)}
+.isteps em{font-style:normal;font-weight:900;color:var(--ink)}
+.home .find.band{margin-top:28px}
+@media (max-width:959px){.home .intro{order:4;margin-top:36px}}
+.intro h2 em{font-style:normal;text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:5px}
