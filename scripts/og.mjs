@@ -23,6 +23,26 @@ const gym = d.groups.find((g) => g.key === 'gym') ?? d.groups[0];
 const jobs = [['home', page(gym, `AI에게 "${gym.ask}"라고 물으면`, `AI 추천 ${gym.word},<br>우리 동네엔 <em>없을</em> 수도`, `전국 ${gym.word} ${num(gym.total)}곳 중 AI가 꼽는 곳 <b>${pct(gym.share)}</b>. ${josa(gym.word, '이', '가')} 있는 동네 <b>${pct(gym.deserts / gym.dongs, 0)}</b>는 AI 추천 사막`)]];
 for (const g of d.groups) jobs.push([`g-${g.key}`, page(g, `${g.name} · AI에게 "${g.ask}"`, `AI가 추천하는 ${josa(g.word, '은', '는')}<br>전국의 <em>${pct(g.share)}</em>`, `${num(g.total)}곳 중 ${num(g.ai)}곳. ${josa(g.word, '이', '가')} ${d.min}곳 이상인 동네 ${num(g.dongs)}곳 중 <b>${num(g.deserts)}곳</b>은 AI 추천 매장이 하나도 없어요`)]);
 
+// 화면마다 그 화면 내용에 맞춘 공유 그림
+const G = d.groups, allT = G.reduce((a, g) => a + g.total, 0), allA = G.reduce((a, g) => a + g.ai, 0);
+const openN = G.reduce((a, g) => a + g.open.length, 0), cafe = G.find((g) => g.key === 'cafe') ?? G[0];
+const age20 = gym.bands?.find((x) => x.label === '20대'), ageP = age20 ? pct(age20.n[0] / age20.n[1], 0) : '';
+for (const [k, eye, title, line] of [
+  ['check', 'AI 진단 · 동네와 업종만 고르면', '손님이 AI에게 물으면<br>우리 가게가 <em>나올까</em>', 'AI가 내 가게 대신 추천하는 경쟁 매장, 전국과 비교한 성적, 할 일 4가지'],
+  ['open', '창업 빈자리', '손님은 있는데<br>AI 추천 가게는 <em>없는</em> 동네', `같은 업종 가게는 많은데 AI 추천 매장은 2km 넘게 먼 동네 <b>${num(openN)}곳</b>`],
+  ['list', '시·군·구 표로 고르기', '256개 시·군·구,<br>표에서 <em>바로</em>', `업종마다 가게 수, AI 추천 비율, 사막 동네를 정렬해 비교`],
+  ['compare', '두 동네 비교', '두 동네를<br><em>나란히</em>', '표에서 동 이름을 눌러 고르면 업종마다 AI 추천 매장을 견줘요'],
+  ['age', '나이대별 AI 추천 사막', `20대의 <em>${ageP}</em>는<br>AI 추천 ${josa(gym.word, '이', '가')} 없는 동네에`, '10세 미만부터 70세 이상까지, 나이대와 업종을 골라 보기'],
+  ['sido', '시·도 순위', '주민 1만 명당<br>AI 추천 매장, <em>어디가</em> 많을까', '17개 시·도를 업종마다 견줘요'],
+  ['trend', '주간 기록', 'AI 추천 사막은<br>매주 <em>달라져요</em>', 'GenRank.com AI 순위가 바뀔 때마다 사막 동네 수의 변화'],
+  ['week', '이번 주 AI 순위 변동', 'AI 순위가 바뀌면<br>동네가 <em>바뀌어요</em>', '이번 주 새로 생긴 사막 동네와 사라진 사막 동네'],
+  ['gap', 'AI가 모르는 큰 브랜드', '매장은 많은데<br>AI는 <em>모르는</em> 브랜드', '전국 매장 수와 AI 순위를 견줘 본 브랜드'],
+  ['q', 'AI가 실제로 받은 질문', `"${cafe.question?.text ?? cafe.ask}"`, '업종마다 AI 6곳이 받은 질문과 답에 나온 브랜드'],
+  ['vs', '브랜드 대결', '두 브랜드,<br>매장은 <em>어디에</em>', 'AI 순위와 시·군·구별 매장 수를 나란히'],
+  ['quiz', 'AI 추천 퀴즈', 'AI가 1위로 꼽는 곳,<br><em>맞혀</em> 보세요', '이번 주 GenRank.com 순위로 매주 새 8문제'],
+  ['about', '계산 방법', '숫자는<br>이렇게 <em>셌어요</em>', `GenRank.com AI 순위 × 상가정보 ${num(allT)}곳 × 주민등록 인구 · AI 추천 ${num(allA)}곳`],
+]) jobs.push([`p-${k}`, page(gym, eye, title, line)]);
+
 fs.mkdirSync('public/og', { recursive: true });
 const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1200, height: 630 } });
 for (const [name, html] of jobs) { await p.setContent(html, { waitUntil: 'networkidle' }); await p.evaluate(() => document.fonts.ready); await p.screenshot({ path: `public/og/${name}.png` }); }

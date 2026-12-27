@@ -98,7 +98,7 @@ test('더 읽을거리: 변동·큰 브랜드·질문·비교 화면과 인구 �
 });
 
 test('AI별 답·홈페이지·나이대·시도·주간 기록·대결·퀴즈 화면', () => {
-  for (const p of ['ai', 'site', 'age', 'sido', 'trend', 'vs', 'quiz']) {
+  for (const p of ['age', 'sido', 'trend', 'vs', 'quiz']) {
     const h = fs.readFileSync(`dist/${p}/index.html`, 'utf8');
     assert.match(h, /출처: GenRank\.com/, p); assert.match(h, /<h1>/, p);
   }

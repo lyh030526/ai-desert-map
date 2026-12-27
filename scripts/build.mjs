@@ -1,7 +1,7 @@
 // data/result.json → dist/ 정적 사이트 (패키지 없음)
 //   SITE_URL=https://lyh030526.github.io/ai-desert-map node scripts/build.mjs
 import fs from 'node:fs'; import crypto from 'node:crypto';
-import { home, groupPage, regionPage, checkPage, aboutPage, openIndex, openPage, brandPage, brandList, weekPage, gapPage, qIndex, qPage, comparePage, aiPage, sitePage, agePage, sidoPage, trendPage, vsPage, quizPage, listPage, meta, head, foot, esc } from '../src/render.mjs';
+import { home, groupPage, regionPage, checkPage, aboutPage, openIndex, openPage, brandPage, brandList, weekPage, gapPage, qIndex, qPage, comparePage, agePage, sidoPage, trendPage, vsPage, quizPage, listPage, meta, head, foot, esc } from '../src/render.mjs';
 import { aliasesOf } from '../src/brand.mjs';
 import { Canvas, projector } from './png.mjs';
 
@@ -9,7 +9,7 @@ const d = JSON.parse(fs.readFileSync('data/result.json'));
 d.error = fs.existsSync('data/raw/last-error.txt');
 const site = (process.env.SITE_URL || 'http://localhost:4173').replace(/\/$/, ''), base = new URL(site).pathname.replace(/\/$/, '');
 const href = (kind, arg = '', q = '') => {
-  const p = { home: '/', g: `/g/${arg}/`, r: `/r/${arg}/`, check: '/check/', about: '/about/', img: `/img/${arg}`, open: arg ? `/open/${arg}/` : '/open/', week: '/week/', gap: '/gap/', q: arg ? `/q/${arg}/` : '/q/', compare: '/compare/', ai: '/ai/', site: '/site/', age: '/age/', sido: '/sido/', trend: '/trend/', vs: '/vs/', quiz: '/quiz/', list: '/list/', b: `/b/${encodeURIComponent(arg)}/` }[kind];
+  const p = { home: '/', g: `/g/${arg}/`, r: `/r/${arg}/`, check: '/check/', about: '/about/', img: `/img/${arg}`, open: arg ? `/open/${arg}/` : '/open/', week: '/week/', gap: '/gap/', q: arg ? `/q/${arg}/` : '/q/', compare: '/compare/', age: '/age/', sido: '/sido/', trend: '/trend/', vs: '/vs/', quiz: '/quiz/', list: '/list/', b: `/b/${encodeURIComponent(arg)}/` }[kind];
   return `${base}${p}${q ? `?${q}` : ''}`;
 };
 fs.rmSync('dist', { recursive: true, force: true });
@@ -59,24 +59,25 @@ const doc = ({ title, desc }, path, body, here, og = 'og-home.png') => `<!DOCTYP
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap">
 <link rel="stylesheet" href="${base}/style.css?v=${VER}"><meta name="data" content="${base}/data/">${HAS_MAP ? '<meta name="map" content="on">' : ''}</head>
 <body>${head(href, here)}${body}${foot(d, href)}<script type="module" src="${base}/app.js?v=${VER}"></script></body></html>`;
+const ogOf = (k) => (fs.existsSync(`public/og/p-${k}.png`) ? `og-p-${k}.png` : 'og-home.png');
 const out = (path, html) => { fs.mkdirSync(`dist${path}`, { recursive: true }); fs.writeFileSync(`dist${path}index.html`, html); paths.push(path); };
 
 out('/', doc(meta('home', d), '/', home(d, href), 'home'));
 for (const g of d.groups) out(`/g/${g.key}/`, doc(meta('g', d, g), `/g/${g.key}/`, groupPage(d, g, href), '', fs.existsSync(`public/og/g-${g.key}.png`) ? `og-g-${g.key}.png` : 'og-home.png'));
 for (const s of d.sgg) out(`/r/${s.code}/`, doc(meta('r', d, s), `/r/${s.code}/`, regionPage(d, s, href)));
-out('/check/', doc(meta('check', d), '/check/', checkPage(d, href), 'check'));
-out('/open/', doc(meta('open', d), '/open/', openIndex(d, href), 'open'));
+out('/check/', doc(meta('check', d), '/check/', checkPage(d, href), 'check', ogOf('check')));
+out('/open/', doc(meta('open', d), '/open/', openIndex(d, href), 'open', ogOf('open')));
 for (const g of d.groups) if (g.open.length) out(`/open/${g.key}/`, doc(meta('open', d, g), `/open/${g.key}/`, openPage(d, g, href), 'open', fs.existsSync(`public/og/g-${g.key}.png`) ? `og-g-${g.key}.png` : 'og-home.png'));
 for (const { b, g } of brandList(d)) out(`/b/${b.slug}/`, doc(meta('b', d, { b, g }), `/b/${encodeURIComponent(b.slug)}/`, brandPage(d, g, b, href)));
-out('/week/', doc(meta('week', d), '/week/', weekPage(d, href)));
-out('/gap/', doc(meta('gap', d), '/gap/', gapPage(d, href)));
-out('/q/', doc(meta('q', d), '/q/', qIndex(d, href)));
+out('/week/', doc(meta('week', d), '/week/', weekPage(d, href), '', ogOf('week')));
+out('/gap/', doc(meta('gap', d), '/gap/', gapPage(d, href), '', ogOf('gap')));
+out('/q/', doc(meta('q', d), '/q/', qIndex(d, href), '', ogOf('q')));
 for (const g of d.groups) if (g.questions?.length) out(`/q/${g.key}/`, doc(meta('q', d, g), `/q/${g.key}/`, qPage(d, g, href)));
-for (const [k, f] of [['ai', aiPage], ['site', sitePage], ['age', agePage], ['sido', sidoPage], ['trend', trendPage], ['vs', vsPage], ['quiz', quizPage], ['list', listPage]]) out(`/${k}/`, doc(meta(k, d), `/${k}/`, f(d, href)));
+for (const [k, f] of [['age', agePage], ['sido', sidoPage], ['trend', trendPage], ['vs', vsPage], ['quiz', quizPage], ['list', listPage]]) out(`/${k}/`, doc(meta(k, d), `/${k}/`, f(d, href), '', ogOf(k)));
 // 브랜드 대결용: 브랜드마다 시·군·구별 매장 수
 fs.writeFileSync('dist/data/brands.json', JSON.stringify({ top: d.top, sgg: Object.fromEntries(d.sgg.map((x) => [x.code, `${x.sido.replace(/특별자치시|특별자치도|특별시|광역시|통합특별시/, '').replace(/^(경상|전라|충청)(남|북)도$/, (m, a, b) => ({ 경상: '경', 전라: '전', 충청: '충' }[a] + b)).replace(/도$/, '')} ${x.name}`])), brands: d.groups.flatMap((g) => g.brands.filter((b) => b.stores > 0).map((b) => ({ slug: b.slug, name: b.name, word: g.word, rank: b.rank, stores: b.stores, inc: b.inc ?? null, sgg: Object.fromEntries(d.sgg.filter((x) => x.g[g.key]?.b?.[b.slug]).map((x) => [x.code, x.g[g.key].b[b.slug]])) }))).filter((b, i, a) => a.findIndex((x) => x.slug === b.slug) === i) }));
-out('/compare/', doc(meta('compare', d), '/compare/', comparePage(d, href)));
-out('/about/', doc(meta('about', d), '/about/', aboutPage(d, href)));
+out('/compare/', doc(meta('compare', d), '/compare/', comparePage(d, href), '', ogOf('compare')));
+out('/about/', doc(meta('about', d), '/about/', aboutPage(d, href), '', ogOf('about')));
 fs.writeFileSync('dist/404.html', doc({ title: '페이지를 찾을 수 없어요 | AI 추천 사막 지도', desc: '주소가 바뀌었거나 없는 페이지예요.' }, '/404.html', `<main class="nf"><p class="big404">404</p><h1>페이지를 <em>찾을 수 없어요</em></h1><p class="lead">주소가 바뀌었거나 없는 동네예요. 아래에서 다시 찾아 주세요.</p><p class="ctas"><a class="cta" href="${esc(href('home'))}">첫 화면</a><a class="cta ghost" href="${esc(href('check'))}">AI 진단</a></p></main>`).replace('<meta name="description"', '<meta name="robots" content="noindex"><meta name="description"'));
 
 // 3. 브라우저가 쓰는 작은 데이터: 동네 이름 목록, 시군구마다 동 데이터, 업종과 브랜드 이름표

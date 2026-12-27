@@ -614,3 +614,11 @@ html.zlock{overflow:hidden}
 .zin .city{transform-origin:0 50%;transform:translate(7px,-50%) scale(calc(1 / var(--zs,1)))}
 .zin .city.l{transform-origin:100% 50%;transform:translate(calc(-100% - 7px),-50%) scale(calc(1 / var(--zs,1)))}
 .zin .city{font-size:15px}
+
+/* 한 줄 소개, GenRank.com 원본 링크 */
+.tagline{font-size:15px;line-height:1.6;color:var(--ds-ink);margin:0 0 18px;padding:10px 14px;background:var(--soft);border-radius:12px;word-break:keep-all}.tagline b{color:var(--ink)}
+.grsrc{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:22px 0 0;font-size:13px;line-height:1.5;color:var(--ds-ink)}
+.grsrc b{color:var(--ink);font-weight:900;margin-right:2px}.grsrc span{margin-right:4px}
+.grsrc a{display:inline-flex;align-items:center;min-height:44px;padding:0 12px;border-radius:999px;background:var(--soft);color:var(--ink);text-decoration:none;font-weight:700}
+.grsrc a:hover{background:#e4e6ea}.hero .grsrc{margin-top:14px}
+main>.grsrc{max-width:1100px;margin-left:auto;margin-right:auto;padding:0 20px}
