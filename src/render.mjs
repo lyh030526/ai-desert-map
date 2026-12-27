@@ -48,6 +48,7 @@ ${mapFig(gym, href, true)}
 </section>
 <section class="find" id="find"><h2>우리 동네 찾기</h2>
 <form class="search" action="${esc(href('check'))}" role="search"><label for="q">시·군·구나 동 이름</label><input id="q" name="q" type="search" autocomplete="off" placeholder="예: 마포구, 청송군, 역삼1동" enterkeyhint="search"><button type="submit">찾기</button></form>
+<p class="loc"><button type="button" class="pill locate">내 위치로 찾기</button></p>
 <ul class="hits" hidden></ul><p class="none" role="status" hidden></p>
 <details class="all"><summary>시·도별 전체 목록 (${d.sgg.length}곳)</summary>${sido.map((s) => `<h3>${esc(s)}</h3><p class="sgg">${d.sgg.filter((x) => x.sido === s).map((x) => `<a href="${esc(href('r', x.code))}">${esc(x.name)}</a>`).join(' ')}</p>`).join('')}</details>
 </section>
@@ -114,6 +115,7 @@ ${stale(d)}
 <label for="cg">업종</label><select id="cg" name="g">${d.groups.map((g) => `<option value="${esc(g.key)}">${esc(g.name)}</option>`).join('')}</select>
 <label for="cn">내 가게 이름 (선택)</label><input id="cn" name="n" autocomplete="off" placeholder="예: 바른헬스">
 <button type="submit" class="cta">확인하기</button>
+<button type="button" class="cta ghost locate">내 위치로 동네 찾기</button>
 </form>
 <div class="out" aria-live="polite"><noscript><p class="note">자바스크립트가 꺼져 있어요. <a href="${esc(href('home'))}#find">시·군·구 목록</a>에서 동네별 결과를 볼 수 있어요.</p></noscript></div>
 </main>`;
@@ -131,6 +133,7 @@ export function checkResult({ place, x, g, mine, top, week }) {
 ${c.ai === 0 ? `<p class="big ds">이 동네는 ${esc(g.word)} <b>AI 추천 사막</b>이에요. AI에게 "${esc(g.ask)}"라고 물으면 이 동네에 없는 곳을 알려 줘요.</p>` : `<p class="big ai">AI에게 "${esc(g.ask)}"라고 물으면 나오는 브랜드가 이 동네에 ${num(c.ai)}곳 있어요: ${aiList.map(([s, n]) => `${ext(gEntity(s), esc(names[s].name))} ${n}곳`).join(', ')}.</p>`}
 <p>나머지 ${num(c.total - c.ai)}곳(${pct((c.total - c.ai) / c.total, 0)})은 AI 1~${top}위에 없는 가게예요.</p>
 ${mine ? (mine.b ? `<p class="mine yes"><b>${esc(mine.name)}</b>: GenRank.com ${esc(g.catName)} 순위 <b>${mine.b.gRank}위</b> ${esc(mine.b.name)}와 이름이 맞아요. ${mine.b.rank <= top ? 'AI가 먼저 추천하는 브랜드예요.' : `1~${top}위 밖이라 AI 답변 앞쪽엔 잘 안 나와요.`} ${ext(gEntity(mine.b.slug), 'GenRank.com에서 AI 답변 보기')}</p>` : `<p class="mine no"><b>${esc(mine.name)}</b>: GenRank.com ${esc(g.catName)} 순위 100위 안에 없어요. AI에게 "${esc(g.ask)}"라고 물으면 이 이름은 나오지 않을 가능성이 커요. ${ext(gCategory(g.cat), `AI가 대신 꼽는 ${esc(g.word)} 순위 보기`)}</p>`) : ''}
+<div class="kwrap" hidden><div class="kmap" role="img" aria-label="${esc(place)} ${esc(g.word)} 위치 지도"></div><p class="klg"><span class="lg"><span class="k ai"></span>AI 추천 브랜드 매장</span><span class="lg"><span class="k ds"></span>그 밖의 ${esc(g.word)}</span></p><p class="kmsg" role="status"></p></div>
 <p class="act"><button type="button" class="pill share">이 결과 보내기</button> <a class="pill" href="#" data-r>이 지역 전체 보기</a></p>
 <p class="src">${esc(weekText(week))} AI 순위 · 상가정보 기준. 상호가 브랜드 이름으로 시작하는 가게만 브랜드 매장으로 셉니다.</p>
 </div>`;

@@ -1,0 +1,57 @@
+// 브라우저로 안 되는 상황을 일부러 만들어 화면 안내를 확인한다 (먼저 node scripts/build.mjs)
+//   node test/trouble.cjs
+const { chromium } = require('playwright'); const http = require('http'); const fs = require('fs'); const path = require('path');
+const ROOT = path.resolve('dist'), PORT = 4191, types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
+const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': types[path.extname(f)] ?? 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(PORT);
+const U = `http://localhost:${PORT}`, fake = fs.readFileSync('test/fake-kakao.js', 'utf8');
+const places = JSON.parse(fs.readFileSync('dist/data/places.json')), d1 = places.find((p) => p[0] === '역삼1동');
+let fail = 0;
+const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${name} | ${String(got).replace(/\s+/g, ' ').slice(0, 110)}`); if (!cond) fail++; };
+(async () => {
+  const b = await chromium.launch();
+  const page = async (opt = {}) => { const c = await b.newContext({ viewport: { width: 390, height: 844 }, ...opt }); return c.newPage(); };
+  let p, t;
+  // 1. 동네 이름이 안 맞음
+  p = await page(); await p.goto(`${U}/`); await p.fill('#q', '없는동네이름'); await p.waitForTimeout(500);
+  t = await p.textContent('.find .none'); ok('동네 없음', /맞는 동네가 없어요/.test(t), t);
+  // 2. 동네 목록을 못 받음
+  p = await page(); await p.route('**/data/places.json', (r) => r.abort()); await p.goto(`${U}/`); await p.fill('#q', '역삼'); await p.waitForTimeout(500);
+  t = await p.textContent('.find .none'); ok('목록 못 받음', /불러오지 못했어요/.test(t), t);
+  // 3. 느린 응답
+  p = await page(); await p.route('**/data/r/*.json', async (r) => { await new Promise((z) => setTimeout(z, 6500)); r.continue(); });
+  await p.goto(`${U}/check/?d=${d1[3]}&g=gym`); await p.waitForTimeout(5800);
+  t = await p.textContent('.check .out'); ok('느린 응답', /오래 걸려요/.test(t), t);
+  await p.waitForSelector('.res', { timeout: 5000 }); ok('느려도 결과', true, await p.textContent('.res h2'));
+  // 4. 지역 데이터 오류
+  p = await page(); await p.route('**/data/r/*.json', (r) => r.fulfill({ status: 500 })); await p.goto(`${U}/check/?d=${d1[3]}&g=gym`); await p.waitForTimeout(800);
+  t = await p.textContent('.check .out'); ok('데이터 오류', /불러오지 못했어요/.test(t), t);
+  // 5. 결과 + 내 가게 이름
+  p = await page(); await p.goto(`${U}/check/?d=${d1[3]}&g=gym&n=${encodeURIComponent('바른헬스')}`); await p.waitForSelector('.res');
+  t = await p.textContent('.res'); ok('결과와 내 가게', /AI 추천/.test(t) && /바른헬스/.test(t), t);
+  // 6. 빈 결과: 그 업종 가게가 없는 동
+  const R = JSON.parse(fs.readFileSync('data/result.json')), empty = R.dong.find((x) => !x.g.mala);
+  p = await page(); await p.goto(`${U}/check/?d=${empty.code}&g=mala`); await p.waitForSelector('.res');
+  t = await p.textContent('.res'); ok('빈 결과', /이 동네엔 없어요/.test(t), t);
+  // 7. 내 위치 거부
+  p = await page(); await p.goto(`${U}/check/`); await p.click('.locate'); await p.waitForTimeout(800);
+  t = await p.textContent('.check .out'); ok('위치 거부', /허용하지 않았어요/.test(t), t);
+  // 8. 내 위치 허용 → 가장 가까운 동
+  p = await page({ geolocation: { longitude: d1[4], latitude: d1[5] }, permissions: ['geolocation'] }); await p.goto(`${U}/check/`); await p.click('.locate'); await p.waitForSelector('.res', { timeout: 8000 });
+  t = await p.textContent('.res h2'); ok('내 위치로 찾기', t.includes('역삼1동'), t);
+  // 9. 카카오 지도 키 없음 → 지도 칸 숨김, 나머지는 그대로
+  ok('키 없으면 지도 숨김', await p.$eval('.kwrap', (e) => e.hidden), 'hidden');
+  // 10. 카카오 지도 (가짜 SDK) → 가게 핀
+  p = await page(); await p.route('**/data/map.json', (r) => r.fulfill({ contentType: 'application/json', body: '{"kakao":"0123456789abcdef0123456789abcdef"}' }));
+  await p.route('https://dapi.kakao.com/**', (r) => r.fulfill({ contentType: 'text/javascript', body: fake }));
+  await p.goto(`${U}/check/?d=${d1[3]}&g=cafe`); await p.waitForSelector('.pin', { timeout: 8000 });
+  const n = await p.$$eval('.pin', (x) => x.length), ai = await p.$$eval('.pin.ai', (x) => x.length);
+  await p.click('.pin.ai'); t = await p.textContent('.kmsg'); ok('가게 핀', n > 5 && ai > 0 && /위/.test(t), `${n}곳, AI ${ai}곳, ${t}`);
+  // 11. 카카오 SDK를 못 받음 → 지도 칸만 숨김
+  p = await page(); await p.route('**/data/map.json', (r) => r.fulfill({ contentType: 'application/json', body: '{"kakao":"0123456789abcdef0123456789abcdef"}' }));
+  await p.route('https://dapi.kakao.com/**', (r) => r.abort()); await p.goto(`${U}/check/?d=${d1[3]}&g=cafe`); await p.waitForSelector('.res'); await p.waitForTimeout(600);
+  ok('SDK 못 받음', await p.$eval('.kwrap', (e) => e.hidden) && /AI 추천/.test(await p.textContent('.res')), 'hidden');
+  // 12. 자바스크립트 꺼짐
+  p = await page({ javaScriptEnabled: false }); await p.goto(`${U}/check/`); t = await p.textContent('.check .out'); ok('자바스크립트 꺼짐', /시·군·구 목록/.test(t), t);
+  await b.close(); srv.close();
+  console.log(fail ? `실패 ${fail}` : '모두 통과'); process.exit(fail ? 1 : 0);
+})();

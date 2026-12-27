@@ -26,6 +26,54 @@ function search(places, q) {
 }
 const label = ([n, up, , dong]) => `${esc(n)} <span>${esc(up)}${dong ? '' : ' · 시·군·구 전체'}</span>`;
 
+// 내 위치 → 가장 가까운 동 (동 중심점 = 상가 좌표 평균). 카카오 없이 동작한다
+const here = () => new Promise((ok, no) => {
+  if (!navigator.geolocation) return no(new Error('위치 기능이 없는 브라우저예요.'));
+  navigator.geolocation.getCurrentPosition((p) => ok([p.coords.longitude, p.coords.latitude]), (e) => no(new Error(e.code === 1 ? '위치를 허용하지 않았어요. 동네 이름으로 찾아 주세요.' : '위치를 알 수 없어요. 동네 이름으로 찾아 주세요.')), { timeout: 10000, maximumAge: 600000 });
+});
+export function nearest(places, [lon, lat]) {
+  let best = null, bd = Infinity; const k = Math.cos((lat * Math.PI) / 180);
+  for (const p of places) { if (!p[3] || p[4] == null) continue; const d = ((p[4] - lon) * k) ** 2 + (p[5] - lat) ** 2; if (d < bd) { bd = d; best = p; } }
+  return bd < 0.05 ** 2 * 16 ? best : null; // 약 20km 밖이면 (해외 등) 못 찾음
+}
+async function locate(say) {
+  say('위치를 확인하고 있어요…');
+  const pos = await here(), places = await get('places.json', say), p = nearest(places, pos);
+  if (!p) throw new Error('가까운 동네를 찾지 못했어요. 동네 이름으로 찾아 주세요.');
+  return p;
+}
+
+// 카카오 지도: 키는 HTML에 없고 map.json에서 읽는다. 키·SDK·데이터 중 하나라도 없으면 지도 칸을 숨긴 채 둔다
+let kakaoP = null;
+function loadKakao() {
+  return (kakaoP ??= get('map.json').then(({ kakao }) => new Promise((ok, no) => {
+    if (!kakao) return no(new Error('no key'));
+    const s = document.createElement('script');
+    s.src = `https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(kakao)}&autoload=false`;
+    s.onload = () => window.kakao.maps.load(() => ok(window.kakao)); s.onerror = () => no(new Error('sdk'));
+    document.head.append(s);
+  })).catch((e) => { kakaoP = null; throw e; }));
+}
+async function storeMap(box, sgg, dong, g, top) {
+  const wrap = box.querySelector('.kwrap'); if (!wrap) return;
+  let k, pts;
+  try { [k, pts] = await Promise.all([loadKakao(), get(`p/${sgg}-${g.key}.json`)]); } catch { return; }
+  const list = pts.filter((x) => x[4] === dong); if (!list.length || !box.isConnected) return;
+  wrap.hidden = false;
+  const el = wrap.querySelector('.kmap'), msg = wrap.querySelector('.kmsg');
+  const map = new k.maps.Map(el, { center: new k.maps.LatLng(list[0][2], list[0][1]), level: 5 }), bounds = new k.maps.LatLngBounds();
+  const names = Object.fromEntries(g.brands.map((b) => [b.rank, b]));
+  // AI 추천 매장을 위에 그리려고 나머지부터
+  for (const [name, lon, lat, rank] of [...list].sort((a, b) => (a[3] && a[3] <= top) - (b[3] && b[3] <= top))) {
+    const pos = new k.maps.LatLng(lat, lon), ai = rank && rank <= top, b = document.createElement('button');
+    b.type = 'button'; b.className = `pin ${ai ? 'ai' : 'ds'}`; b.title = name; b.setAttribute('aria-label', name);
+    b.addEventListener('click', () => { msg.textContent = `${name} · ${rank ? `AI ${g.catName} 순위 ${names[rank]?.gRank ?? rank}위 ${names[rank]?.name ?? ''} 매장` : 'AI 순위에 없는 가게'}`; });
+    new k.maps.CustomOverlay({ map, position: pos, content: b, yAnchor: 0.5 }); bounds.extend(pos);
+  }
+  map.setBounds(bounds);
+  msg.textContent = `점을 누르면 가게 이름이 나와요. ${list.length}곳`;
+}
+
 function mountFind() {
   const form = document.querySelector('.find .search'); if (!form) return;
   const input = form.querySelector('input'), ul = document.querySelector('.find .hits'), none = document.querySelector('.find .none');
@@ -40,6 +88,10 @@ function mountFind() {
   };
   input.addEventListener('input', show);
   form.addEventListener('submit', (e) => { e.preventDefault(); show().then(() => ul.querySelector('a')?.click()); });
+  document.querySelector('.find .locate')?.addEventListener('click', async () => {
+    const say = (t) => { none.hidden = false; none.textContent = t; };
+    try { const p = await locate(say); say(`${p[1]} ${p[0]}(으)로 가요…`); location.href = `${base}check/?d=${p[3]}`; } catch (e) { say(e.message); }
+  });
 }
 
 // 지역 화면에서 ?d=동코드 로 들어오면 그 동이 있는 업종 문단을 강조
@@ -94,8 +146,12 @@ function mountCheck() {
       try { await navigator.clipboard.writeText(`${text}\n${url}`); out.querySelector('.share').textContent = '주소를 복사했어요'; } catch { out.querySelector('.share').textContent = url; }
     });
     out.querySelector('.res h2').setAttribute('tabindex', '-1'); out.querySelector('.res h2').focus();
+    storeMap(out, picked[2], picked[3], g, groups.top);
   }
   form.addEventListener('submit', (e) => { e.preventDefault(); run(); });
+  form.querySelector('.locate')?.addEventListener('click', async () => {
+    try { await load(); picked = await locate(say); q.value = `${picked[1]} ${picked[0]}`; run(); } catch (e) { say(e.message); }
+  });
   if (p.get('d') || p.get('r')) run();
   else if (p.get('q')) { q.value = p.get('q'); q.dispatchEvent(new Event('input')); }
 }

@@ -47,9 +47,17 @@ out('/about/', doc(meta('about', d), '/about/', aboutPage(d, href)));
 fs.writeFileSync('dist/404.html', doc({ title: '페이지를 찾을 수 없어요 | AI 추천 사막 지도', desc: '주소가 바뀌었거나 없는 페이지예요.' }, '/404.html', `<main class="about"><h1>페이지를 찾을 수 없어요</h1><p>주소가 바뀌었거나 없는 동네예요. <a href="${esc(href('home'))}#find">우리 동네 찾기</a>로 다시 찾아 주세요.</p></main>`).replace('<meta name="description"', '<meta name="robots" content="noindex"><meta name="description"'));
 
 // 3. 브라우저가 쓰는 작은 데이터: 동네 이름 목록, 시군구마다 동 데이터, 업종과 브랜드 이름표
-const places = [...d.sgg.map((s) => [s.name, s.sido, s.code, '']), ...d.dong.map((x) => { const s = d.sgg.find((y) => y.code === x.sgg); return [x.name, `${s?.sido ?? ''} ${s?.name ?? ''}`, x.sgg, x.code]; })];
+const places = [...d.sgg.map((s) => [s.name, s.sido, s.code, '']), ...d.dong.map((x) => { const s = d.sgg.find((y) => y.code === x.sgg); return [x.name, `${s?.sido ?? ''} ${s?.name ?? ''}`, x.sgg, x.code, x.lon, x.lat]; })];
 fs.writeFileSync('dist/data/places.json', JSON.stringify(places));
 for (const s of d.sgg) fs.writeFileSync(`dist/data/r/${s.code}.json`, JSON.stringify({ code: s.code, name: s.name, sido: s.sido, g: s.g, dong: d.dong.filter((x) => x.sgg === s.code) }));
+// 가게 핀: 시군구·업종마다 한 파일 [상호, 경도, 위도, 브랜드 순위(0=브랜드 아님), 행정동코드]
+if (fs.existsSync('data/points.json')) {
+  fs.mkdirSync('dist/data/p', { recursive: true });
+  for (const [sc, gs] of Object.entries(JSON.parse(fs.readFileSync('data/points.json')))) for (const [k, list] of Object.entries(gs)) fs.writeFileSync(`dist/data/p/${sc}-${k}.json`, JSON.stringify(list));
+}
+// 카카오 지도 키는 HTML에 넣지 않는다: 지도를 그릴 때만 map.json에서 읽는다 (사이트 주소로 묶인 브라우저용 키)
+const KAKAO = (process.env.KAKAO_JS_KEY || '').trim();
+if (/^[0-9a-f]{32}$/i.test(KAKAO)) fs.writeFileSync('dist/data/map.json', JSON.stringify({ kakao: KAKAO }));
 const raw = (id) => (fs.existsSync(`data/raw/ent-${id}.json`) ? JSON.parse(fs.readFileSync(`data/raw/ent-${id}.json`)).entity : null);
 fs.writeFileSync('dist/data/groups.json', JSON.stringify({ week: d.week, top: d.top, groups: d.groups.map((g) => ({ key: g.key, name: g.name, word: g.word, ask: g.ask, cat: g.cat, catName: g.catName,
   brands: g.brands.map((b) => ({ slug: b.slug, name: b.name, rank: b.rank, gRank: b.gRank, tags: aliasesOf({ name: b.name, ent: raw(b.id) }) })) })) }));

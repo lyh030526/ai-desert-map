@@ -13,7 +13,7 @@ const G = GROUPS.map((g) => {
   const r = read(`rank-${g.cat}`) ?? { rankings: [] };
   const list = (r.rankings ?? []).map((x) => ({ ...x, ent: read(`ent-${x.id}`)?.entity ?? null, q: read(`ent-${x.id}`)?.questions ?? [] }))
     .filter((x) => isStoreBrand(x));
-  const brands = list.map((x, i) => ({ id: x.id, slug: x.slug, name: x.name, rank: i + 1, gRank: x.rank, prev: x.previous_rank ?? null, aliases: aliasesOf(x), stores: 0, sido: {} }));
+  const brands = list.map((x, i) => ({ id: x.id, slug: x.slug, name: x.name.replace(/\s*\((?:[^)]*(?:브랜드|프랜차이즈|체인)[^)]*)\)\s*/g, '').trim(), rank: i + 1, gRank: x.rank, prev: x.previous_rank ?? null, aliases: aliasesOf(x), stores: 0, sido: {} }));
   const q = list.flatMap((x) => x.q).find((x) => x.status === 'active') ?? null;
   return { ...g, catName: r.category?.name_ko ?? g.name, week: r.week_start ?? null, prevWeek: r.previous_week ?? null, brands, question: q && { slug: q.slug, text: q.text },
     total: 0, ai: 0, any: 0 };
@@ -24,7 +24,7 @@ const tags = Object.fromEntries(G.map((g) => [g.key, g.brands.flatMap((b) => b.a
 const which = (key, name) => { const s = norm(name); for (const [a, b] of tags[key]) if (s.startsWith(a)) return b; return null; };
 
 // 2. 가게를 센다
-const sgg = {}, dong = {}, CELL = 0.03, grid = {};
+const points = {}, sgg = {}, dong = {}, CELL = 0.03, grid = {};
 const rows = zlib.gunzipSync(fs.readFileSync('data/stores.tsv.gz')).toString('utf8').split('\n').slice(1);
 for (const line of rows) {
   if (!line) continue;
@@ -32,7 +32,10 @@ for (const line of rows) {
   const g = byKey[key]; if (!g) continue;
   const b = which(key, name), top = b && b.rank <= TOP;
   g.total++; if (top) g.ai++; if (b) { g.any++; b.stores++; b.sido[sido] = (b.sido[sido] ?? 0) + 1; }
-  const S = (sgg[sCode] ??= { code: sCode, sido, name: sName, g: {} }), D = (dong[dCode] ??= { code: dCode, sgg: sCode, name: dName, g: {} });
+  const S = (sgg[sCode] ??= { code: sCode, sido, name: sName, g: {} }), D = (dong[dCode] ??= { code: dCode, sgg: sCode, name: dName, g: {}, x: 0, y: 0, n: 0 });
+  D.x += Number(lon); D.y += Number(lat); D.n++; // 동 중심점: 가게 좌표 평균 ("내 위치로 찾기"에 씀)
+  // 가게 하나하나 (카카오 지도 핀). 브랜드 매장이면 브랜드 순위, 아니면 0
+  ((points[sCode] ??= {})[key] ??= []).push([name, Number(lon), Number(lat), b ? b.rank : 0, dCode]);
   for (const X of [S, D]) { const c = (X.g[key] ??= { total: 0, ai: 0, any: 0, b: {} }); c.total++; if (top) c.ai++; if (b) { c.any++; c.b[b.slug] = (c.b[b.slug] ?? 0) + 1; } }
   const cx = Math.floor(Number(lon) / CELL), cy = Math.floor(Number(lat) / CELL), gk = (grid[key] ??= {}), cell = (gk[`${cx},${cy}`] ??= [cx, cy, 0, 0]);
   cell[2]++; if (top) cell[3]++;
@@ -62,5 +65,7 @@ const out = {
   sgg: Object.values(sgg).sort((a, b) => a.code.localeCompare(b.code)),
   dong: Object.values(dong).sort((a, b) => a.code.localeCompare(b.code)),
 };
+for (const d of out.dong) { d.lon = +(d.x / d.n).toFixed(5); d.lat = +(d.y / d.n).toFixed(5); delete d.x; delete d.y; delete d.n; }
 fs.writeFileSync('data/result.json', JSON.stringify(out));
+fs.writeFileSync('data/points.json', JSON.stringify(points)); // 저장소에 올리지 않음(.gitignore), 빌드가 시군구·업종별로 나눔
 for (const g of out.groups) console.log(`${g.name}: ${g.total}곳 중 AI 1~${TOP}위 ${g.ai}곳 (${(g.share * 100).toFixed(1)}%), 사막 동 ${g.deserts}/${g.dongs}, 0% 시군구 ${g.zeroSgg}/${g.sggCount}`);

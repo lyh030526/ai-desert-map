@@ -19,11 +19,15 @@ jobs:
       - name: 상가정보와 맞춰 계산
         run: node scripts/match.mjs
       - name: 사이트 만들기
-        env: { SITE_URL: 'https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}' }
+        env:
+          SITE_URL: 'https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}'
+          KAKAO_JS_KEY: '${{ secrets.KAKAO_JS_KEY }}'
         run: node scripts/build.mjs
       - name: 검사
         env: { GENRANK_API_KEY: '${{ secrets.GENRANK_API_KEY }}' }
         run: npm test
+      - name: 안 되는 상황 브라우저 검사
+        run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium && node test/trouble.cjs
       - name: 새 데이터 저장
         if: github.event_name != 'pull_request'
         run: |
