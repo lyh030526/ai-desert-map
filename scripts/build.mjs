@@ -1,7 +1,7 @@
 // data/result.json → dist/ 정적 사이트 (패키지 없음)
 //   SITE_URL=https://lyh030526.github.io/ai-desert-map node scripts/build.mjs
 import fs from 'node:fs'; import crypto from 'node:crypto';
-import { home, groupPage, regionPage, checkPage, aboutPage, openIndex, openPage, brandPage, brandList, meta, head, foot, esc } from '../src/render.mjs';
+import { home, groupPage, regionPage, checkPage, aboutPage, openIndex, openPage, brandPage, brandList, weekPage, gapPage, qIndex, qPage, comparePage, meta, head, foot, esc } from '../src/render.mjs';
 import { aliasesOf } from '../src/brand.mjs';
 import { Canvas, projector } from './png.mjs';
 
@@ -9,7 +9,7 @@ const d = JSON.parse(fs.readFileSync('data/result.json'));
 d.error = fs.existsSync('data/raw/last-error.txt');
 const site = (process.env.SITE_URL || 'http://localhost:4173').replace(/\/$/, ''), base = new URL(site).pathname.replace(/\/$/, '');
 const href = (kind, arg = '', q = '') => {
-  const p = { home: '/', g: `/g/${arg}/`, r: `/r/${arg}/`, check: '/check/', about: '/about/', img: `/img/${arg}`, open: arg ? `/open/${arg}/` : '/open/', b: `/b/${encodeURIComponent(arg)}/` }[kind];
+  const p = { home: '/', g: `/g/${arg}/`, r: `/r/${arg}/`, check: '/check/', about: '/about/', img: `/img/${arg}`, open: arg ? `/open/${arg}/` : '/open/', week: '/week/', gap: '/gap/', q: arg ? `/q/${arg}/` : '/q/', compare: '/compare/', b: `/b/${encodeURIComponent(arg)}/` }[kind];
   return `${base}${p}${q ? `?${q}` : ''}`;
 };
 fs.rmSync('dist', { recursive: true, force: true });
@@ -53,6 +53,11 @@ out('/check/', doc(meta('check', d), '/check/', checkPage(d, href), 'check'));
 out('/open/', doc(meta('open', d), '/open/', openIndex(d, href), 'open'));
 for (const g of d.groups) if (g.open.length) out(`/open/${g.key}/`, doc(meta('open', d, g), `/open/${g.key}/`, openPage(d, g, href), 'open', fs.existsSync(`public/og/g-${g.key}.png`) ? `og-g-${g.key}.png` : 'og-home.png'));
 for (const { b, g } of brandList(d)) out(`/b/${b.slug}/`, doc(meta('b', d, { b, g }), `/b/${encodeURIComponent(b.slug)}/`, brandPage(d, g, b, href)));
+out('/week/', doc(meta('week', d), '/week/', weekPage(d, href)));
+out('/gap/', doc(meta('gap', d), '/gap/', gapPage(d, href)));
+out('/q/', doc(meta('q', d), '/q/', qIndex(d, href)));
+for (const g of d.groups) if (g.questions?.length) out(`/q/${g.key}/`, doc(meta('q', d, g), `/q/${g.key}/`, qPage(d, g, href)));
+out('/compare/', doc(meta('compare', d), '/compare/', comparePage(d, href)));
 out('/about/', doc(meta('about', d), '/about/', aboutPage(d, href)));
 fs.writeFileSync('dist/404.html', doc({ title: '페이지를 찾을 수 없어요 | AI 추천 사막 지도', desc: '주소가 바뀌었거나 없는 페이지예요.' }, '/404.html', `<main class="about"><h1>페이지를 찾을 수 없어요</h1><p>주소가 바뀌었거나 없는 동네예요. <a href="${esc(href('home'))}#find">우리 동네 찾기</a>로 다시 찾아 주세요.</p></main>`).replace('<meta name="description"', '<meta name="robots" content="noindex"><meta name="description"'));
 
@@ -67,7 +72,7 @@ if (fs.existsSync('data/points.json')) {
 }
 if (HAS_MAP) fs.writeFileSync('dist/data/map.json', JSON.stringify({ kakao: KAKAO }));
 const raw = (id) => (fs.existsSync(`data/raw/ent-${id}.json`) ? JSON.parse(fs.readFileSync(`data/raw/ent-${id}.json`)).entity : null);
-fs.writeFileSync('dist/data/groups.json', JSON.stringify({ week: d.week, top: d.top, groups: d.groups.map((g) => ({ key: g.key, name: g.name, word: g.word, ask: g.ask, cat: g.cat, catName: g.catName, share: g.share,
+fs.writeFileSync('dist/data/groups.json', JSON.stringify({ week: d.week, top: d.top, groups: d.groups.map((g) => ({ key: g.key, name: g.name, word: g.word, ask: g.ask, cat: g.cat, catName: g.catName, share: g.share, per10k: g.per10k ?? null,
   brands: g.brands.map((b) => ({ slug: b.slug, name: b.name, rank: b.rank, gRank: b.gRank, tags: aliasesOf({ name: b.name, ent: raw(b.id) }) })) })) }));
 
 // 4. 정적 파일

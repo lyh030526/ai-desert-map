@@ -15,35 +15,44 @@ const G = GROUPS.map((g) => {
     .filter((x) => isStoreBrand(x));
   const brands = list.map((x, i) => ({ id: x.id, slug: x.slug, name: x.name.replace(/\s*\((?:[^)]*(?:브랜드|프랜차이즈|체인)[^)]*)\)\s*/g, '').trim(), rank: i + 1, gRank: x.rank, prev: x.previous_rank ?? null, aliases: aliasesOf(x), stores: 0, sido: {}, sgg: {} }));
   const q = list.flatMap((x) => x.q).find((x) => x.status === 'active') ?? null;
-  return { ...g, catName: r.category?.name_ko ?? g.name, week: r.week_start ?? null, prevWeek: r.previous_week ?? null, brands, question: q && { slug: q.slug, text: q.text },
+  // AI가 실제로 받은 질문: 브랜드 자료에 적힌 질문마다 어느 브랜드가 얼마나 자주 나왔나 (4주)
+  const qs = {};
+  list.forEach((x, i) => { for (const y of x.q) { if (y.status !== 'active' || y.inclusion_rate_4w == null) continue; const Q = (qs[y.slug] ??= { slug: y.slug, text: y.text, brands: [] }); Q.brands.push({ slug: x.slug, name: x.name.replace(/\s*\([^)]*\)\s*/g, '').trim(), rank: i + 1, rate: +y.inclusion_rate_4w.toFixed(3), models: (y.models ?? []).map((m) => [m.model_id.split('/').pop(), m.trials, m.mentions]) }); } });
+  const questions = Object.values(qs).map((Q) => ({ ...Q, brands: Q.brands.sort((a, b) => b.rate - a.rate).slice(0, 8) })).sort((a, b) => b.brands.length - a.brands.length || b.brands[0].rate - a.brands[0].rate).slice(0, 8);
+  return { ...g, catName: r.category?.name_ko ?? g.name, week: r.week_start ?? null, prevWeek: r.previous_week ?? null, brands, questions, question: q && { slug: q.slug, text: q.text },
     total: 0, ai: 0, any: 0 };
 });
 const byKey = Object.fromEntries(G.map((g) => [g.key, g]));
+// 지난주 1~10위(GenRank 지난 순위 기준): 이번 주와 사막이 어떻게 달라졌는지 같은 가게로 다시 센다
+for (const g of G) { const was = g.brands.filter((b) => b.prev != null).sort((a, b) => a.prev - b.prev).slice(0, TOP); for (const b of was) b.wasTop = true; }
 // 이름표 → 브랜드 (긴 이름표부터 맞춰 "메가엠지씨커피"가 "메가"보다 먼저)
 const tags = Object.fromEntries(G.map((g) => [g.key, g.brands.flatMap((b) => b.aliases.map((a) => [a, b])).sort((a, b) => b[0].length - a[0].length)]));
 const which = (key, name) => { const s = norm(name); for (const [a, b] of tags[key]) if (s.startsWith(a)) return b; return null; };
 
 // 2. 가게를 센다
-const aiPts = {}, points = {}, sgg = {}, dong = {}, CELL = 0.03, grid = {};
+const unk = {}, aiPts = {}, points = {}, sgg = {}, dong = {}, CELL = 0.03, grid = {};
 const rows = zlib.gunzipSync(fs.readFileSync('data/stores.tsv.gz')).toString('utf8').split('\n').slice(1);
 for (const line of rows) {
   if (!line) continue;
   const [name, key, sido, sCode, sName, dCode, dName, lon, lat] = line.split('\t');
   const g = byKey[key]; if (!g) continue;
-  const b = which(key, name), top = b && b.rank <= TOP;
+  const b = which(key, name), top = b && b.rank <= TOP, wtop = b?.wasTop;
   g.total++; if (top) g.ai++; if (b) { g.any++; b.stores++; b.sido[sido] = (b.sido[sido] ?? 0) + 1; b.sgg[sCode] = (b.sgg[sCode] ?? 0) + 1; }
   if (top) (aiPts[key] ??= []).push([Number(lon), Number(lat)]);
+  if (!b) { const w = norm(name.split(/\s+/)[0] ?? ''); if (w.length >= 2) { const u = (unk[key] ??= {}); u[w] = (u[w] ?? 0) + 1; } }
   const S = (sgg[sCode] ??= { code: sCode, sido, name: sName, g: {} }), D = (dong[dCode] ??= { code: dCode, sgg: sCode, name: dName, g: {}, x: 0, y: 0, n: 0 });
   D.x += Number(lon); D.y += Number(lat); D.n++; // 동 중심점: 가게 좌표 평균 ("내 위치로 찾기"에 씀)
   // 가게 하나하나 (카카오 지도 핀). 브랜드 매장이면 브랜드 순위, 아니면 0
   ((points[sCode] ??= {})[key] ??= []).push([name, Number(lon), Number(lat), b ? b.rank : 0, dCode]);
-  for (const X of [S, D]) { const c = (X.g[key] ??= { total: 0, ai: 0, any: 0, b: {} }); c.total++; if (top) c.ai++; if (b) { c.any++; c.b[b.slug] = (c.b[b.slug] ?? 0) + 1; } }
+  for (const X of [S, D]) { const c = (X.g[key] ??= { total: 0, ai: 0, any: 0, b: {} }); c.total++; if (top) c.ai++; if (wtop) c.wai = (c.wai ?? 0) + 1; if (b) { c.any++; c.b[b.slug] = (c.b[b.slug] ?? 0) + 1; } }
   const cx = Math.floor(Number(lon) / CELL), cy = Math.floor(Number(lat) / CELL), gk = (grid[key] ??= {}), cell = (gk[`${cx},${cy}`] ??= [cx, cy, 0, 0]);
   cell[2]++; if (top) cell[3]++;
 }
 
 // 3. 사막: 그 업종 가게가 MIN곳 이상 있는데 AI 추천 브랜드는 한 곳도 없는 행정동
 const MIN = 3;
+// 업종을 뜻하는 흔한 낱말 (상호 첫 낱말이 이것뿐이면 브랜드가 아니다)
+const GENERIC_WORDS = /^(카페|커피|cafe|coffee|베이커리|제과|빵집|헬스|헬스장|피트니스|fitness|gym|짐|헤어|hair|미용실|미용|헤어샵|헤어살롱|살롱|세탁|세탁소|크리닝|클리닝|치킨|피자|버거|분식|김밥|마라탕|마라|독서실|스터디카페|스터디|학원|수학|영어|교습소|공부방|네일|nail|네일샵|네일아트|세차|세차장|손세차|자동차|스시|초밥|일식|돈까스|돈가스|라멘|우동|횟집|회|경양식|레스토랑|파스타|스테이크|양식|주식회사|유한회사|더|the|뉴|new|신|명품|본점|1호점|2호점|우리|행복한|좋은|맛있는|원조|진|서울|부산|대구|인천|광주|대전|울산|제주)$/;
 for (const g of G) {
   const ds = Object.values(dong).filter((d) => (d.g[g.key]?.total ?? 0) >= MIN);
   g.dongs = ds.length; g.deserts = ds.filter((d) => d.g[g.key].ai === 0).length;
@@ -84,9 +93,40 @@ for (const g of G) {
   for (const b of g.brands) { b.sggN = Object.keys(b.sgg).length; b.bigN = big.length; b.bigHas = big.filter((x) => b.sgg[x.code]).length; delete b.sgg; }
 }
 
+// 4-2. 주민등록 인구(행정동): 1만 명당 AI 추천 매장, AI 추천 사막에 사는 사람
+const POP = fs.existsSync('data/pop.json') ? JSON.parse(fs.readFileSync('data/pop.json')) : null;
+if (POP) {
+  for (const d of Object.values(dong)) d.pop = POP.dong[d.code] ?? null;
+  const allPop = Object.values(POP.dong).reduce((a, n) => a + n, 0);
+  for (const g of G) {
+    const ds = Object.values(dong).filter((d) => d.pop && d.g[g.key]);
+    g.per10k = +(g.ai / allPop * 1e4).toFixed(2);
+    g.desertPop = ds.filter((d) => d.g[g.key].desert).reduce((a, d) => a + d.pop, 0);
+    g.noAiPop = Object.values(dong).filter((d) => d.pop && !(d.g[g.key]?.ai)).reduce((a, d) => a + d.pop, 0); // 동네 안에 AI 추천 매장이 없는 곳에 사는 사람
+    g.allPop = allPop;
+    g.crowd = ds.filter((d) => d.g[g.key].ai === 0 && d.g[g.key].total >= MIN).sort((a, b) => b.pop - a.pop).slice(0, 10).map((d) => ({ code: d.code, sgg: d.sgg, name: d.name, pop: d.pop, total: d.g[g.key].total, near: d.g[g.key].near }));
+  }
+}
+
+// 5. 이번 주 변동: 1~10위에 새로 든·빠진 브랜드, 그 때문에 새로 생기거나 사라진 사막 동네
+for (const g of G) {
+  const now = new Set(g.brands.filter((b) => b.rank <= TOP).map((b) => b.slug)), was = new Set(g.brands.filter((b) => b.wasTop).map((b) => b.slug));
+  const pick = (b) => ({ slug: b.slug, name: b.name, rank: b.rank, gRank: b.gRank, prev: b.prev, stores: b.stores });
+  const ds = Object.values(dong).filter((d) => (d.g[g.key]?.total ?? 0) >= MIN);
+  g.change = { in: g.brands.filter((b) => now.has(b.slug) && !was.has(b.slug)).map(pick), out: g.brands.filter((b) => was.has(b.slug) && !now.has(b.slug)).map(pick),
+    up: g.brands.filter((b) => b.rank <= TOP && b.wasTop && b.prev != null && b.prev > b.gRank).map(pick).sort((a, b) => (b.prev - b.gRank) - (a.prev - a.gRank)).slice(0, 5),
+    down: g.brands.filter((b) => b.rank <= TOP && b.wasTop && b.prev != null && b.prev < b.gRank).map(pick).sort((a, b) => (b.gRank - b.prev) - (a.gRank - a.prev)).slice(0, 5),
+    newDesert: ds.filter((d) => d.g[g.key].ai === 0 && (d.g[g.key].wai ?? 0) > 0).length, goneDesert: ds.filter((d) => d.g[g.key].ai > 0 && !(d.g[g.key].wai ?? 0)).length };
+  // 6. AI가 모르는 큰 이름: 브랜드로 안 잡힌 가게의 첫 낱말 중 많이 쓰인 것 (AI 순위 100위 안에 없음)
+  const skip = new Set([...g.subs.map(norm), norm(g.word), norm(g.name)]);
+  g.unknown = Object.entries(unk[g.key] ?? {}).filter(([w, n]) => n >= 20 && !skip.has(w) && !GENERIC_WORDS.test(w) && !/(세탁소|세탁|세차장|업소명없음|개인과외|기타교육기관|교습소)$/.test(w) && !g.brands.some((b) => b.aliases.some((a) => a.length >= 3 && (w.startsWith(a.slice(0, 3)) && Math.abs(w.length - a.length) <= 1)))).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([w, n]) => ({ word: w, stores: n }));
+  g.quiet = g.brands.filter((b) => b.rank > TOP && b.stores >= 20).sort((a, b) => b.stores - a.stores).slice(0, 6).map(pick);
+}
+for (const d of Object.values(dong)) for (const c of Object.values(d.g)) delete c.wai;
+for (const s2 of Object.values(sgg)) for (const c of Object.values(s2.g)) delete c.wai;
 const old = prev ? Object.fromEntries(prev.groups.map((g) => [g.key, g])) : {};
 const out = {
-  week: G[0].week, prevWeek: G[0].prevWeek, stores: stores, min: MIN, top: TOP,
+  week: G[0].week, prevWeek: G[0].prevWeek, stores: stores, pop: POP && { month: POP.month, source: POP.source, url: POP.url }, min: MIN, top: TOP,
   groups: G.map(({ brands, ...g }) => ({ ...g, brands: brands.slice(0, 30).map(({ aliases, ...b }) => b), was: old[g.key] && old[g.key].week !== g.week ? { week: old[g.key].week, share: old[g.key].share, deserts: old[g.key].deserts, top: old[g.key].brands.slice(0, TOP).map((b) => b.slug) } : old[g.key]?.was ?? null })),
   sgg: Object.values(sgg).sort((a, b) => a.code.localeCompare(b.code)),
   dong: Object.values(dong).sort((a, b) => a.code.localeCompare(b.code)),

@@ -1,5 +1,5 @@
 // 브라우저: 동네 찾기, 사장님 확인, 결과 보내기. 데이터는 /data/ 아래 작은 JSON을 필요할 때만 받는다.
-import { checkResult, esc } from './render.mjs';
+import { checkResult, compareResult, esc } from './render.mjs';
 import { norm } from './brand.mjs';
 
 const DATA = document.querySelector('meta[name="data"]')?.content ?? '/data/';
@@ -178,6 +178,7 @@ function mountCheck() {
     storeMap(out, picked[2], picked[3], g, groups.top);
     remember(out, picked[3], g, x?.g?.[g.key], groups.week);
     todo(out, picked[3], g);
+    out.querySelector('.card')?.addEventListener('click', () => saveCard(out, `${picked[1]} ${picked[0]}`, g, x.g[g.key], groups.week, url));
   }
   form.addEventListener('submit', (e) => { e.preventDefault(); run(); });
   form.querySelector('.locate')?.addEventListener('click', async () => {
@@ -187,4 +188,74 @@ function mountCheck() {
   else if (p.get('q')) { q.value = p.get('q'); q.dispatchEvent(new Event('input')); }
 }
 
-mountFind(); mountRegion(); mountCheck();
+// 진단 결과를 그림 카드(1080×1350)로: 휴대폰은 공유 창, 컴퓨터는 내려받기
+export function drawCard(cv, { place, word, grade, ai, total, nat, week, site }) {
+  const W = 1080, H = 1350, x = cv.getContext('2d'); cv.width = W; cv.height = H;
+  const F = (w, s) => `${w} ${s}px 'Noto Sans KR', sans-serif`;
+  x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#111418'; x.fillRect(0, 0, W, 640);
+  x.fillStyle = '#b8bdc4'; x.font = F(700, 34); x.fillText(`AI 진단서 · ${week}`, 72, 110);
+  x.fillStyle = '#fff'; x.font = F(900, 58);
+  const words = `${place} ${word}`.split(' '); let line = '', y = 200;
+  for (const w2 of words) { const t = line ? `${line} ${w2}` : w2; if (x.measureText(t).width > W - 144) { x.fillText(line, 72, y); line = w2; y += 74; } else line = t; }
+  x.fillText(line, 72, y);
+  x.font = F(900, 120); x.fillText(grade, 72, Math.max(y + 170, 470));
+  x.fillStyle = '#111418'; x.font = F(900, 150); x.fillText(`${ai}곳`, 72, 840);
+  x.fillStyle = '#5b6068'; x.font = F(700, 38); x.fillText(`AI가 추천하는 매장 (전체 ${total.toLocaleString('ko-KR')}곳 중)`, 72, 900);
+  const sh = total ? ai / total : 0;
+  x.fillStyle = '#8e939a'; x.fillRect(72, 950, W - 144, 44); x.fillStyle = '#111418'; x.fillRect(72, 950, Math.max(sh > 0 ? 10 : 0, (W - 144) * sh), 44);
+  x.font = F(900, 56); x.fillText(`이 동네 ${(sh * 100).toFixed(1)}%`, 72, 1090);
+  x.fillStyle = '#5b6068'; x.textAlign = 'right'; x.fillText(`전국 ${(nat * 100).toFixed(1)}%`, W - 72, 1090); x.textAlign = 'left';
+  x.fillStyle = '#111418'; x.fillRect(0, 1180, W, 170);
+  x.fillStyle = '#fff'; x.font = F(900, 40); x.fillText('AI 추천 사막 지도', 72, 1250);
+  x.fillStyle = '#b8bdc4'; x.font = F(400, 28); x.fillText(`출처: GenRank.com · 공공데이터포털 상가정보 · ${site}`, 72, 1300);
+}
+async function saveCard(out, place, g, c, week, url) {
+  const btn = out.querySelector('.card'), cv = document.createElement('canvas');
+  try { await document.fonts?.load("900 60px 'Noto Sans KR'"); } catch { /* 기본 글꼴 */ }
+  const [y, m, d] = week.split('-').map(Number);
+  drawCard(cv, { place, word: g.word, grade: out.querySelector('.grade b')?.textContent ?? '', ai: c.ai, total: c.total, nat: g.share ?? 0, week: `${y}년 ${m}월 ${d}일 주`, site: location.host + location.pathname.replace(/check\/$/, '') });
+  const blob = await new Promise((ok) => cv.toBlob(ok, 'image/png'));
+  const file = new File([blob], `AI진단-${place.split(' ').at(-1)}-${g.word}.png`, { type: 'image/png' });
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: 'AI 추천 사막 지도', text: url }); return; } catch { /* 닫음 */ } }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file.name; document.body.append(a); a.click(); a.remove();
+  btn.textContent = '이미지를 저장했어요';
+}
+
+// 두 동네 비교
+function mountCompare() {
+  const form = document.querySelector('form.cmpf'); if (!form) return;
+  const out = document.querySelector('.compare .out'), say = (t) => { out.innerHTML = `<p class="note" role="status">${esc(t)}</p>`; };
+  const p = new URLSearchParams(location.search), pick = {};
+  let places = null, groups = null;
+  const load = async () => { places ??= await get('places.json', say); groups ??= await get('groups.json', say); };
+  async function run() {
+    if (!pick.a || !pick.b) return;
+    say('계산하고 있어요…');
+    let ra, rb;
+    try { [ra, rb] = await Promise.all([get(`r/${pick.a[2]}.json`, say), get(`r/${pick.b[2]}.json`, say)]); } catch { say('지역 데이터를 불러오지 못했어요. 잠시 뒤 다시 해 주세요.'); return; }
+    const A = { label: `${pick.a[1]} ${pick.a[0]}`, x: ra.dong.find((y) => y.code === pick.a[3]) ?? { g: {} } }, B = { label: `${pick.b[1]} ${pick.b[0]}`, x: rb.dong.find((y) => y.code === pick.b[3]) ?? { g: {} } };
+    out.innerHTML = compareResult(A, B, groups.groups, groups.top);
+    out.querySelector('[data-ca]').href = `${base}check/?d=${pick.a[3]}`; out.querySelector('[data-cb]').href = `${base}check/?d=${pick.b[3]}`;
+    history.replaceState(null, '', `${location.pathname}?a=${pick.a[3]}&b=${pick.b[3]}`);
+  }
+  for (const inp of form.querySelectorAll('input')) {
+    const side = inp.dataset.side, ul = inp.nextElementSibling;
+    inp.addEventListener('input', async () => {
+      pick[side] = null;
+      try { await load(); } catch { say('동네 목록을 불러오지 못했어요. 잠시 뒤 다시 해 주세요.'); return; }
+      const hits = search(places, inp.value).filter((x) => x[3]);
+      ul.innerHTML = hits.map((x, i) => `<li><button type="button" data-i="${i}">${label(x)}</button></li>`).join(''); ul.hidden = !hits.length; ul._hits = hits;
+    });
+    ul.addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; pick[side] = ul._hits[b.dataset.i]; inp.value = `${pick[side][1]} ${pick[side][0]}`; ul.hidden = true; if (pick.a && pick.b) run(); else form.querySelector(`[data-side="${side === 'a' ? 'b' : 'a'}"]`).focus(); });
+  }
+  form.addEventListener('submit', (e) => e.preventDefault());
+  if (p.get('a') && p.get('b')) (async () => {
+    try { await load(); } catch { say('데이터를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 해 주세요.'); return; }
+    pick.a = places.find((x) => x[3] === p.get('a')); pick.b = places.find((x) => x[3] === p.get('b'));
+    if (!pick.a || !pick.b) { say('동네를 찾지 못했어요. 다시 골라 주세요.'); return; }
+    form.a.value = `${pick.a[1]} ${pick.a[0]}`; form.b.value = `${pick.b[1]} ${pick.b[0]}`; run();
+  })();
+}
+
+mountFind(); mountRegion(); mountCheck(); mountCompare();

@@ -83,3 +83,16 @@ test('창업 빈자리와 브랜드 화면: 누가 무엇을 할지 이어진다
   const b = fs.readFileSync(bs[0], 'utf8'); assert.match(b, /매장이 없는 지역/); assert.match(b, /href="https:\/\/www\.genrank\.com\/ko-kr\/e\//);
   const h = fs.readFileSync('dist/index.html', 'utf8'); assert.match(h, /사장님/); assert.match(h, /창업 준비자/); assert.match(h, /브랜드 담당자/);
 });
+
+test('더 읽을거리: 변동·큰 브랜드·질문·비교 화면과 인구 출처', () => {
+  for (const p of ['week', 'gap', 'q', 'compare']) {
+    const h = fs.readFileSync(`dist/${p}/index.html`, 'utf8');
+    assert.match(h, /출처: GenRank\.com/, p); assert.match(h, /공공데이터포털/, p);
+  }
+  assert.match(fs.readFileSync('dist/index.html', 'utf8'), /행정안전부 행정동 주민등록 인구/);
+  assert.match(fs.readFileSync('dist/gap/index.html', 'utf8'), /매장은 많은데 AI 1~10위 밖/);
+  const qs = walk('dist/q').filter((f) => f.endsWith('index.html'));
+  assert.ok(qs.length >= 5, `질문 화면 ${qs.length}쪽`);
+  assert.match(fs.readFileSync(qs.find((f) => f.includes('/gym/')), 'utf8'), /href="https:\/\/www\.genrank\.com\/ko-kr\/q\//);
+  for (const g of R.groups) { assert.ok(g.change && Number.isInteger(g.change.newDesert), g.key); if (g.allPop) assert.ok(g.desertPop <= g.allPop, g.key); }
+});
