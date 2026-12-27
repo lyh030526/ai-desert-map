@@ -110,3 +110,9 @@ test('AI별 답·홈페이지·나이대·시도·주간 기록·대결·퀴즈 
   const quiz = fs.readFileSync('dist/quiz/index.html', 'utf8');
   for (const m of quiz.matchAll(/data-a="([^"]+)"[\s\S]*?<div class="qo">([\s\S]*?)<\/div>/g)) assert.ok(m[2].includes(`>${m[1]}<`), `퀴즈 정답이 보기에 있음: ${m[1]}`);
 });
+
+test('시·군·구 표: 모든 시·군·구가 한 줄씩, 지역 화면으로 이어짐', () => {
+  const h = fs.readFileSync('dist/list/index.html', 'utf8'), d = JSON.parse(fs.readFileSync('data/result.json', 'utf8'));
+  assert.equal((h.match(/<tr data-sido=/g) ?? []).length, d.sgg.length);
+  assert.match(h, /href="[^"]*\/r\/\d+\/"/); assert.match(h, /data-k="p"/);
+});

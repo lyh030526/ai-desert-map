@@ -487,3 +487,29 @@ ul.chips{list-style:none;padding:0}ul.chips .chip{background:var(--soft)}ul.chip
 @media (max-width:959px){.home .endcta{order:2;margin-top:20px}}
 .allsec{margin-top:48px}.allsec details.all>summary{display:none}.allsec details.all{border:0;padding:0;margin:0}
 @media (max-width:959px){.home .endcta{order:4;margin-top:28px}}
+/* ===== 시·군·구 표 ===== */
+.lf{display:grid;gap:6px 12px;margin:18px 0 10px}
+@media (min-width:700px){.lf{grid-template-columns:1fr 280px;grid-template-rows:auto auto;grid-auto-flow:column}}
+.lf label{font-weight:700;font-size:14px}
+.lsido{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 12px}
+.lsido .chip{min-height:44px;padding:0 14px;border:0;border-radius:999px;background:var(--soft);font:inherit;font-weight:700;font-size:14px;color:var(--ink);cursor:pointer}
+.lsido .chip.on{background:var(--ink);color:#fff}
+.lcount{font-size:14px;font-weight:700;color:var(--ds-ink);margin:0 0 6px}
+.ltab{width:100%;border-collapse:collapse;font-size:15px}
+.ltab thead th{position:sticky;top:0;background:#fff;z-index:2;border-bottom:2px solid var(--ink);padding:0;text-align:right}
+.ltab thead th:first-child{text-align:left}
+.ltab thead button{all:unset;cursor:pointer;display:block;padding:12px 8px;min-height:20px;font-weight:900;font-size:14px}
+.ltab thead button::after{content:" ↕";color:var(--ds)}
+.ltab th[aria-sort=ascending] button::after{content:" ↑";color:var(--ink)}.ltab th[aria-sort=descending] button::after{content:" ↓";color:var(--ink)}
+.ltab tbody tr{border-bottom:1px solid #e6e8eb}.ltab tbody tr:hover{background:var(--soft)}
+.ltab tbody th{text-align:left;padding:10px 8px;font-weight:700}
+.ltab tbody th a{display:inline-flex;min-height:44px;align-items:center;font-size:16px;font-weight:900;color:var(--ink)}
+.ltab tbody th small{display:block;font-size:13px;color:var(--mute);font-weight:400;margin-top:-8px}
+.ltab td{text-align:right;padding:10px 8px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ltab .c-p b{display:block;font-size:17px;font-weight:900}.ltab .c-p small{font-size:13px;color:var(--mute)}
+.ltab .mb{display:block;height:6px;background:var(--ds);border-radius:3px;margin:4px 0 0 auto;width:90px;overflow:hidden}.ltab .mb i{display:block;height:100%;background:var(--ink)}
+.ltab .c-z{font-weight:900}
+@media (max-width:480px){.ltab{font-size:14px}.ltab td,.ltab tbody th{padding:8px 4px}.ltab .mb{width:60px}.ltab thead button{padding:12px 4px;font-size:13px}}
+.lcard{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;background:var(--soft);border-radius:var(--r);padding:22px;text-decoration:none;color:var(--ink)}
+.lcard span{display:flex;flex-direction:column;gap:4px;color:var(--ds-ink)}.lcard b{font-size:22px;font-weight:900;color:var(--ink)}
+.lcard i{font-style:normal;font-weight:900;background:var(--ink);color:#fff;border-radius:12px;padding:12px 18px}

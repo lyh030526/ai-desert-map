@@ -318,4 +318,30 @@ if (menu) {
   document.addEventListener('click', (e) => { if (menu.open && (!menu.contains(e.target) || e.target.closest('.menu a'))) menu.open = false; });
   document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && menu.open) { menu.open = false; menu.querySelector('summary').focus(); } });
 }
-mountFind(); mountRegion(); mountCheck(); mountCompare(); mountVs(); mountQuiz();
+// 시·군·구 표: 시·도 단추, 업종, 이름으로 거르고 칸 제목으로 줄 세우기
+function mountList() {
+  const tb = document.querySelector('.ltab tbody'); if (!tb) return;
+  const rows = [...tb.rows], q = document.getElementById('lq'), gs = document.getElementById('lg'), cnt = document.querySelector('.lcount');
+  const nf = (n) => n.toLocaleString('ko-KR'), pc = (v) => `${(v * 100).toFixed(v && v < 0.1 ? 1 : 0)}%`;
+  let sido = '', key = '', dir = 1;
+  const val = (r) => { const g = JSON.parse(r.dataset.g), k = gs.value; const xs = k ? [g[k]] : Object.values(g); const [t, a, z] = xs.reduce((s, x) => [s[0] + x[0], s[1] + x[1], s[2] + x[2]], [0, 0, 0]); return { t, a, z, p: t ? a / t : 0 }; };
+  const paint = () => {
+    const w = q.value.replace(/\s/g, ''); let n = 0;
+    for (const r of rows) {
+      const v = val(r); r._v = v;
+      r.querySelector('.c-t').textContent = nf(v.t); r.querySelector('.c-p b').textContent = pc(v.p); r.querySelector('.c-p small').textContent = `${nf(v.a)}곳`; r.querySelector('.c-p i').style.width = `${Math.min(100, v.p * 400)}%`; r.querySelector('.c-z').textContent = nf(v.z);
+      const show = (!sido || r.dataset.sido === sido) && (!w || r.dataset.name.replace(/\s/g, '').includes(w) || r.dataset.sido.includes(w)) && v.t > 0;
+      r.hidden = !show; if (show) n++;
+    }
+    if (key) { const sorted = [...rows].sort((x, y) => key === 'name' ? dir * x.dataset.name.localeCompare(y.dataset.name, 'ko') : dir * (x._v[key] - y._v[key])); tb.append(...sorted); }
+    cnt.textContent = n ? `${nf(n)}곳` : '맞는 시·군·구가 없어요. 이름을 줄이거나 시·도를 "전체"로 바꿔 보세요.';
+  };
+  document.querySelector('.lsido').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; sido = b.dataset.s; for (const x of e.currentTarget.children) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b); } paint(); });
+  document.querySelector('.ltab thead').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; const k = b.dataset.k; dir = key === k ? -dir : (k === 'name' ? 1 : -1); key = k;
+    for (const th of e.currentTarget.querySelectorAll('th')) th.removeAttribute('aria-sort'); b.parentElement.setAttribute('aria-sort', dir > 0 ? 'ascending' : 'descending'); paint(); });
+  q.addEventListener('input', paint); gs.addEventListener('change', paint);
+  const p0 = new URLSearchParams(location.search); if (p0.get('q')) q.value = p0.get('q'); if (p0.get('g')) gs.value = p0.get('g');
+  paint();
+}
+
+mountFind(); mountRegion(); mountCheck(); mountCompare(); mountVs(); mountQuiz(); mountList();
