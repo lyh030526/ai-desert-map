@@ -190,7 +190,7 @@ const ten = pairs.map((p) => {
   const at = [areas[p.a].at, areas[p.b].at], spots = [];
   let sum = [0, 0];
   for (let n = 0; n < 10; n++) { const next = choose(areas, at, USUAL, n ? sum : null); sum = sum.map((d, i) => d + next.far[i]); if (!spots.includes(next.slug)) spots.push(next.slug); }
-  return { p, spots, plain: spread(p.pick.far) * 10, paid: spread(sum) };
+  return { p, spots, plain: spread(p.pick.middle.far) * 10, paid: spread(sum) };
 });
 const [tenPlain, tenPaid] = [mean(ten.map((t) => t.plain)), mean(ten.map((t) => t.paid))], uneven = ten.filter((t) => t.plain >= 10).length;
 const tenShown = ['gg-suwon--seoul-nowon', 'incheon-songdo--seoul-gwangjin', 'gg-bundang--seoul-gwangjin', 'gg-ilsan--gg-bundang'].map((id) => ten.find(({ p }) => id === `${p.a}--${p.b}` || id === `${p.b}--${p.a}`)).filter(Boolean).sort((a, b) => b.plain - a.plain);
