@@ -46,8 +46,8 @@ form { margin-top: 18px; }
 .who .sug { right: auto; width: calc(200% + 16px); }
 .who .row:nth-child(even) .sug { left: auto; right: 0; }
 .row label span { font-weight: 400; color: var(--sub); }
-.folds { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 10px; }
-.folds button { flex: 1 1 auto; min-height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: #cbd3db; font-weight: 400; font-size: 15px; white-space: nowrap; }
+.folds { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; margin: -4px 0 4px; }
+.folds button { min-height: 44px; padding: 0; border: 0; background: none; font-weight: 400; font-size: 15px; white-space: nowrap; }
 .folds button b { margin-left: 4px; }
 .folds button::after { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 0 3px 9px; border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .folds button[aria-expanded='true']::after { transform: rotate(225deg); margin-bottom: -1px; }
@@ -78,7 +78,11 @@ form { margin-top: 18px; }
 .book { padding: 8px 0; }
 .book + .book { border-top: 1px solid var(--rule); }
 .book p { margin: 0 0 8px; }
-.book > button { width: 100%; min-height: 46px; border: 0; border-radius: 6px; background: var(--ink); color: #fff; }
+.two { display: flex; gap: 8px; }
+.two button { flex: 1; min-height: 46px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; }
+.two .main { flex: 1.6; background: var(--ink); color: #fff; }
+.card { display: block; width: 100%; max-width: 420px; height: auto; margin-top: 10px; }
+.done p { margin: 0; }
 .book summary { min-height: 44px; padding: 10px 0; font-size: 15px; cursor: pointer; }
 .book li { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--rule); }
 .book li a { flex: 1; padding: 10px 0; min-height: 44px; font-weight: 700; text-decoration: none; }
@@ -109,6 +113,8 @@ form { margin-top: 18px; }
 .bar .old { background: #c6ced7; border-right: 2px solid #fff; }
 .bar .new { background: var(--ink); color: #fff; }
 .even { margin: 12px 0 0; font: 400 21px/1.3 var(--big); }
+.else { margin: 4px 0 0; }
+.else s { color: var(--sub); text-decoration-thickness: 2px; }
 .versus { width: 100%; margin-top: 12px; border-collapse: collapse; }
 .versus caption { padding-bottom: 4px; text-align: left; font-size: 13px; color: var(--sub); }
 .versus th, .versus td { padding: 0 10px; border-top: 1px solid var(--rule); text-align: left; font-size: 15px; font-weight: 400; }
@@ -161,6 +167,20 @@ form { margin-top: 18px; }
 .fact h2 { font-size: clamp(28px, 8vw, 40px); }
 .fact p { margin: 12px 0 0; max-width: 34em; }
 .fact .week { padding: 0; border: 0; }
+.tens { max-width: 34em; }
+.key { display: flex; align-items: center; gap: 6px; font-size: 14px; }
+.key i { width: 14px; height: 14px; border-radius: 3px; }
+.key .old, .ten .old { background: #a9b3bf; }
+.key .new { margin-left: 10px; background: var(--ink); }
+.ten { padding: 10px 0 2px; border-top: 1px solid var(--rule); }
+.fact .ten h3 { margin: 0; font: 700 16px var(--body); }
+.ten a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 12px; text-underline-offset: 4px; }
+.ten .bar { height: 20px; margin-bottom: 3px; align-items: center; border-radius: 0; }
+.ten .bar i { height: 100%; padding: 0; border: 0; border-radius: 0 4px 4px 0; }
+.ten .bar b { margin-left: 8px; font-size: 14px; line-height: 20px; }
+.at span { margin-right: 8px; }
+.ways { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.fact .at { margin: 0; font-size: 14px; color: var(--sub); }
 .swap { width: 100%; max-width: 34em; margin-top: 12px; border-collapse: collapse; }
 .swap th { padding: 6px 0; text-align: left; font-size: 13px; font-weight: 400; color: var(--sub); }
 .swap td { padding: 2px 0; border-top: 1px solid var(--rule); }

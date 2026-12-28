@@ -1,5 +1,5 @@
 // 화면 조작: 출발지 고르기, 카카오 지도, 친구에게 보내기, 달력, 지난 약속
-import { ITEMS, FOODS, USUAL, item, aiShops, choose, note, km, kmText, gapText, votes, pin, esc, josa } from './meet.mjs';
+import { past4, dayText, ITEMS, FOODS, USUAL, item, aiShops, choose, note, km, kmText, gapText, votes, pin, esc, josa } from './meet.mjs';
 
 const $ = (s) => document.querySelector(s);
 const base = document.documentElement.dataset.base;
@@ -247,7 +247,7 @@ const link = (invite) => {
 };
 function draw() {
   const { pick, stops, area, week } = now;
-  $('#out').innerHTML = `${note({ starts: now.people, pick, stops, when: now.quiet === 'demo' ? '' : when(), head: now.quiet === 'demo' ? $('#out .bh').textContent : '', week, area: area.n, last: now.back })}${now.quiet === 'demo' ? '' : `<div class="acts"><button type="button" class="main" data-act="send">친구에게 보내기</button><button type="button" data-act="cal">달력에 넣기</button>${turns() > 1 ? '<button type="button" data-act="next">다른 가게로</button>' : ''}</div><p class="done" id="done" role="status"></p>`}`;
+  $('#out').innerHTML = `${note({ starts: now.people, pick, stops, when: now.quiet === 'demo' ? '' : when(), head: now.quiet === 'demo' ? $('#out .bh').textContent : '', week, area: area.n, last: now.back })}${now.quiet === 'demo' ? '' : `<div class="acts"><button type="button" class="main" data-act="send">친구에게 보내기</button><button type="button" data-act="pic">거리 그림</button><button type="button" data-act="cal">달력에 넣기</button>${turns() > 1 ? '<button type="button" data-act="next">다른 가게로</button>' : ''}</div><p class="done" id="done" role="status"></p>`}`;
   if (!now.quiet) history.replaceState(null, '', link());
   if (!calm && !now.quiet) $('#out').animate([{ transform: 'translateY(14px)', opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-out' });
   paint(stops);
@@ -258,6 +258,37 @@ const turns = () => Math.max(Math.min(now.list.length, 12), now.stops.some((s) =
 async function send(url, text) {
   try { if (navigator.share) { await navigator.share({ title: 'SixPick 약속', text, url }); return true; } } catch (e) { if (e.name === 'AbortError') return false; }
   try { await navigator.clipboard.writeText(`${text}\n${url}`); return 'copy'; } catch { prompt('이 주소를 복사해 친구에게 보내 주세요', url); return true; }
+}
+/** 거리 장부를 그림 한 장으로: 누가 얼마나 왔는지 막대로 그린다. 휴대폰에서는 바로 보내고, 아니면 내려받는다 */
+async function picture(title, who, hist, box) {
+  const W = 1080, H = 460 + who.length * 170 + 170, c = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = c.getContext('2d');
+  const sum = who.map((_, i) => hist.reduce((x, h) => x + h.far[i], 0)), top = Math.max(...sum, 1), gap = top - Math.min(...sum), n = (d) => Math.round(d);
+  const end = gap <= 3 ? '우리 지금 비겼어' : `${who[sum.indexOf(top)].n}, ${kmText(gap)} 더 왔어`, all = title + end + 'SixPick' + who.map((p) => p.n).join('') + hist.map((h) => h.n).join('');
+  await Promise.all(["90px 'Black Han Sans'", "700 40px 'Noto Sans KR'"].map((f) => document.fonts.load(f, all).catch(() => {})));
+  const text = (t, x, y, font, color = '#16181d', right = false, max = 900) => { g.font = font; g.fillStyle = color; g.textAlign = right ? 'right' : 'left'; g.fillText(t, x, y, max); };
+  g.fillStyle = '#dfe5ea'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#fff'; g.fillRect(50, 50, W - 100, H - 170); g.lineWidth = 6; g.strokeStyle = '#16181d'; g.strokeRect(50, 50, W - 100, H - 170);
+  text(title, 100, 150, "700 42px 'Noto Sans KR'", '#565c66', false, 880);
+  text(end, 100, 270, "96px 'Black Han Sans'", '#16181d', false, 880);
+  who.forEach((p, i) => {
+    const y = 370 + i * 170;
+    text(p.n, 100, y, "700 42px 'Noto Sans KR'"); text(`${n(sum[i])}km`, W - 100, y, "700 42px 'Noto Sans KR'", '#16181d', true);
+    let x = 100;
+    hist.forEach((h, k) => {
+      const w = (h.far[i] / top) * (W - 200), now = k === hist.length - 1;
+      g.fillStyle = now ? '#16181d' : '#c6ced7'; g.fillRect(x, y + 24, Math.max(0, w - 5), 76);
+      g.save(); g.beginPath(); g.rect(x, y + 24, Math.max(0, w - 12), 76); g.clip();
+      text(w > 210 ? `${h.n} ${n(h.far[i])}` : w > 70 ? `${n(h.far[i])}` : '', x + 18, y + 76, "700 36px 'Noto Sans KR'", now ? '#fff' : '#16181d'); g.restore();
+      x += w;
+    });
+  });
+  text('이번엔 누가 덜 올까?', 100, H - 170, "700 38px 'Noto Sans KR'", '#565c66');
+  text('SixPick', 54, H - 45, "50px 'Black Han Sans'"); text(document.querySelector('link[rel=canonical]').href.replace(/^https?:\/\//, '').split('/').slice(0, 2).join('/'), W - 54, H - 48, "700 32px 'Noto Sans KR'", '#565c66', true);
+  const blob = await new Promise((r) => c.toBlob(r, 'image/png')), file = new File([blob], 'sixpick.png', { type: 'image/png' }), url = URL.createObjectURL(blob);
+  box.innerHTML = `<img class="card" src="${url}" width="${W}" height="${H}" alt="${esc(`${title}. ${end}. ${who.map((p, i) => `${p.n} ${n(sum[i])}km`).join(', ')}`)}">`;
+  if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file] }); } catch { /* 보내지 않고 닫아도 그림은 남는다 */ } return; }
+  Object.assign(document.createElement('a'), { href: url, download: 'sixpick.png' }).click();
+  box.insertAdjacentHTML('afterbegin', '<p>그림을 내려받았어요.</p>');
 }
 /** 이번 약속을 기억한다: 간 가게, 그리고 이번까지 저마다 온 거리 */
 const keep = () => {
@@ -276,7 +307,7 @@ function past() {
   $('#past').hidden = !books.length;
   $('#past').innerHTML = `<h2>거리 장부</h2>${books.slice(0, 3).map((b, k) => {
     const top = Math.max(...b.far), gap = top - Math.min(...b.far), day = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
-    return `<div class="book"><p><b>${b.who.map((p) => esc(p.n)).join(' · ')}</b> ${b.hist.length}번. ${gap <= 3 ? '지금 비겼어요.' : `${esc(b.who[b.far.indexOf(top)].n)} 쪽이 <b>${kmText(gap)}</b> 더 왔어요.`}</p><button type="button" data-next="${k}">다음 약속 잡기</button><details><summary>만난 곳 ${b.met.length}번 보기</summary><ul>${b.met.map((m) => `<li><a href="${esc(m.url)}">${m.t ? day(m.t) : ''} ${esc(m.area)} <span>${m.far.map((d) => Math.round(d)).join(' · ')}km</span></a><button type="button" data-undo="${esc(m.url)}">안 만났어요</button></li>`).join('')}</ul></details></div>`;
+    return `<div class="book"><p><b>${b.who.map((p) => esc(p.n)).join(' · ')}</b> ${b.hist.length}번. ${gap <= 3 ? '지금 비겼어요.' : `${esc(b.who[b.far.indexOf(top)].n)} 쪽이 <b>${kmText(gap)}</b> 더 왔어요.`}</p><div class="two"><button type="button" class="main" data-next="${k}">다음 약속 잡기</button><button type="button" data-pic="${k}">그림 보내기</button></div><div class="shot"></div><details><summary>만난 곳 ${b.met.length}번 보기</summary><ul>${b.met.map((m) => `<li><a href="${esc(m.url)}">${m.t ? day(m.t) : ''} ${esc(m.area)} <span>${m.far.map((d) => Math.round(d)).join(' · ')}km</span></a><button type="button" data-undo="${esc(m.url)}">안 만났어요</button></li>`).join('')}</ul></details></div>`;
   }).join('')}`;
 }
 function calendar() {
@@ -488,6 +519,8 @@ document.addEventListener('click', async (e) => {
   if ('food' in b.dataset) return recourse(course.map((c) => (c.startsWith('meal') ? `meal${b.dataset.food && `.${b.dataset.food}`}` : c)));
   if (b.dataset.view) { view = b.dataset.view; return paint(now.stops); }
   if (b.dataset.act === 'next') { const at = now; at.k = (at.k + 1) % turns(); const stops = await fill(at.list[at.k % at.list.length], at.items, at.pick, at.k); if (now === at) { at.stops = stops; draw(); } return; }
+  if (b.dataset.pic) { const k = books[+b.dataset.pic]; return picture(`거리 장부, 지금까지 ${k.hist.length}번`, k.who, past4(k), b.closest('.book').querySelector('.shot')); }
+  if (b.dataset.act === 'pic') return picture(`${dayText(when())} ${now.pick.name}`, now.people, [...(now.back ? past4(now.back) : []), { n: now.pick.name, far: now.pick.far }], $('#done'));
   if (b.dataset.act === 'cal') { calendar(); keep(); $('#done').textContent = '달력 파일을 만들었어요. 이번 거리를 장부에 적었어요. 다음 약속은 여기서 이어서 셈할게요.'; }
   if (b.dataset.act === 'send') {
     const stops = now.stops, r = await send(link(), `${now.pick.name}에서 만나자! ${now.back ? `지난번까지 합치면 ${now.people.map((p, i) => `${p.n} ${Math.round(now.pick.far[i] + now.back.far[i])}km`).join(', ')}. ` : ''}${stops.map((s) => s.name).join(' → ')}`);

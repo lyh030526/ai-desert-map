@@ -131,7 +131,8 @@ export function choose(areas, starts, codes = USUAL, before = null) {
   // 가운데에 갈 만한 동네가 없어 한쪽으로 치우쳤으면, 더 치우치지 않게 옮기지 않는다
   const wide = !debt && apart > 15 && middle.max > apart * 0.68;
   const best = wide ? middle : all.filter((x) => x.max <= room).sort((a, b) => b.power - a.power || a.max - b.max)[0];
-  return { ...best, middle, moved: best !== middle, wide, plain: debt ? choose(areas, starts, codes).name : null };
+  const plain = debt ? choose(areas, starts, codes) : null;
+  return { ...best, middle, moved: best !== middle, wide, plain: plain?.name ?? null, plainFar: plain?.far ?? null };
 }
 
 /** 동네를 정해 두고 그 안에서 들를 곳만 고르기 (질문마다 열리는 페이지) */
@@ -151,21 +152,32 @@ export function reason(pick, starts = [], last = null) {
   let text = lean ? `가운데에는 AI 추천이 모인 동네가 없어서 ${esc(near.n)} 쪽으로 치우쳤어요.` : '';
   if (last && pick.plain) {
     const most = last.far.indexOf(Math.max(...last.far)), who = esc(starts[most].n), gap = kmText(Math.max(...last.far) - Math.min(...last.far));
-    text = `${last.sum ? '지금까지' : `지난번 ${esc(last.n)}에서`} ${who} 쪽이 ${gap} 더 왔어요. ${pick.plain === pick.name ? '셈해 봐도 여기가 가장 공평해요.' : `그냥 가운데는 ${esc(pick.plain)}, 이번엔 ${who} 쪽으로 당겼어요.`}`;
+    text = `${last.sum ? '지금까지' : `지난번 ${esc(last.n)}에서`} ${who} 쪽이 ${gap} 더 왔어요. ${pick.plain === pick.name ? '셈해 봐도 여기가 가장 공평해요.' : `그래서 이번엔 ${who} 쪽으로 당겼어요.`}`;
   } else if (!pick.moved && !lean) text = '가장 멀리서 오는 사람이 가장 덜 움직이는 동네예요.';
   if (!pick.moved) return `<p class="why">${text}</p>`;
   const to = more < 0.1 ? `${esc(middle.name)}${josa(middle.name, '과', '와')} 거리는 거의 같은데 AI 추천이 더 모였어요.` : last || lean ? `${esc(middle.name)}보다 ${kmText(more)} 더 가지만 AI 추천이 더 모였어요.` : `거리로는 ${esc(middle.name)}${josa(middle.name, '이', '가')} 가운데지만, ${kmText(more)}만 더 가면 AI 추천이 더 모여 있어요.`;
   return `<p class="why">${text} ${to}</p>${versus}`;
 }
 
+/** 거리를 셈하지 않고 그냥 가운데에서 만났다면 */
+function plainly(starts, pick, last) {
+  if (!pick.plain || pick.plain === pick.name) return '';
+  const both = pick.plainFar.map((d, i) => d + last.far[i]), top = Math.max(...both), gap = top - Math.min(...both);
+  return `<p class="else">그냥 가운데인 <s>${esc(pick.plain)}</s>${josa(pick.plain, '이었', '였')}다면 ${esc(starts[both.indexOf(top)].n)} 쪽이 ${kmText(gap)} 더 온 셈이에요.</p>`;
+}
+/** 막대에 그릴 지난 약속들: 네 번이 넘으면 오래된 것은 '그전' 한 칸으로 묶는다 */
+export function past4(last) {
+  const all = last.hist ?? [{ n: last.n, far: last.far }];
+  return all.length > 4 ? [{ n: '그전', far: last.far.map((_, i) => all.slice(0, -3).reduce((x, h) => x + h.far[i], 0)) }, ...all.slice(-3)] : all;
+}
 /** 거리 장부: 만난 곳마다 한 칸씩, 사람마다 이어 붙인 막대. 검은 칸이 이번 약속 */
 function tally(starts, pick, last) {
   const both = pick.far.map((d, i) => d + last.far[i]), top = Math.max(...both, 1), gap = top - Math.min(...both);
-  const all = last.hist ?? [{ n: last.n, far: last.far }], old = all.length > 4 ? [{ n: '그전', far: starts.map((_, i) => all.slice(0, -3).reduce((x, h) => x + h.far[i], 0)) }, ...all.slice(-3)] : all;
+  const old = past4(last);
   const till = last.sum ? '지금까지' : '지난번', n = (d) => Math.round(d), first = Math.max(...last.far) - Math.min(...last.far);
   const cell = (h, i, cls) => { const w = (h.far[i] / top) * 100; return `<i class="${cls}" style="width:${w.toFixed(1)}%">${w > 24 ? `${esc(h.n)} ` : ''}${w > 9 ? n(h.far[i]) : ''}</i>`; };
   return `<div class="tally"><ul>${starts.map((s, i) => `<li><p><b>${esc(s.n)}</b> <span class="sr">${till} ${n(last.far[i])} + 이번 ${n(pick.far[i])}</span> <b>${n(last.far[i]) + n(pick.far[i])}km</b></p><div class="bar" aria-hidden="true">${old.map((h) => cell(h, i, 'old')).join('')}${cell({ n: pick.name, far: pick.far }, i, 'new')}</div></li>`).join('')}</ul>
-<p class="even">${gap <= 3 ? '합치면 비겼어요.' : `${gap < first ? `${kmText(first)}였던 차이가 ${kmText(gap)}로 줄었어요.` : `${esc(starts[both.indexOf(top)].n)} 쪽이 ${kmText(gap)} 더 온 셈이에요.`} 다음엔 ${esc(starts[both.indexOf(top)].n)} 쪽으로 당길게요.`}</p><p class="straight">${all.length > 1 ? `지난 약속은 ${old.map((h) => esc(h.n)).join(', ')} 순서. ` : ''}검정이 이번 약속. 직선으로 잰 거리예요.</p></div>`;
+<p class="even">${gap <= 3 ? '합치면 비겼어요.' : `${gap < first ? `${kmText(first)}였던 차이가 ${kmText(gap)}로 줄었어요.` : `${esc(starts[both.indexOf(top)].n)} 쪽이 ${kmText(gap)} 더 온 셈이에요.`} 다음엔 ${esc(starts[both.indexOf(top)].n)} 쪽으로 당길게요.`}</p>${plainly(starts, pick, last)}<p class="straight">${old.length > 1 ? `지난 약속은 ${old.map((h) => esc(h.n)).join(', ')} 순서. ` : ''}검정이 이번 약속. 직선으로 잰 거리예요.</p></div>`;
 }
 
 /** 여섯 칸 핀: 추천한 AI의 칸만 색을 칠한다 */
@@ -185,7 +197,7 @@ function way(starts, pick) {
 }
 
 const clock = (t, add) => { if (!t) return ''; const d = new Date(new Date(t).getTime() + add * 60000); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
-const dayText = (t) => { const d = new Date(t); return `${d.getMonth() + 1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`; };
+export const dayText = (t) => { const d = new Date(t); return `${d.getMonth() + 1}월 ${d.getDate()}일 ${'일월화수목금토'[d.getDay()]}요일`; };
 
 /**
  * 약속 쪽지 한 장.
