@@ -127,7 +127,7 @@ async function courses(pick, area) {
     return top.map((s, i) => ({ ...s, ...(spot[i] ?? {}) }));
   }));
   const all = lists.length === 1 ? lists[0].map((s) => [s]) : lists[0].flatMap((a) => lists[1].map((b) => [a, b]));
-  const score = (c) => c.reduce((n, s) => n + votes(s.bits) + (s.at ? 0 : -1.5) - (been.has(s.name) ? 6 : 0), 0) - (c[1]?.at && c[0].at ? km(c[0].at, c[1].at) * 1.6 : 0);
+  const score = (c) => c.reduce((n, s) => n + votes(s.bits) + (s.at ? 0 : -1.5) - (been.has(s.name) ? 6 : 0), 0) - (c[1]?.at && c[0].at ? km(c[0].at, c[1].at) * 3 : 0);
   return all.filter((c) => !c[1] || c[0].name !== c[1].name).sort((a, b) => score(b) - score(a));
 }
 
