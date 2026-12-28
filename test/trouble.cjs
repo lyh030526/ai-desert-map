@@ -114,6 +114,8 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
       const p = await open({ map: 'fake' });
       const m = await open({ todo: false }); await put(m, 0, '부천'); await put(m, 1, '노원'); await put(m, 'L', '영등포'); await m.waitForSelector('.acts'); await m.click('[data-before]'); await put(m, 'L', '강남'); await m.waitForFunction(() => document.querySelectorAll('.tally li:first-child .old').length === 2); const l2 = m.url(); ok('지난 약속을 여러 번 넣기', (new URL(l2)).searchParams.getAll('l').length === 2 && /그전에 영등포/.test(await m.textContent('#last')), await m.textContent('.tally'));
       const m2 = await open({ todo: false, url: '/' + new URL(l2).search }); await m2.waitForSelector('.acts'); ok('받은 링크에도 여러 번이 이어짐', await m2.textContent('.tally') === await m.textContent('.tally'), await m2.textContent('.tally'));
+      const pl = await m.textContent('.plan'); ok('앞으로 두 번 더 만날 곳', /이번.+다음.+그다음/.test(pl) && /세 번째엔/.test(pl), pl);
+      const rd = await open({ todo: false, url: '/six/' }); ok('모은 글 페이지는 내용부터', await rd.isVisible('.fact h2') && !(await rd.isVisible('.ask')) && await rd.isVisible('.start a'), '');
       // 제안을 고르지 않고 적기만 한 채 버튼을 한 번 누른다
       const t = await open({ todo: false }); await t.waitForSelector('#p1'); await t.fill('#p0', '강남'); await t.fill('#p1', '일산'); await t.fill('#pL', '마포'); await t.click('#go'); await t.waitForFunction(() => document.querySelector('.acts')); ok('적기만 하고 버튼 한 번에 정해짐', /마포/.test(await t.textContent('.bar')) && !/예시/.test(await out(t)), await out(t));
       const f = await open({ todo: false }); await f.waitForSelector('#p1'); await f.fill('#p0', '강남'); await f.fill('#p1', '없는곳없는곳'); await f.click('#go'); await f.waitForFunction(() => /찾지 못했어요/.test(document.querySelector('#msg').textContent)); ok('한 곳만 모르면 그 칸을 알려 줌', /없는곳/.test(await f.textContent('#msg')) && await f.evaluate(() => document.activeElement.id === 'p1'), await f.textContent('#msg'));
@@ -142,9 +144,9 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
     ...[320, 390, 768, 1280].map((width) => async () => {
       for (const url of ['/', '/six/', '/meet/gg-bundang--gg-ilsan/', '/q/places-cafes--jinju/', '/list/']) {
         const p = await open({ map: 'fake', url, todo: false, viewport: { width, height: 800 } });
-        if (!/\/q\//.test(url)) await p.waitForSelector('.pin.start');
+        if (!/\/(q|six|list)\//.test(url)) await p.waitForSelector('.pin.start');
         if (width === 390 && url === '/') { const top = await p.evaluate(() => Math.round(document.querySelector('#out').getBoundingClientRect().top + scrollY)); ok('휴대폰 첫 화면(844px)에서 약속이 보이기 시작', top < 690, `${top}px`); const even = await p.evaluate(() => Math.round(document.querySelector('.even').getBoundingClientRect().bottom + scrollY)); ok('휴대폰 첫 화면(844px)에서 거리 셈까지 보임', even < 844, `${even}px`); }
-        for (const f of ['todo', 'when']) await p.click(`[data-fold=${f}]`);
+        if (!/\/(six|list)\//.test(url)) for (const f of ['todo', 'when']) await p.click(`[data-fold=${f}]`);
         const m = await p.evaluate(() => {
           const seen = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden'; };
           const small = [...document.querySelectorAll('button,input,summary,main a')].filter((e) => seen(e) && !e.closest('.foot,.week,.pin,#osm') && e.closest('.box')?.getBoundingClientRect().height !== 0 && e.getBoundingClientRect().height < 44).map((e) => e.textContent.slice(0, 12));

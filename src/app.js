@@ -1,5 +1,5 @@
 // 화면 조작: 출발지 고르기, 카카오 지도, 친구에게 보내기, 달력, 지난 약속
-import { past4, dayText, ITEMS, FOODS, USUAL, item, aiShops, choose, note, km, kmText, gapText, votes, pin, esc, josa } from './meet.mjs';
+import { past4, dayText, ITEMS, FOODS, USUAL, item, aiShops, ahead, choose, note, km, kmText, gapText, votes, pin, esc, josa } from './meet.mjs';
 
 const $ = (s) => document.querySelector(s);
 const base = document.documentElement.dataset.base;
@@ -235,7 +235,7 @@ async function go(wish, quiet, who = people, prev = null) {
     if (wish?.length) { const w = list.findIndex((c) => c.every((s, i) => !s || s.name === wish[i])); if (w > 0) list.unshift(...list.splice(w, 1)); }
     const stops = await fill(list[0], items, pick, 0, wish);
     if (my !== run) return;
-    now = { pick, list, items, k: 0, stops, area, week, people: ready, quiet, back };
+    now = { pick, plan: ahead(areas, ready.map((p) => p.at), quiet ? USUAL : course, pick, back?.far), list, items, k: 0, stops, area, week, people: ready, quiet, back };
     if (!quiet) say('');
     draw();
     if (!quiet && innerWidth < 900) $('#out').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
@@ -257,7 +257,7 @@ const link = (invite) => {
 };
 function draw() {
   const { pick, stops, area, week } = now;
-  $('#out').innerHTML = `${note({ starts: now.people, pick, stops, when: now.quiet === 'demo' ? '' : when(), head: now.quiet === 'demo' ? $('#out .bh').textContent : '', week, area: area.n, last: now.back })}${now.quiet === 'demo' ? '' : `<div class="acts"><button type="button" class="main" data-act="send">친구에게 보내기</button><button type="button" data-act="pic">거리 그림</button><button type="button" data-act="cal">달력에 넣기</button>${turns() > 1 ? '<button type="button" data-act="next">다른 가게로</button>' : ''}</div><p class="done" id="done" role="status"></p>`}`;
+  $('#out').innerHTML = `${note({ starts: now.people, pick, stops, when: now.quiet === 'demo' ? '' : when(), head: now.quiet === 'demo' ? $('#out .bh').textContent : '', week, area: area.n, last: now.back, plan: now.plan })}${now.quiet === 'demo' ? '' : `<div class="acts"><button type="button" class="main" data-act="send">친구에게 보내기</button><button type="button" data-act="pic">거리 그림</button><button type="button" data-act="cal">달력에 넣기</button>${turns() > 1 ? '<button type="button" data-act="next">다른 가게로</button>' : ''}</div><p class="done" id="done" role="status"></p>`}`;
   if (!now.quiet) history.replaceState(null, '', link());
   if (!calm && !now.quiet) $('#out').animate([{ transform: 'translateY(14px)', opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-out' });
   paint(stops);

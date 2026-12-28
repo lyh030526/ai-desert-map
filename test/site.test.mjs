@@ -26,13 +26,31 @@ test('페이지마다 제 제목·설명·주소·공유 그림이 있고 겹치
 
 test('결과가 첫 HTML에 있고 GenRank.com 질문 링크와 측정 주가 붙는다', () => {
   for (const [f, h] of pages) {
+    if (h.includes('<main class="read">')) { // 약속 쪽지 없이 찾은 것만 싣는 페이지
+      const fact = h.slice(h.indexOf('class="fact"'));
+      assert.ok(fact.match(/https:\/\/www\.genrank\.com\/ko-kr\/q\/[a-z-]+--[a-z-]+"/g)?.length >= 3, `${f} 근거 링크`);
+      assert.match(fact, /\d{4}년 \d+월 \d+일 주 측정/, f);
+      continue;
+    }
     const out = h.slice(h.indexOf('id="out"'), h.indexOf('id="where"'));
     assert.match(out, /에서 만나요<\/h2>/, f);
-    const stops = out.match(/<h3>/g).length;
+    const stops = out.match(/class="stop"/g).length;
     assert.ok(out.match(/https:\/\/www\.genrank\.com\/ko-kr\/q\/(?:places|services)-[a-z-]+--[a-z-]+"/g)?.length >= stops, `${f} 근거 링크`);
     if (out.includes('class="versus"')) assert.ok(out.match(/class="versus"[\s\S]*?<\/table>/)[0].match(/genrank\.com\/ko-kr\/q\//g).length >= 4, `${f} 견준 두 동네의 근거`);
     assert.match(out, /\d{4}년 \d+월 \d+일 주 측정/, f);
   }
+});
+
+test('별칭은 도시 가운데가 아니라 제 위치를 가리킨다', () => {
+  const at = (n) => D.places.find((p) => p[0] === n).slice(2);
+  assert.ok(km(at('제주시'), at('서귀포')) > 20);
+  for (const [n, city] of [['노형동', 'jeju'], ['사상', 'busan'], ['유성', 'daejeon'], ['계양', 'incheon']]) assert.ok(km(at(n), A[city].at) > 3, n);
+});
+
+test('앞으로 두 번 더 만날 곳은 서로 다르고, 싣는 것은 비기거나 차이가 준다', () => {
+  let seen = 0;
+  for (const [f, h] of pages) for (const [, plan] of h.matchAll(/<div class="plan">([\s\S]*?)<\/div>/g)) { seen++; assert.equal(new Set([...plan.matchAll(/<\/span>([^<]+)<\/li>/g)].map((x) => x[1])).size, 3, f); }
+  assert.ok(seen > 300, `${seen}쪽`);
 });
 
 test('안쪽 링크가 모두 열린다', () => {

@@ -136,6 +136,25 @@ export function choose(areas, starts, codes = USUAL, before = null) {
 }
 
 /** 동네를 정해 두고 그 안에서 들를 곳만 고르기 (질문마다 열리는 페이지) */
+export function ahead(areas, starts, codes, pick, before = null) {
+  const gap = (l) => Math.max(...l) - Math.min(...l), add = (...l) => starts.map((_, i) => l.reduce((n, f) => n + f[i], 0));
+  const base = add(pick.far, before ?? starts.map(() => 0)), slots = slotsOf(codes);
+  const all = Object.entries(areas).filter(([slug]) => slug !== pick.slug).map(([slug, a]) => ({ slug, name: a.n, far: starts.map((at) => km(at, a.at)), shops: shopsIn(a, slug, slots, 1) })).filter((x) => x.shops);
+  const least = Math.min(Math.max(...pick.far), ...all.map((x) => Math.max(...x.far)));
+  const short = Math.min(...all.map((x) => x.far.reduce((n, d) => n + d, 0)));
+  // 비기려고 멀리 끌려가지 않게, 가장 가까운 동네보다 5km 넘게 더 가는 곳은 뺀다
+  const near = all.filter((x) => Math.max(...x.far) <= least + 5).map((x) => ({ ...x, cost: Math.max(...x.far) - least + (x.far.reduce((n, d) => n + d, 0) - short) * 0.15 - x.shops.reduce((n, l) => n + votes(l[0].bits), 0) * 0.2 }));
+  let best = null;
+  for (const [i, a] of near.entries()) for (const b of near.slice(i + 1)) {
+    const sum = add(base, a.far, b.far), cost = Math.max(0, gap(sum) - 3) * 2 + gap(sum) * 0.2 + a.cost + b.cost;
+    if (!best || cost < best.cost) best = { cost, sum, next: gap(add(base, a.far)) <= gap(add(base, b.far)) ? [a, b] : [b, a] };
+  }
+  if (!best) return null;
+  // 견줄 것: 같은 세 번을 늘 가운데 동네에서만 만날 때
+  const plain = choose(areas, starts, codes), still = add(before ?? starts.map(() => 0), plain.far.map((d) => d * 3));
+  return { next: best.next, sum: best.sum, gap: gap(best.sum), plain: plain.name, still: gap(still) };
+}
+const planned = (pick, plan) => `<div class="plan"><h3>앞으로 두 번 더 만난다면</h3><ol><li><span>이번</span>${esc(pick.name)}</li><li><span>다음</span>${esc(plan.next[0].name)}</li><li><span>그다음</span>${esc(plan.next[1].name)}</li></ol><p>${plan.gap <= 3 ? '세 번째엔 비겨요.' : `세 번째엔 차이가 ${kmText(plan.gap)}예요.`}${plan.still > plan.gap + 3 ? ` 계속 ${esc(plan.plain)}에서만 만나면 ${kmText(plan.still)} 차이가 나요.` : ''}</p></div>`;
 export function inside(areas, slug, codes) {
   const area = areas[slug], shops = shopsIn(area, slug, codes.map((c) => item(c).cats), 1);
   return shops && { slug, name: area.n, at: area.at, shops, far: [] };
@@ -203,7 +222,7 @@ export const dayText = (t) => { const d = new Date(t); return `${d.getMonth() + 
  * 약속 쪽지 한 장.
  * starts [{n}], last = {n:지난번 만난 곳, far:[저마다 온 거리], sum:여러 번 합친 값인지}, pick = choose() 결과, stops = 들를 가게 [{name,bits,cat,slug,url?,addr?,at?}], when = '2027-01-09T18:30' 또는 ''
  */
-export function note({ starts, pick, stops, when = '', week, head = '', why = '', area, last = null }) {
+export function note({ starts, pick, stops, when = '', week, head = '', why = '', area, last = null, plan = null }) {
   let clockAt = 0;
   const items = stops.map((s, i) => {
     const before = stops[i - 1], gap = before?.at && s.at ? km(before.at, s.at) : null, at = clockAt;
@@ -215,5 +234,5 @@ export function note({ starts, pick, stops, when = '', week, head = '', why = ''
   }).join('');
   return `<p class="bh">${head || (when ? `${dayText(when)} 약속` : '약속 쪽지')}</p>
 <div class="win"><h2>${esc(pick.name)}에서 만나요</h2>${last ? tally(starts, pick, last) : way(starts, pick)}${why ? `<p class="why">${why}</p>` : pick.moved || (last && pick.plain) ? `<details class="because"${!last && Math.max(...pick.far) > 0.68 * Math.max(...starts.flatMap((a) => starts.map((b) => km(a.at, b.at)))) ? ' open' : ''}><summary>왜 ${esc(pick.name)}${josa(pick.name, '이에요', '예요')}?</summary>${reason(pick, starts, last)}</details>` : reason(pick, starts, last)}</div>
-<ol class="stops">${items}</ol><p class="week">AI 추천: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정</p>`;
+<ol class="stops">${items}</ol>${plan && plan.gap <= Math.max(3, plan.still - 1) ? planned(pick, plan) : ''}<p class="week">AI 추천: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정</p>`;
 }

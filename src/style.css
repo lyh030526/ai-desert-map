@@ -188,6 +188,17 @@ form { margin-top: 18px; }
 .swap td { padding: 2px 0; border-top: 1px solid var(--rule); }
 .swap td:last-child { text-align: right; }
 .swap a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; text-underline-offset: 4px; }
+.read .ask, .read .result { display: none; }
+.start a { display: inline-flex; align-items: center; min-height: 52px; padding: 0 22px; border-radius: 4px; background: var(--ink); color: #fff; font-weight: 700; text-decoration: none; }
+.plan { padding: 16px 18px; border-top: 1px solid var(--rule); }
+.plan h3 { margin: 0; font: 700 16px/1.4 var(--body); }
+.plan ol { display: grid; grid-template-columns: repeat(3, 1fr); list-style: none; margin: 12px 0 0; padding: 0; }
+.plan li { position: relative; padding-top: 18px; font: 400 20px/1.3 var(--big); }
+.plan li::before { content: ''; position: absolute; top: 4px; left: 0; right: 0; height: 2px; background: var(--ink); }
+.plan li::after { content: ''; position: absolute; top: 0; left: 0; width: 10px; height: 10px; border-radius: 50%; background: var(--ink); }
+.plan li:last-child::before { right: calc(100% - 10px); }
+.plan li span { display: block; font: 400 13px/1.4 var(--body); color: var(--sub); }
+.plan p { margin: 10px 0 0; font-size: 15px; }
 .all6 { list-style: none; margin: 8px 0 0; padding: 0; }
 .all6 li { display: flex; gap: 12px; border-top: 1px solid var(--rule); }
 .all6 li a { border: 0; justify-content: flex-start; }
@@ -234,6 +245,7 @@ figcaption { font-size: 13px; color: var(--sub); }
   .where { grid-area: 3 / 1; }
   .win { padding: 22px 24px 20px; }
   .stop { padding: 18px 24px; }
+  .plan { padding: 18px 24px; }
   .gap { margin-left: 45px; }
   .acts, .week, .mapnote { padding-left: 24px; padding-right: 24px; }
   .fact .week { padding: 0; }
