@@ -22,16 +22,16 @@
 <main>
 <header><a class="name" href="__BASE__/">__PIN__SixPick</a></header>
 <section class="ask">
-<h1>__H1__</h1><p class="lead">__LEAD__</p>
+__TALK__<h1>__H1__</h1><p class="lead">__LEAD__</p>
 <p class="hi" id="hi" hidden></p>
 <form id="f" autocomplete="off">
-<div id="people"></div>
-<button type="button" class="more" id="more">한 사람 더</button>
+<div class="who"><button type="button" class="more" id="more">한 사람 더</button><div id="people"></div></div>
 <p class="ask-what">무엇을 할까요 <span>누른 순서대로, 네 곳까지</span></p>
 <div class="chips" id="kind" role="group" aria-label="무엇을 할까요"></div>
-<div class="row own"><label class="sr" for="own">다른 것 직접 적기</label><div class="box"><input id="own" maxlength="12" placeholder="직접 적기: 만화카페, 곱창" enterkeyhint="done"><button type="button" id="add">넣기</button></div></div>
-<div class="chips small" id="food" role="group" aria-label="무엇을 먹을까요"></div>
-<div class="row when"><label for="when">언제</label><div class="box"><input type="datetime-local" id="when"></div></div>
+<div class="row own" id="own-row" hidden><label class="sr" for="own">다른 것 직접 적기</label><div class="box"><input id="own" maxlength="12" placeholder="예: 만화카페, 곱창" enterkeyhint="done"><button type="button" id="add">넣기</button></div></div>
+<div class="folds" id="folds"></div>
+<div class="chips small" id="food" role="group" aria-label="밥 종류" hidden></div>
+<div class="row when" id="when-row" hidden><label for="when">언제 만날까요</label><div class="box"><input type="datetime-local" id="when"></div></div>
 <button class="go" id="go">만날 곳 정하기</button>
 <button type="button" class="invite" id="invite">친구 출발지를 몰라요. 링크로 물어보기</button>
 <p class="msg" id="msg" role="status"></p>

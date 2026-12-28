@@ -2,7 +2,7 @@
 //   SITE_URL=https://lyh030526.github.io/sixpick node scripts/build.mjs
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
-import { CAT, CAT_NAME, NAMED, choose, inside, note, km, votes as bits, pin, esc, josa, weekText } from '../src/meet.mjs';
+import { CAT, CAT_NAME, NAMED, choose, inside, note, km, votes as bits, proof, pin, esc, josa, weekText } from '../src/meet.mjs';
 
 const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const site = (process.env.SITE_URL || 'http://localhost:4173').replace(/\/$/, '');
@@ -123,9 +123,9 @@ const v = createHash('sha256').update(text('src/app.js') + text('src/meet.mjs') 
 const layout = text('src/page.html');
 const urls = [];
 const write = (file, body) => { fs.mkdirSync(`dist/${file}`.replace(/\/[^/]*$/, ''), { recursive: true }); fs.writeFileSync(`dist/${file}`, body); };
-function page({ path, title, description, og = 'og.png', h1, lead, out, extra = '', data = {} }) {
+function page({ path, title, description, og = 'og.png', talk = '', h1, lead, out, extra = '', data = {} }) {
   urls.push(path);
-  const fill = { SITE: site, BASE: base, V: v, URL: `${site}/${path}`, TITLE: esc(title), DESC: esc(description), OG: `${site}/${og}`, H1: h1, LEAD: lead, OUT: out, EXTRA: extra, PIN: pin(63).replace('<svg', '<svg class="hand"'), WEEK: weekText(week), DATA: JSON.stringify(data).replace(/</g, '\\u003c') };
+  const fill = { SITE: site, BASE: base, V: v, URL: `${site}/${path}`, TITLE: esc(title), DESC: esc(description), OG: `${site}/${og}`, TALK: talk, H1: h1, LEAD: lead, OUT: out, EXTRA: extra, PIN: pin(63).replace('<svg', '<svg class="hand"'), WEEK: weekText(week), DATA: JSON.stringify(data).replace(/</g, '\\u003c') };
   write(`${path}index.html`, layout.replace(/__([A-Z0-9]+)__/g, (_, k) => fill[k]));
 }
 const firsts = (pick) => pick.shops.map((l) => ({ ...l[0] }));
@@ -155,19 +155,24 @@ function chart() {
 const demoStarts = [{ n: '수원역', at: [127.0, 37.266] }, { n: '노원역', at: [127.061, 37.655] }];
 const demo = choose(areas, demoStarts.map((s) => s.at));
 const [first, second] = popular, gangnam = meetAt['seoul-gangnam']?.length ?? 0;
+// 가장 많이 만나는 동네의 근거: 거리만 재면 다른 동네였던 짝의 수와, 그 동네 밥집·카페 1위
+const pulled = first[1].filter((p) => p.pick.moved).length, best = firsts(first[1][0].pick);
 const shown = ['gg-bucheon--seoul-nowon', 'gg-ilsan--gg-bundang', 'seoul-gangnam--seoul-mapo', 'incheon-songdo--seoul-gwangjin'].map((id) => pairs.find((p) => id === `${p.a}--${p.b}` || id === `${p.b}--${p.a}`)).filter(Boolean);
 page({
   path: '',
   title: 'SixPick: 우리 어디서 만나? 가운데 동네와 밥집·카페까지',
   description: '두 사람의 출발지를 넣으면 가운데 동네를 고르고, AI 여섯 곳이 많이 추천한 밥집과 카페부터 영화, 노래방, 산책까지 걸어 다닐 코스로 짜 줘요. 친구에게 바로 보낼 수 있어요.',
+  talk: '<p class="talk"><span class="me">토요일 어디서 볼까?</span><span class="you">아무 데나 ㅋㅋ</span></p>',
   h1: '우리 어디서 만나?',
-  lead: '출발지와 하고 싶은 것만 고르세요. 가운데 동네와 걸어 다닐 코스를 정해 드려요.',
+  lead: '친구와 약속 장소가 안 정해질 때, 출발지만 넣으면 가운데 동네와 걸어 다닐 코스를 정해 드려요.',
   out: card(demoStarts, demo, { head: '예시: 수원역과 노원역에서 출발하면' }),
   data: { starts: demoStarts, demo: true },
   extra: `<section class="fact"><div><h2>수도권 약속,<br>${areas[first[0]].n}${josa(areas[first[0]].n, '이', '가')} 가장 많아요</h2>
 <p>수도권 동네 ${metro.length}곳을 둘씩 짝지은 ${pairs.length.toLocaleString('ko')}쌍을 모두 계산했어요. <b>${first[1].length}쌍(${pct(first[1].length)}%)이 ${areas[first[0]].n}</b>, ${second[1].length}쌍이 ${areas[second[0]].n}에서 만나고, 강남에서 만나는 짝은 ${gangnam}쌍(${pct(gangnam)}%)뿐이에요.</p>
 <p>${moved}쌍은 거리만 재서 고른 동네와 답이 달라요. 조금만 더 가면 AI 추천이 더 모인 동네가 있어서예요.</p>
-<p class="week">GenRank.com ${weekText(week)} 측정과 상가정보의 동네 위치로 계산</p></div>${chart()}</section>
+<p>${areas[first[0]].n}에서 만나는 ${first[1].length}쌍 가운데 ${first[1].length - pulled}쌍은 거리로도 여기가 가운데예요. 나머지 ${pulled}쌍은 AI 추천이 모인 이 가게들 덕분에 다른 동네에서 옮겨 왔어요.</p>
+<ul class="proofs">${best.map((s) => `<li><span><b>${esc(s.name)}</b> ${CAT_NAME[s.cat]}, AI ${bits(s.bits)}곳 추천</span><a href="${proof(s.cat, first[0])}" target="_blank" rel="noopener">GenRank.com 근거</a></li>`).join('')}</ul>
+<p class="week"><a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정과 상가정보의 동네 위치로 계산</p></div>${chart()}</section>
 <section class="pairs"><h2>다른 두 곳은 어디서 만날까요</h2><ul>${shown.map((p) => `<li><a href="${pairUrl(p)}">${pairName(p)} <span>${p.pick.name}</span></a></li>`).join('')}</ul><a class="all" href="${base}/list/">모든 짝 보기</a></section>`,
 });
 

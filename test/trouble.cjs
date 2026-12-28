@@ -51,10 +51,10 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
       await meet(p, '강남', '마포');
       await p.click('[data-kind=sing]'); await p.waitForFunction(() => document.querySelectorAll('.stop').length === 3);
       let t = await p.textContent('.stop:last-child'); ok('노래방은 앞 가게 둘레에서', /노래방 1호/.test(t) && /AI 추천은 아니에요/.test(t) && !/GenRank/.test(t), t);
-      await p.fill('#own', '만화카페'); await p.keyboard.press('Enter'); await p.waitForFunction(() => document.querySelectorAll('.stop').length === 4); t = await out(p); ok('직접 적은 말로 네 곳 코스', /만화카페 1호/.test(t) && (await p.$$eval('#kind [aria-pressed=true]', (l) => l.map((e) => e.textContent).join())) === '1밥,2카페,3노래방,4만화카페', await p.$$eval('#kind [aria-pressed=true]', (l) => l.map((e) => e.textContent).join()));
+      await p.click('[data-fold=own]'); await p.fill('#own', '만화카페'); await p.keyboard.press('Enter'); await p.waitForFunction(() => document.querySelectorAll('.stop').length === 4); t = await out(p); ok('직접 적은 말로 네 곳 코스', /만화카페 1호/.test(t) && (await p.$$eval('#kind [aria-pressed=true]', (l) => l.map((e) => e.textContent).join())) === '1밥,2카페,3노래방,4만화카페', await p.$$eval('#kind [aria-pressed=true]', (l) => l.map((e) => e.textContent).join()));
       await p.click('[data-kind=walk]'); ok('다섯 번째는 막고 알려 줌', /네 곳까지/.test(await p.textContent('#msg')), await p.textContent('#msg'));
       const u = p.url(), names = await p.$$eval('.stop h3', (l) => l.map((e) => e.textContent).join()); const q = await open({ map: 'fake', url: `/${new URL(u).search}` }); await q.waitForSelector('.acts'); const same = await q.$$eval('.stop h3', (l) => l.map((e) => e.textContent).join()); ok('네 곳 코스 링크도 그대로', same === names, `${names} / ${same}`);
-      await p.click('[data-food=kr]'); await p.waitForFunction(() => /한식 맛집 \d호/.test(document.querySelector('.stop h3').textContent)); ok('한식으로 바꾸기', true, await p.textContent('.stop h3'));
+      await p.click('[data-fold=food]'); await p.click('[data-food=kr]'); await p.waitForFunction(() => /한식 맛집 \d호/.test(document.querySelector('.stop h3').textContent)); ok('한식으로 바꾸기', true, await p.textContent('.stop h3'));
       await p.click('[data-act=next]'); await p.waitForTimeout(300); ok('카카오맵에서 찾은 곳도 다른 가게로', true, await p.$$eval('.stop h3', (l) => l.map((e) => e.textContent).join()));
       for (const k of ['meal', 'cafe', 'sing']) await p.click(`[data-kind=${k}]`); await p.click('[data-own]'); ok('다 빼면 하나는 남김', /적어도 한 곳/.test(await p.textContent('#msg')), await p.textContent('#msg'));
       await p.fill('#own', '없는것'); await p.click('#add'); await p.waitForFunction(() => /직접 골라/.test(document.querySelector('#out').textContent)); ok('못 찾은 것은 못 찾았다고', true, await p.textContent('.stop:last-child'));
@@ -77,7 +77,7 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
       t = await meet(p, '수원', '노원'); ok('지도가 안 돼도 약속은 정해짐', /에서 만나요/.test(t) && !(await p.isVisible('#where')), t);
       await p.click('[data-kind=movie]'); await p.waitForFunction(() => document.querySelectorAll('.stop').length === 3); t = await p.textContent('.stop:last-child'); ok('지도 없이 영화', /직접 골라 주세요/.test(t), t);
       await p.click('[data-kind=movie]'); await p.waitForFunction(() => document.querySelectorAll('.stop').length === 2);
-      await p.click('[data-food=j]'); await p.waitForFunction(() => /일식/.test(document.querySelector('.stop').textContent)); ok('일식으로 바꾸기', true, await out(p));
+      await p.click('[data-fold=food]'); await p.click('[data-food=j]'); await p.waitForFunction(() => /일식/.test(document.querySelector('.stop').textContent)); ok('일식으로 바꾸기', true, await out(p));
     },
     async () => {
       const p = await open({ map: 'fake', acceptDownloads: true });
@@ -118,6 +118,8 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
       for (const url of ['/', '/meet/gg-bundang--gg-ilsan/', '/q/places-cafes--jinju/', '/list/']) {
         const p = await open({ map: 'fake', url, viewport: { width, height: 800 } });
         if (!/\/q\//.test(url)) await p.waitForSelector('.pin.start');
+        if (width === 390 && url === '/') { const top = await p.evaluate(() => Math.round(document.querySelector('#out').getBoundingClientRect().top + scrollY)); ok('휴대폰 첫 화면(844px)에서 약속이 보이기 시작', top < 820, `${top}px`); }
+        for (const f of ['food', 'when', 'own']) await p.click(`[data-fold=${f}]`);
         const m = await p.evaluate(() => {
           const seen = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden'; };
           const small = [...document.querySelectorAll('button,input,summary,main a')].filter((e) => seen(e) && !e.closest('.foot,.week,.pin,#osm') && e.closest('.box')?.getBoundingClientRect().height !== 0 && e.getBoundingClientRect().height < 44).map((e) => e.textContent.slice(0, 12));

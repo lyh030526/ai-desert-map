@@ -310,15 +310,24 @@ async function paint(stops) {
 
 // ---- 시작 ----
 let wideKind = false, wideFood = false;
-/** 코스 고르기: 누른 순서가 들르는 순서 */
+const unfold = { food: false, when: false, own: false };
+/** 코스 고르기: 누른 순서가 들르는 순서. 밥 종류, 날짜, 직접 적기는 누를 때만 펼친다 */
 function chips() {
-  const at = (k) => course.findIndex((c) => c.split('.')[0] === k), food = course.find((c) => c.startsWith('meal'))?.split('.')[1] ?? '';
+  const at = (k) => course.findIndex((c) => c.split('.')[0] === k), meal = at('meal') >= 0;
+  const food = course.find((c) => c.startsWith('meal'))?.split('.')[1] ?? '';
   const more = (id, open) => `<button type="button" class="else" data-wide="${id}" aria-expanded="${open}">${open ? '접기' : '더 보기'}</button>`;
   const chip = (attr, name, i) => `<button type="button" ${attr} aria-pressed="${i >= 0}">${i >= 0 ? `<b>${i + 1}</b>` : ''}${esc(name)}</button>`;
-  $('#kind').innerHTML = Object.entries(ITEMS).filter(([k], i) => i < 8 || wideKind || at(k) >= 0).map(([k, x]) => chip(`data-kind="${k}"`, x.n, at(k))).join('')
-    + course.map((c, i) => (c.startsWith('t~') ? chip(`data-own="${i}"`, item(c).n, i) : '')).join('') + more('kind', wideKind);
-  $('#food').hidden = at('meal') < 0;
-  $('#food').innerHTML = `<p>밥은 무엇으로 할까요</p>${Object.entries(FOODS).filter(([k], i) => i < 6 || wideFood || k === food).map(([k, x]) => `<button type="button" data-food="${k}" aria-pressed="${k === food}">${x.n}</button>`).join('')}${more('food', wideFood)}`;
+  $('#kind').innerHTML = Object.entries(ITEMS).filter(([k], i) => i < 7 || wideKind || at(k) >= 0).map(([k, x]) => chip(`data-kind="${k}"`, x.n, at(k))).join('')
+    + course.map((c, i) => (c.startsWith('t~') ? chip(`data-own="${i}"`, item(c).n, i) : '')).join('')
+    + `${more('kind', wideKind)}<button type="button" class="else" data-fold="own" aria-expanded="${unfold.own}">직접 적기</button>`;
+  const t = when() ? new Date(when()) : null;
+  const day = t ? `${t.getMonth() + 1}/${t.getDate()} ${'일월화수목금토'[t.getDay()]} ${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}` : '정하기';
+  $('#folds').innerHTML = (meal ? `<button type="button" data-fold="food" aria-expanded="${unfold.food}">밥 종류 <b>${FOODS[food]?.n ?? '아무거나'}</b></button>` : '')
+    + `<button type="button" data-fold="when" aria-expanded="${unfold.when}">언제 <b>${day}</b></button>`;
+  $('#own-row').hidden = !unfold.own;
+  $('#when-row').hidden = !unfold.when;
+  $('#food').hidden = !meal || !unfold.food;
+  $('#food').innerHTML = `${Object.entries(FOODS).filter(([k], i) => i < 6 || wideFood || k === food).map(([k, x]) => `<button type="button" data-food="${k}" aria-pressed="${k === food}">${x.n}</button>`).join('')}${more('food', wideFood)}`;
 }
 /** 코스를 바꾸면, 이미 나온 약속도 새로 짠다 */
 function recourse(next) {
@@ -362,7 +371,7 @@ function open() {
 }
 
 document.addEventListener('input', (e) => { if (e.target.matches('[data-i]')) onType(e.target); });
-$('#when').onchange = () => { if (now && now.quiet !== 'demo') { now.quiet = ''; draw(); } };
+$('#when').onchange = () => { chips(); if (now && now.quiet !== 'demo') { now.quiet = ''; draw(); } };
 document.addEventListener('keydown', (e) => {
   if (!e.target.matches('[data-i]')) { if (e.key === 'Escape') shut(); return; }
   const list = $(`#s${e.target.dataset.i}`);
@@ -383,6 +392,7 @@ document.addEventListener('click', async (e) => {
     const r = await send(link(true), `우리 어디서 만날까? 나는 ${people[mine()].n}에서 출발해. 네 출발지만 넣어 줘!`);
     return say(r === 'copy' ? '초대 주소를 복사했어요. 카톡에 붙여 넣으면 친구가 자기 출발지를 넣을 수 있어요.' : r ? '친구가 출발지를 넣으면 약속이 정해져요.' : '');
   }
+  if (b.dataset.fold) { const f = b.dataset.fold; unfold[f] = !unfold[f]; chips(); return (unfold[f] && f !== 'food' ? $(`#${f}`) : $(`[data-fold=${f}]`)).focus(); }
   if (b.dataset.wide) { if (b.dataset.wide === 'kind') wideKind = !wideKind; else wideFood = !wideFood; chips(); return $(`[data-wide=${b.dataset.wide}]`).focus(); }
   if (b.id === 'add') return addOwn();
   if (b.dataset.own) return recourse(course.filter((_, i) => i !== +b.dataset.own));

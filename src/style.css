@@ -36,6 +36,17 @@ form { margin-top: 18px; }
 .sug li:last-child button { border-bottom: 0; }
 .sug button:hover, .sug button:focus { background: #eef2f5; outline-offset: -3px; }
 .sug small { font-size: 14px; color: var(--sub); }
+.talk { display: flex; justify-content: space-between; align-items: center; gap: 10px; max-width: 330px; margin: 0 0 14px; font-size: 15px; font-weight: 700; }
+.talk span { padding: 7px 13px; border-radius: 14px; }
+.talk .me { background: var(--ink); color: #fff; border-bottom-left-radius: 3px; }
+.talk .you { background: #fff; border-bottom-right-radius: 3px; }
+.who { position: relative; }
+.who .more { position: absolute; z-index: 1; right: 0; top: -12px; }
+.folds { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 10px; }
+.folds button { flex: 1 1 auto; min-height: 44px; padding: 0 12px; border: 0; border-radius: 6px; background: #cbd3db; font-weight: 400; font-size: 15px; white-space: nowrap; }
+.folds button b { margin-left: 4px; }
+.folds button::after { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 0 3px 9px; border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.folds button[aria-expanded='true']::after { transform: rotate(225deg); margin-bottom: -1px; }
 .more, .invite { min-height: 44px; padding: 0; border: 0; background: none; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
 .ask-what { margin: 6px 0 8px; font-size: 15px; font-weight: 700; }
 .ask-what span { margin-left: 6px; font-weight: 400; color: var(--sub); }
@@ -44,9 +55,8 @@ form { margin-top: 18px; }
 .chips button { display: inline-flex; align-items: center; min-height: 44px; padding: 0 13px; border: 1.5px solid var(--ink); border-radius: 6px; background: #fff; }
 .chips button[aria-pressed='true'] { background: var(--ink); color: #fff; }
 .chips button b { display: inline-grid; place-items: center; width: 22px; height: 22px; margin: 0 7px 0 -4px; border-radius: 50%; background: #fff; color: var(--ink); font-size: 14px; font-weight: 900; }
-.chips .else { border-color: transparent; background: none; padding: 0 8px; text-decoration: underline; text-underline-offset: 4px; }
-.small { margin: 12px 0 14px; padding-left: 12px; border-left: 3px solid var(--ink); }
-.small p { flex: 1 0 100%; margin: 0; font-size: 15px; font-weight: 700; }
+.chips .else { border-color: transparent; background: none; padding: 0 3px; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+.small { margin: 2px 0 14px; padding-left: 12px; border-left: 3px solid var(--ink); }
 .small button { font-size: 15px; font-weight: 400; }
 .small button[aria-pressed='true'] { font-weight: 700; }
 .own .box { border-width: 1.5px; }
@@ -122,6 +132,9 @@ form { margin-top: 18px; }
 .fact h2 { font-size: clamp(28px, 8vw, 40px); }
 .fact p { margin: 12px 0 0; max-width: 34em; }
 .fact .week { padding: 0; border: 0; }
+.proofs { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--rule); max-width: 34em; }
+.proofs li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 14px; padding: 4px 0; border-bottom: 1px solid var(--rule); }
+.proofs a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 700; text-underline-offset: 4px; }
 .chart { width: 100%; height: auto; }
 .chart > circle { fill: var(--ink); }
 .chart > path { fill: none; stroke: var(--ink); stroke-width: 1; opacity: 0.07; }
@@ -136,6 +149,11 @@ form { margin-top: 18px; }
 .list a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 18px; text-underline-offset: 4px; }
 .foot { margin: 0; font-size: 13px; color: var(--sub); }
 
+@media (max-width: 899px) {
+  main { gap: 16px; }
+  .box input { height: 48px; }
+  .fact, .pairs { margin-top: 10px; }
+}
 @media (max-width: 374px) {
   .chart > g > text { font-size: 23px; }
 }
@@ -149,5 +167,6 @@ form { margin-top: 18px; }
   .acts, .week, .mapnote { padding-left: 24px; padding-right: 24px; }
   .fact .week { padding: 0; }
   .fact { grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; margin-top: 28px; padding-top: 36px; }
+  .pairs { margin-top: 24px; }
   .pairs ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 60px; }
 }
