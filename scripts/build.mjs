@@ -149,3 +149,5 @@ fs.writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site}/s
 fs.writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${paths.map((p) => `<url><loc>${esc(site + encodeURI(p))}</loc><lastmod>${d.week ?? ''}</lastmod></url>`).join('')}</urlset>\n`);
 fs.writeFileSync('dist/.nojekyll', '');
 console.log(`dist/ ${paths.length}쪽`);
+// 시험 화면은 실패해도 원래 사이트 배포를 막지 않는다
+try { await import('./new.mjs'); } catch (e) { console.log(`::warning::시험 화면 /new/ 만들기 실패: ${e.message}`); }

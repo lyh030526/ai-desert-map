@@ -93,3 +93,10 @@ test('브랜드 화면: 매장이 없는 지역에서 계산기로 이어진다'
   assert.match(b, /href="[^"]*\/\?g=[a-z]+&amp;sgg=\d+&amp;b=/);
   const nf = fs.readFileSync('dist/404.html', 'utf8'); assert.match(nf, /location\.replace/);
 });
+
+test('시험 화면 /new/: 데이터와 비밀값', () => {
+  const h = fs.readFileSync('dist/new/index.html', 'utf8'), D = JSON.parse(h.match(/type="application\/json">([\s\S]*?)<\/script>/)[1]);
+  assert.ok(Object.keys(D.R).length >= 70 && Object.values(D.Q).flatMap(Object.keys).length > 500, '지역과 질문 수');
+  assert.ok(!/__[A-Z]+__/.test(h), '채우지 않은 자리'); assert.match(h, /name="robots" content="noindex"/);
+  assert.ok(!/appkey=[0-9a-f]{32}/i.test(h), '지도 키는 화면에 적지 않는다');
+});
