@@ -211,13 +211,10 @@ page({
   lead: '지난번 거리까지 셈해 만날 곳을 정해요.',
   out: card(demoStarts, demo, { head: '예시: 지난번엔 영등포였다면', last: demoLast }),
   data: { starts: demoStarts, last: lastAt, demo: true },
-  extra: `<section class="fact"><div>${cafe6.length && !seoulTop6 ? `<h2>여섯 AI가 모두 꼽은 카페<br>서울엔 없어요</h2>
-<p>서울 동네 ${seoulCafe.length}곳의 1위 카페는 많아야 AI ${seoulBest}곳이 추천했어요. ${seoulLow.map((k) => areas[k].n).join(', ')}에서는 1위도 ${cafeAi(seoulLow[0])}곳뿐이에요. 여섯 곳이 모두 꼽은 카페는 전국 ${allCafe.length}개 동네 중 ${cafe6.length}곳, 모두 서울 밖에 있어요.</p>` : `<h2>여섯 AI가 모두 꼽은 카페<br>${allCafe.length}개 동네 중 ${cafe6.length}곳</h2>
-<p>동네마다 1위 카페를 추천한 AI가 몇 곳인지 세었어요. 대부분은 AI마다 다른 카페를 꼽아요.</p>`}
-
-<p class="week"><a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정</p>
-<p class="ways"><a class="six" href="${base}/list/">늘 가운데면 열 번에 ${Math.round(tenPlain)}km 차이</a> <a class="six" href="${base}/six/">여섯 AI가 모두 꼽은 가게</a></p></div>
-<div><ul class="all6">${[...cafe6, ...seoulLow].slice(0, 7).map((k) => `<li><a href="${base}/q/places-cafes--${k}/"><i>${pin(areas[k].q.k[0][1])}</i><b>${areas[k].n}</b> <span>${esc(areas[k].q.k[0][0])}, AI ${cafeAi(k)}곳</span></a><a class="why6" href="${proof('k', k)}" target="_blank" rel="noopener" aria-label="${areas[k].n} 카페 GenRank.com 근거">근거</a></li>`).join('')}</ul></div></section>`,
+  extra: `<section class="fact"><div><h2>${kmText(stepKm)}만 더 가면<br>추천이 모여요</h2>
+<p>수도권 ${pairs.length}쌍 가운데 ${steps.length}쌍은 딱 가운데보다 2km 안쪽 옆 동네에 더 많은 AI가 꼽은 카페가 있어요. 옮기면 1위 카페를 추천한 AI가 평균 ${stepFrom.toFixed(1)}곳에서 <b>${stepTo.toFixed(1)}곳</b>으로 늘어요. 그래서 바로 옆 동네까지 견줘서 정해요.</p>
+<p class="ways"><a class="six" href="${base}/list/">늘 가운데면 열 번에 ${Math.round(tenPlain)}km 차이</a> <a class="six" href="${base}/six/">여섯 AI가 모두 꼽은 가게</a></p></div><div><table class="swap"><thead><tr><th>딱 가운데</th><th>조금 더 가면</th><th></th></tr></thead><tbody>${swapTop.map((l) => `<tr>${[l[0].mid, l[0].better].map((k) => `<td><a href="${proof('k', k)}" target="_blank" rel="noopener">${areas[k].n} <b>AI ${cafeAi(k)}곳</b></a></td>`).join('')}<td>${l.length}쌍</td></tr>`).join('')}</tbody></table>
+<p class="week">누르면 GenRank.com 근거로 가요. <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정, 직선거리로 계산</p></div></section>`,
 });
 
 // 여섯 AI가 모두 꼽은 가게
@@ -233,9 +230,10 @@ page({
   extra: `<section class="fact"><div><h2>${listed.size.toLocaleString('ko')}곳 중<br>${everyone.length}곳뿐</h2>
 <p>전국 동네 ${new Set([...listed.values()].map((s) => s.slug)).size}곳에서 AI들이 추천한 가게를 모두 셌어요. ${Math.round((byVotes[0] / listed.size) * 100)}%는 AI 한 곳만 추천했어요. 한 AI한테만 물으면 갈 곳이 AI마다 달라져요.</p>
 <figure>${chart()}<figcaption>핀의 색칠된 칸 수가 추천한 AI 수예요.</figcaption></figure><p class="week"><a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정. 표기만 다른 이름은 합쳤고, 아주 다르게 적힌 같은 가게는 따로 세어질 수 있어요.</p>
-<h3>가운데보다 ${kmText(stepKm)} 더 가면 추천이 모여요</h3>
-<p>수도권 ${pairs.length}쌍 가운데 ${steps.length}쌍(${Math.round((steps.length / pairs.length) * 100)}%)은 가운데 동네에서 2km 안쪽으로 더 가면 더 많은 AI가 꼽은 카페가 있어요. 1위 카페를 추천한 AI가 평균 ${stepFrom.toFixed(1)}곳에서 ${stepTo.toFixed(1)}곳으로 늘어요. 그래서 SixPick은 가운데 바로 옆까지 봐요.</p>
-<table class="swap"><thead><tr><th>딱 가운데</th><th>조금 더 가면</th><th></th></tr></thead><tbody>${swapTop.map((l) => `<tr>${[l[0].mid, l[0].better].map((k) => `<td><a href="${proof('k', k)}" target="_blank" rel="noopener">${areas[k].n} <b>AI ${cafeAi(k)}곳</b></a></td>`).join('')}<td>${l.length}쌍</td></tr>`).join('')}</tbody></table></div>
+${cafe6.length && !seoulTop6 ? `<h3>여섯 AI가 모두 꼽은 카페 서울엔 없어요</h3>
+<p>서울 동네 ${seoulCafe.length}곳의 1위 카페는 많아야 AI ${seoulBest}곳이 추천했어요. ${seoulLow.map((k) => areas[k].n).join(', ')}에서는 1위도 ${cafeAi(seoulLow[0])}곳뿐이에요. 여섯 곳이 모두 꼽은 카페는 전국 ${allCafe.length}개 동네 중 ${cafe6.length}곳, 모두 서울 밖에 있어요.</p>` : `<h3>여섯 AI가 모두 꼽은 카페 ${allCafe.length}개 동네 중 ${cafe6.length}곳</h3>
+<p>동네마다 1위 카페를 추천한 AI가 몇 곳인지 세었어요. 대부분은 AI마다 다른 카페를 꼽아요.</p>`}
+<ul class="all6">${[...cafe6, ...seoulLow].slice(0, 7).map((k) => `<li><a href="${base}/q/places-cafes--${k}/"><i>${pin(areas[k].q.k[0][1])}</i><b>${areas[k].n}</b> <span>${esc(areas[k].q.k[0][0])}, AI ${cafeAi(k)}곳</span></a><a class="why6" href="${proof('k', k)}" target="_blank" rel="noopener" aria-label="${areas[k].n} 카페 GenRank.com 근거">근거</a></li>`).join('')}</ul></div>
 <div><ul class="all6">${everyone.map((s) => `<li><a href="${base}/${encodeURI(shopPath(s.slug, s.name))}"><b>${esc(s.name)}</b> <span>${areas[s.slug].n} ${CAT_NAME[s.cat]}</span></a><a class="why6" href="${proof(s.cat, s.slug)}" target="_blank" rel="noopener" aria-label="${esc(s.name)} GenRank.com 근거">근거</a></li>`).join('')}</ul></div></section>`,
 });
 

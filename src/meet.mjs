@@ -137,6 +137,7 @@ export function choose(areas, starts, codes = USUAL, before = null) {
 
 /** 동네를 정해 두고 그 안에서 들를 곳만 고르기 (질문마다 열리는 페이지) */
 export function ahead(areas, starts, codes, pick, before = null) {
+  if (starts.length < 2) return null; // 가게·질문 페이지처럼 출발지가 없으면 셈할 거리도 없다
   const gap = (l) => Math.max(...l) - Math.min(...l), add = (...l) => starts.map((_, i) => l.reduce((n, f) => n + f[i], 0));
   const base = add(pick.far, before ?? starts.map(() => 0)), slots = slotsOf(codes);
   const all = Object.entries(areas).filter(([slug]) => slug !== pick.slug).map(([slug, a]) => ({ slug, name: a.n, far: starts.map((at) => km(at, a.at)), shops: shopsIn(a, slug, slots, 1) })).filter((x) => x.shops);
