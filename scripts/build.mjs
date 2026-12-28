@@ -2,7 +2,7 @@
 //   SITE_URL=https://lyh030526.github.io/sixpick node scripts/build.mjs
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
-import { CAT, CAT_NAME, choose, inside, note, km, votes as bits, pin, esc, josa, weekText } from '../src/meet.mjs';
+import { CAT, CAT_NAME, NAMED, choose, inside, note, km, votes as bits, pin, esc, josa, weekText } from '../src/meet.mjs';
 
 const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const site = (process.env.SITE_URL || 'http://localhost:4173').replace(/\/$/, '');
@@ -68,7 +68,7 @@ for (const file of fs.readdirSync('data/raw/region')) {
   used++;
   const city = region.level === 'sido' ? region : byId[region.parent_id];
   const area = (areas[slug] ??= { n: place, s: SHORT[city?.name_ko] ?? '', sido: region.level === 'sido', q: {} });
-  area.q[letter[category]] = ranked.slice(0, 10).map((s) => [s.name, s.votes, s.count]);
+  area.q[letter[category]] = ranked.filter((s, i) => i < 10 || NAMED.some((x) => x.cats.includes(letter[category]) && x.re.test(s.name.replace(/\s/g, '')))).map((s) => [s.name, s.votes, s.count]);
 }
 
 // ---- 2. 어느 시·군·구가 어느 질문 지역에 속하는지 ----
@@ -159,9 +159,9 @@ const shown = ['gg-bucheon--seoul-nowon', 'gg-ilsan--gg-bundang', 'seoul-gangnam
 page({
   path: '',
   title: 'SixPick: 우리 어디서 만나? 가운데 동네와 밥집·카페까지',
-  description: '두 사람의 출발지를 넣으면 가운데 동네를 고르고, AI 여섯 곳이 많이 추천한 밥집과 걸어갈 카페를 약속 하나로 정해 줘요. 친구에게 바로 보낼 수 있어요.',
+  description: '두 사람의 출발지를 넣으면 가운데 동네를 고르고, AI 여섯 곳이 많이 추천한 밥집과 카페부터 영화, 노래방, 산책까지 걸어 다닐 코스로 짜 줘요. 친구에게 바로 보낼 수 있어요.',
   h1: '우리 어디서 만나?',
-  lead: '출발지 두 곳만 넣으세요. 가운데 동네, 밥집, 걸어갈 카페까지 약속 하나로 정해 드려요.',
+  lead: '출발지와 하고 싶은 것만 고르세요. 가운데 동네와 걸어 다닐 코스를 정해 드려요.',
   out: card(demoStarts, demo, { head: '예시: 수원역과 노원역에서 출발하면' }),
   data: { starts: demoStarts, demo: true },
   extra: `<section class="fact"><div><h2>수도권 약속,<br>${areas[first[0]].n}${josa(areas[first[0]].n, '이', '가')} 가장 많아요</h2>
@@ -192,7 +192,7 @@ for (const p of pairs) {
 const questions = [];
 for (const [slug, area] of Object.entries(areas)) for (const cat of Object.keys(CAT)) {
   if (!area.q[cat]) continue;
-  const kind = cat === 'k' ? 'cafe' : cat === 's' ? 'study' : 'meal', pick = inside(areas, slug, kind, kind === 'meal' ? cat : '');
+  const meal = 'wjc'.includes(cat), pick = inside(areas, slug, meal ? [`meal.${cat}`, 'cafe'] : [{ k: 'cafe', s: 'study', n: 'nail', h: 'hair', g: 'gym' }[cat]]);
   if (!pick) continue;
   const here = meetAt[slug] ?? [], path = `q/${CAT[cat]}--${slug}/`, name = CAT_NAME[cat];
   questions.push({ slug, cat, path });

@@ -16,7 +16,9 @@
     },
     services: {
       Places: function () {
-        this.keywordSearch = (text, done) => setTimeout(() => {
+        this.keywordSearch = (text, done, opt = {}) => setTimeout(() => {
+          // 둘레 찾기: 그 자리 옆에 여섯 곳이 있다고 답한다 ('없는' 것은 못 찾는다)
+          if (opt.location) return /없는/.test(text) ? done([], 'ZERO_RESULT') : done(Array.from({ length: 6 }, (_, i) => ({ place_name: `${text} ${i + 1}호`, category_name: '음식점 한식 육류 술집 영화관 노래연습장 공원 전시관', category_group_code: '', address_name: '검사동', x: opt.location.lng + 0.001 * (i + 1), y: opt.location.lat, place_url: `http://place.map.kakao.com/9${i}`, road_address_name: '둘레로 1' })), 'OK');
           const [area, ...rest] = text.split(' '), p = at.get(area);
           if (!p || !rest.length) return done([], 'ZERO_RESULT');
           const name = rest.join(' ');

@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { CAT, choose, inside, km, votes } from '../src/meet.mjs';
+import { CAT, FOODS, ITEMS, aiShops, choose, inside, item, km, votes } from '../src/meet.mjs';
 
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 const D = JSON.parse(fs.readFileSync('dist/data/meet.json', 'utf8')), A = D.areas;
@@ -29,7 +29,7 @@ test('결과가 첫 HTML에 있고 GenRank.com 질문 링크와 측정 주가 �
     const out = h.slice(h.indexOf('id="out"'), h.indexOf('id="where"'));
     assert.match(out, /에서 만나요<\/h2>/, f);
     const stops = out.match(/<h3>/g).length;
-    assert.equal(out.match(/https:\/\/www\.genrank\.com\/ko-kr\/q\/places-[a-z-]+--[a-z-]+"/g)?.length, stops, `${f} 근거 링크`);
+    assert.equal(out.match(/https:\/\/www\.genrank\.com\/ko-kr\/q\/(?:places|services)-[a-z-]+--[a-z-]+"/g)?.length, stops, `${f} 근거 링크`);
     assert.match(out, /\d{4}년 \d+월 \d+일 주 측정/, f);
   }
 });
@@ -53,7 +53,7 @@ test('원본 답과 같은 추천 수인지 질문마다 다시 센다', () => {
 
 test('만날 동네: 가장 먼 사람의 거리가 한가운데보다 크게 늘지 않는다', () => {
   const at = Object.values(A).map((a) => a.at);
-  for (let i = 0; i < at.length; i++) for (let j = i; j < at.length; j++) for (const kind of ['meal', 'cafe']) {
+  for (let i = 0; i < at.length; i++) for (let j = i; j < at.length; j++) for (const kind of [['meal', 'cafe'], ['cafe'], ['movie'], ['nail', 'meal.kr']]) {
     const p = choose(A, [at[i], at[j]], kind);
     assert.ok(p && p.shops.every((l) => votes(l[0].bits) >= 2));
     assert.ok(p.max <= p.middle.max + 3 + 1e-9);
@@ -61,7 +61,18 @@ test('만날 동네: 가장 먼 사람의 거리가 한가운데보다 크게 �
   }
   const same = choose(A, [A['seoul-gangnam'].at, A['seoul-gangnam'].at]);
   assert.ok(km(same.at, A['seoul-gangnam'].at) <= 2);
-  assert.ok(inside(A, 'mokpo', 'meal', 'w').shops.length === 2);
+  assert.ok(inside(A, 'mokpo', ['meal.w', 'cafe']).shops.length === 2);
+});
+
+test('코스 칸: 짧은 말이 오가도 같고, 이상한 말은 버린다', () => {
+  for (const k in ITEMS) assert.equal(item(k).code, k);
+  for (const f in FOODS) if (f) assert.equal(item(`meal.${f}`).code, `meal.${f}`);
+  assert.equal(item('t~방탈출 카페').n, '방탈출 카페');
+  for (const bad of ['', 'zzz', 't~', 'constructor', '__proto__']) assert.equal(item(bad), null, bad);
+  for (const x of [...Object.values(ITEMS), ...Object.values(FOODS)]) assert.ok(x.cats || x.fit || x.n === '아무거나', x.n);
+  const pasta = Object.entries(A).filter(([k, a]) => aiShops(a, k, item('meal.pasta')).length);
+  assert.ok(pasta.length > 20, `파스타 집이 있는 동네 ${pasta.length}`);
+  for (const [k, a] of pasta) assert.match(aiShops(a, k, item('meal.pasta'))[0].name, /파스타|스파게티/);
 });
 
 test('출발지 사전: 좌표가 모두 우리나라 안', () => {

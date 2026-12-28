@@ -27,7 +27,9 @@
 <form id="f" autocomplete="off">
 <div id="people"></div>
 <button type="button" class="more" id="more">한 사람 더</button>
+<p class="ask-what">무엇을 할까요 <span>누른 순서대로, 네 곳까지</span></p>
 <div class="chips" id="kind" role="group" aria-label="무엇을 할까요"></div>
+<div class="row own"><label class="sr" for="own">다른 것 직접 적기</label><div class="box"><input id="own" maxlength="12" placeholder="직접 적기: 만화카페, 곱창" enterkeyhint="done"><button type="button" id="add">넣기</button></div></div>
 <div class="chips small" id="food" role="group" aria-label="무엇을 먹을까요"></div>
 <div class="row when"><label for="when">언제</label><div class="box"><input type="datetime-local" id="when"></div></div>
 <button class="go" id="go">만날 곳 정하기</button>

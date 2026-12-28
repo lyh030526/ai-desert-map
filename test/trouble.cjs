@@ -29,9 +29,9 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
     await c.route('**/data/map.json*', (r) => (map === 'fake' ? r.fulfill({ json: { kakao: 'fake' } }) : r.fulfill({ status: 404 })));
     // 가짜 걷는 길: 두 점 사이에 꺾이는 곳 하나를 넣는다
     if (walk) await c.route('https://routing.openstreetmap.de/**', (r) => {
-      const [a, b] = new URL(r.request().url()).pathname.split('/').pop().split(';').map((p) => p.split(',').map(Number));
+      const spots = new URL(r.request().url()).pathname.split('/').pop().split(';').map((p) => p.split(',').map(Number));
       asked.push(r.request().url());
-      return r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { code: 'Ok', routes: [{ distance: 640, geometry: { coordinates: [a, [a[0], b[1]], b] } }] } });
+      return r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { code: 'Ok', routes: [{ legs: spots.slice(1).map(() => ({ distance: 640 })), geometry: { coordinates: spots.flatMap((s, i) => (i ? [[spots[i - 1][0], s[1]], s] : [s])) } }] } });
     });
     if (store) await c.addInitScript((v) => { for (const k in v) localStorage.setItem(k, JSON.stringify(v[k])); }, store);
     const p = await c.newPage();
@@ -48,6 +48,20 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
   const jobs = [
     async () => {
       const p = await open({ map: 'fake' });
+      await meet(p, '강남', '마포');
+      await p.click('[data-kind=sing]'); await p.waitForFunction(() => document.querySelectorAll('.stop').length === 3);
+      let t = await p.textContent('.stop:last-child'); ok('노래방은 앞 가게 둘레에서', /노래방 1호/.test(t) && /AI 추천은 아니에요/.test(t) && !/GenRank/.test(t), t);
+      await p.fill('#own', '만화카페'); await p.keyboard.press('Enter'); await p.waitForFunction(() => document.querySelectorAll('.stop').length === 4); t = await out(p); ok('직접 적은 말로 네 곳 코스', /만화카페 1호/.test(t) && (await p.$$eval('#kind [aria-pressed=true]', (l) => l.map((e) => e.textContent).join())) === '1밥,2카페,3노래방,4만화카페', await p.$$eval('#kind [aria-pressed=true]', (l) => l.map((e) => e.textContent).join()));
+      await p.click('[data-kind=walk]'); ok('다섯 번째는 막고 알려 줌', /네 곳까지/.test(await p.textContent('#msg')), await p.textContent('#msg'));
+      const u = p.url(), names = await p.$$eval('.stop h3', (l) => l.map((e) => e.textContent).join()); const q = await open({ map: 'fake', url: `/${new URL(u).search}` }); await q.waitForSelector('.acts'); const same = await q.$$eval('.stop h3', (l) => l.map((e) => e.textContent).join()); ok('네 곳 코스 링크도 그대로', same === names, `${names} / ${same}`);
+      await p.click('[data-food=kr]'); await p.waitForFunction(() => /한식 맛집 \d호/.test(document.querySelector('.stop h3').textContent)); ok('한식으로 바꾸기', true, await p.textContent('.stop h3'));
+      await p.click('[data-act=next]'); await p.waitForTimeout(300); ok('카카오맵에서 찾은 곳도 다른 가게로', true, await p.$$eval('.stop h3', (l) => l.map((e) => e.textContent).join()));
+      for (const k of ['meal', 'cafe', 'sing']) await p.click(`[data-kind=${k}]`); await p.click('[data-own]'); ok('다 빼면 하나는 남김', /적어도 한 곳/.test(await p.textContent('#msg')), await p.textContent('#msg'));
+      await p.fill('#own', '없는것'); await p.click('#add'); await p.waitForFunction(() => /직접 골라/.test(document.querySelector('#out').textContent)); ok('못 찾은 것은 못 찾았다고', true, await p.textContent('.stop:last-child'));
+      const x = await open({ url: '/?p=a~127~37.5&p=b~127.1~37.6&k=t~%3Cimg%20src=x%3E,zzz,constructor' }); await x.waitForSelector('.stop'); ok('링크의 이상한 말도 안전', !(await x.$('main img')), await x.textContent('.stop h3'));
+    },
+    async () => {
+      const p = await open({ map: 'fake' });
       await meet(p, '강남', '마포'); await p.waitForFunction(() => /길로 640m/.test(document.querySelector('.gap').textContent)); ok('걷는 시간을 실제 길로', true, await p.textContent('.gap'));
       await p.click('[data-view=near]'); await p.waitForSelector('#osm'); const l = await p.evaluate(() => window.__lines.map((o) => [o.path.length, o.strokeStyle])); ok('가게 둘레에 길대로 선', l.length === 1 && l[0][0] === 5 && l[0][1] === 'solid', JSON.stringify(l));
       await p.click('[data-view=way]'); await p.waitForTimeout(200); ok('오는 길로 돌아오면 걷는 길은 사라짐', (await p.evaluate(() => window.__lines.length)) === 2 && !(await p.$('#osm')), '선 2개');
@@ -61,8 +75,9 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
       await p.fill('#p0', '없는곳없는곳'); await p.click('#go'); await p.waitForFunction(() => /찾지 못했/.test(document.querySelector('#msg').textContent)); ok('모르는 출발지', true, await p.textContent('#msg'));
       await p.fill('#p0', '<img src=x onerror=alert(1)>'); await p.waitForTimeout(400); ok('이상한 글자도 안전', (await p.$('main img')) === null, '그림 없음');
       t = await meet(p, '수원', '노원'); ok('지도가 안 돼도 약속은 정해짐', /에서 만나요/.test(t) && !(await p.isVisible('#where')), t);
-      await p.click('[data-kind=study]'); await p.waitForFunction(() => /스터디카페/.test(document.querySelector('#out').textContent)); ok('같이 공부로 바꾸기', true, await out(p));
-      await p.click('[data-kind=meal]'); await p.click('[data-food=j]'); await p.waitForFunction(() => /일식/.test(document.querySelector('.stop').textContent)); ok('일식으로 바꾸기', true, await out(p));
+      await p.click('[data-kind=movie]'); await p.waitForFunction(() => document.querySelectorAll('.stop').length === 3); t = await p.textContent('.stop:last-child'); ok('지도 없이 영화', /직접 골라 주세요/.test(t), t);
+      await p.click('[data-kind=movie]'); await p.waitForFunction(() => document.querySelectorAll('.stop').length === 2);
+      await p.click('[data-food=j]'); await p.waitForFunction(() => /일식/.test(document.querySelector('.stop').textContent)); ok('일식으로 바꾸기', true, await out(p));
     },
     async () => {
       const p = await open({ map: 'fake', acceptDownloads: true });
