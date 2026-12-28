@@ -143,7 +143,10 @@ const write = (file, body) => { fs.mkdirSync(`dist/${file}`.replace(/\/[^/]*$/, 
 function page({ path, title, description, og = 'og.png', talk = '', h1, lead, out, extra = '', data = {}, read = false }) {
   urls.push(path);
   const fill = { SITE: site, BASE: base, V: v, URL: `${site}/${path}`, TITLE: esc(title), DESC: esc(description), OG: `${site}/${og}`, TALK: talk, H1: h1, LEAD: lead, READ: read ? ' class="read"' : '', GO: read ? `<p class="start"><a href="${base}/">우리는 어디서 만날까요</a></p>` : '', OUT: out, EXTRA: extra, PIN: pin(63).replace('<svg', '<svg class="hand"'), WEEK: weekText(week), DATA: JSON.stringify(data).replace(/</g, '\\u003c') };
-  write(`${decodeURI(path)}index.html`, layout.replace(/__([A-Z0-9]+)__/g, (_, k) => fill[k]));
+  let html = layout.replace(/__([A-Z0-9]+)__/g, (_, k) => fill[k]);
+  // 찾은 것만 싣는 페이지에는 입력칸, 지도, 스크립트가 필요 없다
+  if (read) html = html.replace(/<section class="ask">[\s\S]*?<div class="result">[\s\S]*?<\/div>\n(?=<section class="fact">)/, '').replace(/<h2>([\s\S]*?)<\/h2>/, '<h1>$1</h1>').replace(/<script id="page"[\s\S]*?<\/script>\n<script type="module"[^>]*><\/script>\n/, '');
+  write(`${decodeURI(path)}index.html`, html);
 }
 const firsts = (pick) => pick.shops.map((l) => ({ ...l[0] }));
 const card = (starts, pick, more) => note({ starts, pick, plan: ahead(areas, starts.map((x) => x.at), USUAL, pick, more?.last?.far), stops: firsts(pick), week, area: pick.name, ...more });

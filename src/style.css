@@ -166,7 +166,7 @@ form { margin-top: 18px; }
 
 /* 계산으로 찾은 것 */
 .fact { display: grid; gap: 8px; padding-top: 22px; border-top: 2px solid var(--ink); }
-.fact h2 { font-size: clamp(28px, 8vw, 40px); }
+.fact h1, .fact h2 { font-size: clamp(28px, 8vw, 40px); }
 .fact p { margin: 12px 0 0; max-width: 34em; }
 .fact .week { padding: 0; border: 0; }
 .tens { max-width: 34em; }
@@ -188,7 +188,6 @@ form { margin-top: 18px; }
 .swap td { padding: 2px 0; border-top: 1px solid var(--rule); }
 .swap td:last-child { text-align: right; }
 .swap a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; text-underline-offset: 4px; }
-.read .ask, .read .result { display: none; }
 .start a { display: inline-flex; align-items: center; min-height: 52px; padding: 0 22px; border-radius: 4px; background: var(--ink); color: #fff; font-weight: 700; text-decoration: none; }
 .plan { padding: 16px 18px; border-top: 1px solid var(--rule); }
 .plan h3 { margin: 0; font: 700 16px/1.4 var(--body); }
