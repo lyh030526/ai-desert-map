@@ -1,12 +1,12 @@
 <!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><meta name="description" content="어디서 무엇을 찾는지 적으면 AI 여섯 곳이 가장 많이 추천한 딱 한 곳과 지도를 보여 줘요."><link rel="canonical" href="__SITE__/new/"><meta property="og:title" content="AI 여섯 곳에 대신 물어봤어요"><meta property="og:image" content="__SITE__/img/og-home.png"><title>여섯 표: AI 여섯 곳이 고른 딱 한 곳</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%225 1 110 118%22%3E%3Cg fill=%22none%22 stroke-width=%2210%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22%3E%3Cpath class=%22f%22 stroke=%22%23f0443a%22 d=%22M14 8v22l46 30%22/%3E%3Cpath class=%22f%22 stroke=%22%23f7a400%22 d=%22M60 8v52%22/%3E%3Cpath class=%22f%22 stroke=%22%231fa463%22 d=%22M106 8v22L60 60%22/%3E%3Cpath class=%22f%22 stroke=%22%2300a3c4%22 d=%22M106 112V90L60 60%22/%3E%3Cpath class=%22f%22 stroke=%22%232f5fe0%22 d=%22M60 112V60%22/%3E%3Cpath class=%22f%22 stroke=%22%238a3fd1%22 d=%22M14 112V90l46-30%22/%3E%3C/g%3E%3Ccircle cx=%2260%22 cy=%2260%22 r=%2219%22 fill=%22%23fff%22 stroke=%22%2316181d%22 stroke-width=%228%22/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%224 4 112 112%22%3E%3Cpath fill=%22%2316181d%22 d=%22M60 4c25 0 44 19.500 44 44 0 26-24 43-44 68C40 91 16 74 16 48 16 23.500 35 4 60 4z%22/%3E%3Ccircle cx=%2260%22 cy=%2248%22 r=%2237%22 fill=%22%23fff%22/%3E%3Cg fill=%22none%22 stroke-width=%2215%22%3E%3Cpath stroke=%22%23f0443a%22 d=%22M61.9 20.6A27.5 27.5 0 0 1 82.8 32.6%22/%3E%3Cpath stroke=%22%23f7a400%22 d=%22M84.7 35.9A27.5 27.5 0 0 1 84.7 60.1%22/%3E%3Cpath stroke=%22%231fa463%22 d=%22M82.8 63.4A27.5 27.5 0 0 1 61.9 75.4%22/%3E%3Cpath stroke=%22%2300a3c4%22 d=%22M58.1 75.4A27.5 27.5 0 0 1 37.2 63.4%22/%3E%3Cpath stroke=%22%232f5fe0%22 d=%22M35.3 60.1A27.5 27.5 0 0 1 35.3 35.9%22/%3E%3Cpath stroke=%22%238a3fd1%22 d=%22M37.2 32.6A27.5 27.5 0 0 1 58.1 20.6%22/%3E%3C/g%3E%3C/svg%3E">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700;900&display=swap">
 <style>
 :root{--ink:#16181d;--sub:#565c66;--desk:#dfe5ea;--paper:#fff;--line:#16181d;--stamp:#2f5fe0;--l0:#f0443a;--l1:#f7a400;--l2:#1fa463;--l3:#00a3c4;--l4:#2f5fe0;--l5:#8a3fd1;--big:'Black Han Sans','Noto Sans KR',sans-serif;--body:'Noto Sans KR',sans-serif}
 *{box-sizing:border-box}body{margin:0;background:var(--desk);color:var(--ink);font:400 16px/1.55 var(--body);word-break:keep-all;overflow-wrap:anywhere}
 main{position:relative;max-width:1040px;margin:0 auto;padding:20px 16px 40px;display:grid;gap:22px}
 .name{margin:0;font:400 24px/1 var(--big);min-height:30px;display:flex;align-items:center}
-.hand{position:absolute;top:14px;right:12px;width:min(33vw,132px);pointer-events:none}.hand .off{opacity:.18}
+.hand{position:absolute;top:18px;right:20px;width:min(26vw,104px);pointer-events:none}
 h1{font:400 clamp(32px,9vw,54px)/1.2 var(--big);margin:0;letter-spacing:-.01em}
 .lead{margin:10px 0 0;color:var(--sub);max-width:30em}
 .ask{min-width:0}form{margin-top:18px}form label{font-weight:700;font-size:15px;display:block;margin-bottom:6px}
@@ -21,7 +21,7 @@ h1{font:400 clamp(32px,9vw,54px)/1.2 var(--big);margin:0;letter-spacing:-.01em}
 .pin{display:flex;flex-direction:column;align-items:center;transform:translateY(50%);text-decoration:none;color:var(--ink);font:700 13px/1.2 var(--body)}.pin i{display:block;width:14px;height:14px;border-radius:50%;background:var(--ink);border:2px solid #fff;box-shadow:0 1px 4px #0006}.pin span{margin-top:3px;padding:3px 7px;background:#fff;border:1.5px solid var(--ink);border-radius:4px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pin.num i{width:28px;height:28px;font:700 14px/24px var(--body);font-style:normal;text-align:center;color:#fff}
 .next .no{display:inline-block;width:24px;height:24px;margin-top:1px;border-radius:50%;background:var(--ink);color:#fff;font:700 13px/24px var(--body);text-align:center;vertical-align:1px}
-.pin.top i{width:50px;height:50px;padding:5px;box-sizing:border-box;background:#fff;border:0}  .pin.top i svg{width:40px;height:40px;display:block}.pin.top span{background:var(--ink);border-color:var(--ink);color:#fff;font-size:15px}
+.pin.top{transform:translateY(31px)}.pin.top i{width:44px;height:56px;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 2px 2px #0005)}  .pin.top i svg{width:44px;height:56px;display:block}.pin.top span{box-sizing:border-box;height:28px;background:var(--ink);border-color:var(--ink);color:#fff;font-size:15px}
 .pin.meat i{width:18px;height:18px;background:#1b62d8;border-width:3px}.pin.meat span{border-color:#1b62d8;color:#1b62d8}
 .addr{margin:4px 0 0;font-size:14px;color:var(--sub)}.addr:empty{display:none}
 .metro{position:relative;height:92px;margin-top:12px}.metro svg{display:block;width:100%;height:100%;overflow:visible}.metro path{fill:none;stroke-width:7;stroke-linejoin:round;vector-effect:non-scaling-stroke}.metro .n{stroke:#b3bac4;stroke-width:3;stroke-dasharray:3 5}.metro b{position:absolute;left:50%;top:-1px;width:32px;height:32px;margin-left:-16px;border:7px solid var(--ink);border-radius:50%;background:#fff}
@@ -36,7 +36,7 @@ h1{font:400 clamp(32px,9vw,54px)/1.2 var(--big);margin:0;letter-spacing:-.01em}
 .win .say{margin:6px 0 0;font-size:18px}.win .say b{font-weight:900}
 .why{margin:4px 0 0;font-size:14px;color:var(--sub)}
   .stamps{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
-@media(max-width:374px){.hand{width:84px;top:8px}h1{font-size:30px}.metro{display:none}.stamps{margin-top:16px;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 4px}}
+@media(max-width:374px){.hand{width:66px;top:12px}h1{font-size:30px}.metro{display:none}.stamps{margin-top:16px;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px 4px}}
 .stamps li{text-align:center;font-size:13px;line-height:1.3;color:var(--sub)}.stamps li.y{color:var(--ink);font-weight:700}
 
 
@@ -48,11 +48,11 @@ h1{font:400 clamp(32px,9vw,54px)/1.2 var(--big);margin:0;letter-spacing:-.01em}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .foot{color:var(--sub);font-size:13px;margin:0}.foot a{color:var(--ink)}
 @media(prefers-reduced-motion:no-preference){}
-@media(min-width:900px){.name{font-size:28px;min-height:52px}.hand{width:104px;top:22px;right:20px}.chips{flex-wrap:wrap;margin:12px 0 0;padding:0}.note{padding:9px 28px}main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:56px;padding:44px 32px;align-items:start}.name,.foot{grid-column:1/-1}main{grid-template-rows:auto auto 1fr auto}.ballot{grid-column:2;grid-row:2/span 2}.ask{grid-column:1;grid-row:2}.where{grid-column:1;grid-row:3}.win{padding:26px 28px 24px}.next a{padding:12px 28px}}
-@media(min-width:1180px){.hand{width:140px;top:8px;right:-30px}}
+@media(min-width:900px){.name{font-size:28px;min-height:52px}.hand{width:86px;top:17px;right:60px}.chips{flex-wrap:wrap;margin:12px 0 0;padding:0}.note{padding:9px 28px}main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:56px;padding:44px 32px;align-items:start}.name,.foot{grid-column:1/-1}main{grid-template-rows:auto auto 1fr auto}.ballot{grid-column:2;grid-row:2/span 2}.ask{grid-column:1;grid-row:2}.where{grid-column:1;grid-row:3}.win{padding:26px 28px 24px}.next a{padding:12px 28px}}
+
 </style></head><body><main>
 <p class="name">여섯 표</p>
-<svg class="hand" id="hand" aria-hidden="true" viewBox="5 1 110 118"><g fill="none" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"><path class="f" stroke="#f0443a" d="M14 8v22l46 30"/><path class="f" stroke="#f7a400" d="M60 8v52"/><path class="f" stroke="#1fa463" d="M106 8v22L60 60"/><path class="f" stroke="#00a3c4" d="M106 112V90L60 60"/><path class="f" stroke="#2f5fe0" d="M60 112V60"/><path class="f" stroke="#8a3fd1" d="M14 112V90l46-30"/></g><circle cx="60" cy="60" r="19" fill="#fff" stroke="#16181d" stroke-width="8"/></svg>
+<svg class="hand" id="hand" aria-hidden="true" viewBox="16 4 88 112"><path fill="#16181d" d="M60 4c25 0 44 19.500 44 44 0 26-24 43-44 68C40 91 16 74 16 48 16 23.500 35 4 60 4z"/><circle cx="60" cy="48" r="37" fill="#fff"/><g fill="none" stroke-width="15"><path stroke="#f0443a" d="M61.9 20.6A27.5 27.5 0 0 1 82.8 32.6"/><path stroke="#f7a400" d="M84.7 35.9A27.5 27.5 0 0 1 84.7 60.1"/><path stroke="#1fa463" d="M82.8 63.4A27.5 27.5 0 0 1 61.9 75.4"/><path stroke="#00a3c4" d="M58.1 75.4A27.5 27.5 0 0 1 37.2 63.4"/><path stroke="#2f5fe0" d="M35.3 60.1A27.5 27.5 0 0 1 35.3 35.9"/><path stroke="#8a3fd1" d="M37.2 32.6A27.5 27.5 0 0 1 58.1 20.6"/></g></svg>
 <section class="ask"><h1>AI 여섯 곳에<br>대신 물어봤어요</h1><p class="lead">AI 여섯 곳의 추천이 가장 많이 모이는 딱 한 곳을 알려 드려요.</p>
 <form id="f"><label for="q">어디서 무엇을 찾으세요?</label><div class="box"><input id="q" autocomplete="off" enterkeyhint="search" placeholder="예: 홍대 카페" value="목포 파스타"><button>물어보기</button></div></form><button type="button" class="here" id="me" hidden><svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 1v4M10 15v4M1 10h4M15 10h4" stroke="currentColor" stroke-width="2"/></svg><span>내 위치에서 가까운 곳 찾기</span></button><p class="msg" id="msg" role="status"></p><p class="cover">서울·광역시와 전국 주요 도시의 결과가 있어요.</p><div class="chips" id="h" role="group" aria-label="빠른 선택"></div></section>
 <section class="ballot" aria-live="polite" id="out"></section>
@@ -67,8 +67,8 @@ const SHORT=['Claude','제미나이','GPT','구글','네이버 탭','네이버 �
 const who=(b)=>`<span class="who">${SHORT.map((n,i)=>b>>i&1?`<span><i class="d y" style="--c:var(--l${i})" aria-hidden="true"></i>${n}</span>`:'').join('')}</span>`;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,draw=(els)=>{if(!calm)els.forEach((f,i)=>{f.setAttribute('pathLength',1);f.animate([{strokeDasharray:'1 1',strokeDashoffset:1},{strokeDasharray:'1 1',strokeDashoffset:0}],{duration:420,delay:i*90,easing:'cubic-bezier(.3,.7,.2,1)',fill:'backwards'}).onfinish=()=>f.removeAttribute('pathLength')})};
 const lines=(b)=>`<div class="metro" aria-hidden="true"><svg viewBox="0 0 600 92" preserveAspectRatio="none">${AI.map((_,i)=>{const x=50+i*100;return b>>i&1?`<path class="g" style="stroke:var(--l${i})" d="M${x} 92V62L300 14"/>`:`<path class="n" d="M${x} 92V66"/>`}).join('')}</svg><b></b></div>`;
-// 큰 아이콘도 결과를 따라간다
-const hand=(b)=>{const f=[...$('#hand').querySelectorAll('.f')];f.forEach((x,i)=>x.classList.toggle('off',!(b>>i&1)));draw(f)};
+// 답이 바뀔 때마다 핀이 톡 꽂힌다
+const hand=()=>{if(!calm)$('#hand').animate([{transform:'translateY(-26px)',opacity:0},{transform:'translateY(3px)',opacity:1,offset:.7},{transform:'none'}],{duration:380,easing:'ease-out'})};
 const seal=$('#hand').outerHTML.replace(/ (class="hand"|id="hand")/g,'');
 const map=(p,n)=>'https://map.kakao.com/link/search/'+encodeURIComponent(n.startsWith(p)||n.includes(' '+p)?n:p+' '+n);
 
@@ -107,7 +107,7 @@ function read(text){let t=' '+text.replace(/[^가-힣a-zA-Z0-9\s]/g,' ').replace
 const far=(a,b)=>Math.hypot((a[0]-b[0])*88.8,(a[1]-b[1])*111);
 const near=(at,c,not=[])=>Object.keys(D.R).filter((k)=>!not.includes(k)&&(!c||D.Q[k][c])).map((k)=>[k,far(at,PC[k])]).sort((a,b)=>a[1]-b[1]).slice(0,4);
 const btn=(q,t,on)=>`<button type="button" class="chip${on?' on':''}" data-q="${esc(q)}">${esc(t??q)}</button>`;
-const box=(h,p,o)=>{hand(63);run++;$('#where').hidden=true;$('#out').innerHTML=`<div class="win" style="border:0"><h2>${h}</h2><p class="say">${p}</p>${o?`<div class="opts">${o}</div>`:''}</div>`;$('#src').innerHTML='출처: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a>.'};
+const box=(h,p,o)=>{hand();run++;$('#where').hidden=true;$('#out').innerHTML=`<div class="win" style="border:0"><h2>${h}</h2><p class="say">${p}</p>${o?`<div class="opts">${o}</div>`:''}</div>`;$('#src').innerHTML='출처: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a>.'};
 let run=0,cur=null,me=null;
 const EX=['홍대 카페','해운대 미용실','전주 중국집','판교 헬스장'];
 function chips(k,at,cat){$('#h').innerHTML=k?ORD.filter((c)=>D.Q[k][c]).map((c)=>btn(`${at} ${CN[c]}`,CN[c],c===cat)).join(''):EX.map((x)=>btn(x)).join('');const h=$('#h'),n=h.querySelector('.on');h.scrollLeft=n?n.offsetLeft-h.offsetLeft-(h.clientWidth-n.offsetWidth)/2:0}
@@ -155,7 +155,7 @@ const sido=['서울','경기','인천','부산','대구','대전','광주','울�
 function showL(l,head,note,many){const [r,c,ans]=l[0].slice(3);show(r,c,note,{head,ans,many,L:l.slice(0,4),tie:l.filter((x)=>cnt(x[1])===cnt(l[0][1])).length-1})}
 function show(r,c,note,P){const p=D.R[r][0],[what,a0,total,L0]=D.Q[r][c],L=P?.L??L0,ans=P?.ans??a0,[w,...rest]=L,v=cnt(w[1]),ok=v>=3||!!P,tie=P?.tie??rest.filter((x)=>cnt(x[1])===v).length,near1=P?.near,q0=6-cnt(ans),pl=(x)=>x[3]?D.R[x[3]][0]:p;
 const row=(x,i)=>`<li><a href="${map(pl(x),x[0])}" target="_blank" rel="noopener"><i class="no" aria-hidden="true">${i+(ok?2:1)}</i><span class="nm"><b>${esc(x[0])}</b>${near1?` <small>${km(x.at)}</small>`:P?.many?` <small>${esc(pl(x))}</small>`:''}${who(x[1])}</span><span class="cn">AI ${cnt(x[1])}곳</span></a></li>`;
-hand(ok?w[1]:63);$('#out').innerHTML=`<p class="bh">${P?esc(P.head):`"${esc(p)} ${esc(what)} 추천해 줘"`}</p>${note?`<p class="note">${note}</p>`:''}`+(ok?`<div class="win"><h2>${esc(w[0])}</h2><p class="say">${near1?`내 위치에서 <b>${km(w.at)}</b>, `:P?.many?`${esc(p)}에서 물었을 때 `:''}AI 6곳 중 <b>${v}곳</b>이 골랐어요</p><p class="addr"></p>${v<3?`<p class="why">표가 적으니 참고만 하세요.</p>`:''}${tie&&!near1?`<p class="why">${v}표가 ${P?'여러 ':tie+1}곳이라, 최근 4주 동안 더 자주 불린 곳으로 정했어요.</p>`:''}
+hand();$('#out').innerHTML=`<p class="bh">${P?esc(P.head):`"${esc(p)} ${esc(what)} 추천해 줘"`}</p>${note?`<p class="note">${note}</p>`:''}`+(ok?`<div class="win"><h2>${esc(w[0])}</h2><p class="say">${near1?`내 위치에서 <b>${km(w.at)}</b>, `:P?.many?`${esc(p)}에서 물었을 때 `:''}AI 6곳 중 <b>${v}곳</b>이 골랐어요</p><p class="addr"></p>${v<3?`<p class="why">표가 적으니 참고만 하세요.</p>`:''}${tie&&!near1?`<p class="why">${v}표가 ${P?'여러 ':tie+1}곳이라, 최근 4주 동안 더 자주 불린 곳으로 정했어요.</p>`:''}
 ${lines(w[1])}<ul class="stamps">${AI.map((n,i)=>{const y=w[1]>>i&1,a=ans>>i&1;return `<li class="${y?'y':''}" style="--c:var(--l${i})"><i class="d${y?' y':''}"></i>${n}<span class="sr">${y?' 추천함':a?' 다른 곳을 추천함':' 답 없음'}</span></li>`}).join('')}</ul>
 <a class="go" href="${map(p,w[0])}" target="_blank" rel="noopener">카카오맵에서 보기</a></div>`
 :`<div class="win"><h2>의견이 갈려요</h2><p class="say">AI들이 ${total}곳을 불렀지만, <b>3표 이상 받은 곳이 없어요</b></p><p class="why">억지로 한 곳을 고르지 않을게요. 그나마 표를 받은 곳과, 그곳을 고른 AI예요.</p></div>`)
