@@ -25,6 +25,8 @@ await shot('og', '이번엔 네가 덜 와', '우리 어디서 만나?');
 await page.waitForTimeout(800);
 await shot('og', '이번엔 네가 덜 와', '지난번에 온 거리까지 셈하는 약속 장소');
 for (const [c, h] of [['n', '네일 받고 만나요'], ['h', '머리 하고 만나요'], ['g', '운동하고 만나요'], ['s', '같이 공부해요']]) await shot(`og/cat-${c}`, h, '동네마다 AI 여섯 곳이 많이 추천한 곳');
+await shot('og/six', '여섯 AI가 모두 꼽은 가게', '12,000곳 넘는 추천 가게 중에서');
+await shot('og/list', '너와 나, 어디서 만나?', '수도권 두 동네 990쌍의 만날 곳');
 if (process.argv[2] === 'main') { await browser.close(); process.exit(); }
 for (const slug in areas) await shot(`og/${slug}`, `${areas[slug].n}에서 만나요`, '가운데 동네의 밥집과 걸어갈 카페');
 await browser.close();

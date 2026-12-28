@@ -113,6 +113,8 @@ form { margin-top: 18px; }
 .bar .old { background: #c6ced7; border-right: 2px solid #fff; }
 .bar .new { background: var(--ink); color: #fff; }
 .even { margin: 12px 0 0; font: 400 21px/1.3 var(--big); }
+.because summary { min-height: 44px; padding: 10px 0 0; font-weight: 700; cursor: pointer; }
+.because .why { margin-top: 4px; }
 .else { margin: 4px 0 0; }
 .else s { color: var(--sub); text-decoration-thickness: 2px; }
 .versus { width: 100%; margin-top: 12px; border-collapse: collapse; }
@@ -190,6 +192,8 @@ form { margin-top: 18px; }
 .all6 li { display: flex; gap: 12px; border-top: 1px solid var(--rule); }
 .all6 li a { border: 0; justify-content: flex-start; }
 .all6 a { display: flex; flex-wrap: wrap; align-content: center; align-items: baseline; gap: 0 8px; flex: 1; min-height: 48px; padding: 6px 0; text-decoration: none; }
+.all6 i { align-self: center; font-style: normal; }
+.all6 i svg { display: block; width: 22px; height: 28px; }
 .all6 span { font-size: 14px; color: var(--sub); }
 .all6 li .why6 { flex: 0 0 44px; justify-content: flex-end; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
 .six { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-underline-offset: 4px; }

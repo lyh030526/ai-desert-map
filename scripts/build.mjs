@@ -181,6 +181,8 @@ const ten = pairs.map((p) => {
 });
 const [tenPlain, tenPaid] = [mean(ten.map((t) => t.plain)), mean(ten.map((t) => t.paid))], uneven = ten.filter((t) => t.plain >= 10).length;
 const tenShown = ['gg-suwon--seoul-nowon', 'incheon-songdo--seoul-gwangjin', 'gg-bundang--seoul-gwangjin', 'gg-ilsan--gg-bundang'].map((id) => ten.find(({ p }) => id === `${p.a}--${p.b}` || id === `${p.b}--${p.a}`)).filter(Boolean).sort((a, b) => b.plain - a.plain);
+const allCafe = Object.keys(areas).filter((k) => !areas[k].sido && areas[k].q.k?.length), seoulCafe = allCafe.filter((k) => areas[k].s === '서울'), cafe6 = allCafe.filter((k) => cafeAi(k) === 6);
+const seoulBest = Math.max(...seoulCafe.map(cafeAi)), seoulTop6 = seoulBest === 6, seoulWorst = Math.min(...seoulCafe.map(cafeAi)), seoulLow = seoulCafe.filter((k) => cafeAi(k) === seoulWorst).slice(0, 3);
 const tenBar = (d, cls) => `<div class="bar" aria-hidden="true"><i class="${cls}" style="width:${Math.max(1.5, (d / tenShown[0].plain) * 78).toFixed(1)}%"></i><b>${Math.round(d)}km</b></div>`;
 
 // 첫 화면
@@ -196,16 +198,21 @@ page({
   lead: '지난번 거리까지 셈해 만날 곳을 정해요.',
   out: card(demoStarts, demo, { head: '예시: 지난번엔 영등포였다면', last: demoLast }),
   data: { starts: demoStarts, last: lastAt, demo: true },
-  extra: `<section class="fact"><div><h2>늘 가운데서 만나도<br>열 번이면 ${Math.round(tenPlain)}km 차이</h2>
-<p>수도권 ${pairs.length}쌍이 가운데 동네에서 열 번 만난다고 치고 재 봤어요. <b>한 사람이 평균 ${Math.round(tenPlain)}km를 더 다녀요.</b> 갈 만한 가게가 모인 동네는 딱 가운데에 드물어서, 매번 같은 사람이 조금씩 더 가거든요. 만날 때마다 거리를 갚으면 ${Math.round(tenPaid)}km로 줄어요.</p>
+  extra: `<section class="fact"><div>${cafe6.length && !seoulTop6 ? `<h2>여섯 AI가 모두 꼽은 카페<br>서울엔 없어요</h2>
+<p>서울 동네 ${seoulCafe.length}곳의 1위 카페는 많아야 AI ${seoulBest}곳이 추천했어요. ${seoulLow.map((k) => areas[k].n).join(', ')}에서는 1위도 ${cafeAi(seoulLow[0])}곳뿐이에요. 여섯 곳이 모두 꼽은 카페는 전국 ${allCafe.length}개 동네 중 ${cafe6.length}곳, 모두 서울 밖에 있어요.</p>` : `<h2>여섯 AI가 모두 꼽은 카페<br>${allCafe.length}개 동네 중 ${cafe6.length}곳</h2>
+<p>동네마다 1위 카페를 추천한 AI가 몇 곳인지 세었어요. 대부분은 AI마다 다른 카페를 꼽아요.</p>`}
+<ul class="all6">${[...cafe6, ...seoulLow].slice(0, 7).map((k) => `<li><a href="${base}/q/places-cafes--${k}/"><i>${pin(areas[k].q.k[0][1])}</i><b>${areas[k].n}</b> <span>${esc(areas[k].q.k[0][0])}, AI ${cafeAi(k)}곳</span></a><a class="why6" href="${proof('k', k)}" target="_blank" rel="noopener" aria-label="${areas[k].n} 카페 GenRank.com 근거">근거</a></li>`).join('')}</ul>
+<p class="week"><a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정</p>
 <p class="ways"><a class="six" href="${base}/list/">${pairs.length}쌍 모두 보기</a> <a class="six" href="${base}/six/">여섯 AI가 모두 꼽은 가게</a></p></div>
-<div class="tens"><p class="key"><i class="old"></i>늘 가운데 <i class="new"></i>거리를 갚으면</p>${tenShown.map(({ p, plain, paid, spots }) => `<div class="ten"><h3><a href="${pairUrl(p)}">${pairName(p)}</a></h3><span class="sr">열 번 만나면 늘 가운데 ${Math.round(plain)}km, 거리를 갚으면 ${Math.round(paid)}km 차이</span>${tenBar(plain, 'old')}${tenBar(paid, 'new')}<p class="at"><span>번갈아 만난 곳</span> ${spots.slice(0, 3).map((k) => `<a href="${proof(areas[k].q.k ? 'k' : 'w', k)}" target="_blank" rel="noopener">${areas[k].n}</a>`).join(' ')}</p></div>`).join('')}
+<div class="tens"><h3>늘 가운데서 만나도 열 번이면 ${Math.round(tenPlain)}km 차이</h3>
+<p>추천이 모인 동네는 딱 가운데에 드물어서 매번 같은 사람이 더 가요. ${pairs.length}쌍을 계산하니 평균 ${Math.round(tenPlain)}km, 거리를 갚으면 ${Math.round(tenPaid)}km예요.</p><p class="key"><i class="old"></i>늘 가운데 <i class="new"></i>거리를 갚으면</p>${tenShown.slice(0, 3).map(({ p, plain, paid, spots }) => `<div class="ten"><h3><a href="${pairUrl(p)}">${pairName(p)}</a></h3><span class="sr">열 번 만나면 늘 가운데 ${Math.round(plain)}km, 거리를 갚으면 ${Math.round(paid)}km 차이</span>${tenBar(plain, 'old')}${tenBar(paid, 'new')}<p class="at"><span>번갈아 만난 곳</span> ${spots.slice(0, 3).map((k) => `<a href="${proof(areas[k].q.k ? 'k' : 'w', k)}" target="_blank" rel="noopener">${areas[k].n}</a>`).join(' ')}</p></div>`).join('')}
 <p class="week">동네를 누르면 GenRank.com 근거로 가요. <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정, 직선거리로 계산</p></div></section>`,
 });
 
 // 여섯 AI가 모두 꼽은 가게
 page({
   path: 'six/',
+  og: 'og/six.png',
   title: `여섯 AI가 모두 추천한 가게 ${everyone.length}곳 | SixPick`,
   description: `AI들이 추천한 가게 ${listed.size.toLocaleString('ko')}곳 가운데 여섯 AI가 모두 꼽은 곳: ${everyone.slice(0, 4).map((s) => `${areas[s.slug].n} ${s.name}`).join(', ')} 등. ${weekText(week)} 측정.`,
   h1: `모두가 꼽은<br>${everyone.length}곳`,
@@ -282,6 +289,7 @@ for (const [path, x] of shopPages) {
 // 모든 짝
 page({
   path: 'list/',
+  og: 'og/list.png',
   title: `수도권 두 동네 ${pairs.length.toLocaleString('ko')}쌍, 어디서 만날까 | SixPick`,
   description: `수도권 동네 ${metro.length}곳을 둘씩 짝지어 만날 동네를 모두 정했어요. ${popular.slice(0, 3).map(([k, l]) => `${areas[k].n} ${l.length}쌍`).join(', ')}.`,
   h1: '두 동네를<br>골라 보세요',

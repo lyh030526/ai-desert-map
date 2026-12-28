@@ -34,13 +34,18 @@ const label = (i) => (asked ? ['친구', '내', '친구 2', '친구 3'][i] : WHO
 const mine = () => (asked ? 1 : 0);
 
 let kept = ''; // 이 화면에서 이미 보내거나 달력에 넣은 약속의 날짜
+let earlier = []; // 지난번보다 더 전에 만난 곳들 [{n, at}], 오래된 순서
 let last = null, noLast = false; // 지난번: {n, at} 또는 지금까지 합친 거리 {n, far, sum}
 const spotOf = (i) => (i === 'L' ? last : people[i]);
 const field = (i, name, value, hint, side = '') => `<div class="row"><label for="p${i}">${name}</label>${side}<div class="box"><input id="p${i}" data-i="${i}" value="${esc(value)}" placeholder="${hint}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="s${i}" enterkeyhint="done"></div><ul class="sug" id="s${i}" role="listbox" hidden></ul></div>`;
 function rows() {
   $('#people').innerHTML = people.map((p, i) => field(i, `${label(i)} 출발지`, p.n, i === mine() ? '예: 노원역' : '예: 부천역',
     i === mine() ? '<button type="button" class="side" data-here>내 위치</button>' : i > 1 ? `<button type="button" class="side" data-drop="${i}">빼기</button>` : people.length < 4 ? '<button type="button" class="side" id="more" aria-label="한 사람 더 넣기">+ 한 명</button>' : '')).join('');
-  $('#last').innerHTML = field('L', '지난번에 만난 곳 <span>처음이면 비워 두세요</span>', last?.n ?? '', '예: 영등포');
+  lastRow();
+}
+function lastRow() {
+  $('#last').innerHTML = field('L', `지난번에 만난 곳 <span>${earlier.length ? `그전에 ${earlier.map((e) => esc(e.n)).join(', ')}` : '처음이면 비워 두세요'}</span>`, last?.n ?? '', '예: 영등포',
+    last?.at && earlier.length < 9 ? '<button type="button" class="side" data-before>+ 한 번 더</button>' : earlier.length ? '<button type="button" class="side" data-clear>지우기</button>' : '');
 }
 const sq = (s) => s.replace(/\s/g, '').toLowerCase();
 /** 자세한 주소 찾기. 집 주소가 링크로 퍼지지 않게 이름과 좌표는 동까지만 남긴다 */
@@ -87,7 +92,7 @@ function forget() { noLast = false; if (last?.far) { last = null; if ($('#pL')) 
 function take(i, o) {
   typing++;
   const spot = { n: o.n, at: o.at.map((v) => +v.toFixed(3)) };
-  if (i === 'L') last = spot; else { people[i] = spot; forget(); }
+  if (i === 'L') { last = spot; lastRow(); } else { people[i] = spot; forget(); }
   if (+i === mine()) store.set('start', spot);
   $(`#p${i}`).value = o.n;
   shut();
@@ -110,7 +115,12 @@ function ledger(who, skip = '') {
 }
 const recall = (who) => ledger(who, when());
 /** 지난번 칸을 저마다 온 거리로 바꾼다 */
-const travelled = (l, who) => l && { ...l, far: l.far ?? who.map((p) => km(p.at, l.at)) };
+function travelled(l, who) {
+  const spots = l?.at ? [...earlier, l] : l ? [] : earlier;
+  if (!spots.length) return l && { ...l, far: l.far };
+  const hist = spots.map((s) => ({ n: s.n, far: who.map((p) => km(p.at, s.at)) }));
+  return { n: hist.at(-1).n, hist, sum: hist.length > 1, far: who.map((_, i) => hist.reduce((x, h) => x + h.far[i], 0)) };
+}
 async function here() {
   say('내 위치를 확인하고 있어요');
   try {
@@ -204,15 +214,15 @@ async function go(wish, quiet, who = people, prev = null) {
   const ready = who.map((p) => ({ ...p }));
   if (!quiet) {
     // 약속을 보낸 뒤 날짜를 바꾸면 다음 약속이다: 방금 약속까지 합친 거리에서 이어 간다
-    if (kept && kept !== when()) { last = null; noLast = false; }
+    if (kept && kept !== when()) { last = null; noLast = false; earlier = []; }
     kept = '';
     if (last && !last.at && !last.far) {
       const [o] = await suggest(last.n).catch(() => []);
       if (!o) { say(`지난번에 만난 "${last.n}"${josa(last.n, '을', '를')} 찾지 못했어요. 동네나 역 이름으로 적거나 비워 주세요.`); return $('#pL').focus(); }
       last = { n: o.n, at: o.at.map((v) => +v.toFixed(3)) };
-      $('#pL').value = o.n;
+      lastRow();
     }
-    if (!last && !noLast) { last = recall(ready); $('#pL').value = last?.n ?? ''; }
+    if (!last && !noLast && !earlier.length) { last = recall(ready); $('#pL').value = last?.n ?? ''; }
   }
   const back = travelled(quiet ? prev : last, ready);
   $('#go').setAttribute('aria-busy', 'true');
@@ -239,7 +249,7 @@ const link = (invite) => {
   for (const p of invite ? [people[mine()]] : order) q.append('p', `${p.n}~${p.at.join('~')}`);
   const back = last?.far ? now?.back : null;
   if (!invite && back) q.set('o', [...(asked && back.far.length > 1 ? [back.far[1], back.far[0], ...back.far.slice(2)] : back.far).map((d) => d.toFixed(1)), back.sum ? 1 : 0, back.n].join('~'));
-  else if (last?.at) q.set('l', `${last.n}~${last.at.join('~')}`);
+  else for (const s of last?.at ? [...earlier, last] : earlier) q.append('l', `${s.n}~${s.at.join('~')}`);
   q.set('k', (now && !invite ? now.items.map((x) => x.code) : course).join(','));
   if (when()) q.set('t', when());
   if (!invite && now) q.set('s', now.stops.map((s) => s.name).join('~'));
@@ -431,7 +441,7 @@ function chips() {
 /** 장부에서 다음 약속 잡기: 같은 사람들을 채우고, 지난 약속보다 뒤인 토요일로 */
 function again(book) {
   const me = store.get('start')?.n, who = book.who.map((p) => ({ ...p }));
-  asked = false; kept = ''; last = null; noLast = false;
+  asked = false; kept = ''; last = null; noLast = false; earlier = [];
   people = who.sort((a, b) => (b.n === me) - (a.n === me));
   const late = Math.max(...book.met.map((m) => +new Date(m.t) || 0));
   let d = new Date(saturday());
@@ -461,7 +471,9 @@ function open() {
   const codes = [...new Set((q.get('k') ?? '').split(',').map((c) => item(c)?.code).filter(Boolean))].slice(0, 4);
   if (codes.length) course = codes;
   $('#when').value = /^\d{4}-\d\d-\d\dT\d\d:\d\d$/.test(q.get('t') ?? '') ? q.get('t') : saturday();
-  const [ln, lx, ly] = (q.get('l') ?? '').split('~'), lat = [num(lx, 124, 132), num(ly, 33, 39)];
+  const olds = q.getAll('l');
+  earlier = olds.slice(0, -1).slice(-9).map((s) => s.split('~')).map(([n, x, y]) => ({ n: String(n).slice(0, 20), at: [num(x, 124, 132), num(y, 33, 39)] })).filter((s) => s.n && s.at.every((v) => v != null && !Number.isNaN(v)));
+  const [ln, lx, ly] = (olds.at(-1) ?? '').split('~'), lat = [num(lx, 124, 132), num(ly, 33, 39)];
   if (ln && lat[0] && lat[1]) last = { n: ln.slice(0, 30), at: lat };
   const o = (q.get('o') ?? '').split('~'), far = o.slice(0, from.length).map((v) => num(v, -0.01, 5000));
   if (from.length > 1 && o.length === from.length + 2 && !far.includes(null) && o.at(-1)) last = { n: o.at(-1).slice(0, 30), far, sum: o.at(-2) === '1' };
@@ -519,6 +531,8 @@ document.addEventListener('click', async (e) => {
   if ('food' in b.dataset) return recourse(course.map((c) => (c.startsWith('meal') ? `meal${b.dataset.food && `.${b.dataset.food}`}` : c)));
   if (b.dataset.view) { view = b.dataset.view; return paint(now.stops); }
   if (b.dataset.act === 'next') { const at = now; at.k = (at.k + 1) % turns(); const stops = await fill(at.list[at.k % at.list.length], at.items, at.pick, at.k); if (now === at) { at.stops = stops; draw(); } return; }
+  if ('before' in b.dataset) { earlier.push({ n: last.n, at: last.at }); last = null; noLast = true; lastRow(); return $('#pL').focus(); }
+  if ('clear' in b.dataset) { earlier = []; lastRow(); return go(); }
   if (b.dataset.pic) { const k = books[+b.dataset.pic]; return picture(`거리 장부, 지금까지 ${k.hist.length}번`, k.who, past4(k), b.closest('.book').querySelector('.shot')); }
   if (b.dataset.act === 'pic') return picture(`${dayText(when())} ${now.pick.name}`, now.people, [...(now.back ? past4(now.back) : []), { n: now.pick.name, far: now.pick.far }], $('#done'));
   if (b.dataset.act === 'cal') { calendar(); keep(); $('#done').textContent = '달력 파일을 만들었어요. 이번 거리를 장부에 적었어요. 다음 약속은 여기서 이어서 셈할게요.'; }
