@@ -19,9 +19,9 @@ h1{font:400 clamp(32px,9vw,54px)/1.2 var(--big);margin:0;letter-spacing:-.01em}
 .msg{margin:8px 0 0;font-size:14px;font-weight:700}.msg:empty{display:none}
 .where{min-width:0;background:#fff;border:2px solid var(--line)}.where[hidden]{display:none}#map{height:300px;background:#eceff1}.mapnote{margin:0;padding:9px 14px;font-size:13px;color:var(--sub);border-top:1px solid #b9bfc8}
 .pin{display:flex;flex-direction:column;align-items:center;transform:translateY(50%);text-decoration:none;color:var(--ink);font:700 13px/1.2 var(--body)}.pin i{display:block;width:14px;height:14px;border-radius:50%;background:var(--ink);border:2px solid #fff;box-shadow:0 1px 4px #0006}.pin span{margin-top:3px;padding:3px 7px;background:#fff;border:1.5px solid var(--ink);border-radius:4px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pin.num i{box-sizing:border-box;width:24px;height:24px;font:700 13px/20px var(--body);font-style:normal;text-align:center;color:#fff}
+
 .next .no{display:inline-block;width:24px;height:24px;margin-top:1px;border-radius:50%;background:var(--ink);color:#fff;font:700 13px/24px var(--body);text-align:center;vertical-align:1px}
-.pin.top{transform:translateY(27px)}.pin.top i{width:36px;height:46px;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 2px 2px #0005)}  .pin.top i svg{width:36px;height:46px;display:block}.pin.top span{box-sizing:border-box;height:24px;background:var(--ink);border-color:var(--ink);color:#fff;font-size:13px}
+.pin.top{transform:translateY(27px)}.pin.num{transform:none}.pin.top i,.pin.num i{width:28px;height:36px;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 1px 2px #0006)}  .pin i{font-style:normal}.pin i svg{width:28px;height:36px;display:block}.pin.top span{box-sizing:border-box;height:24px;background:var(--ink);border-color:var(--ink);color:#fff;font-size:13px}
 .pin.meat i{width:18px;height:18px;background:#1b62d8;border-width:3px}.pin.meat span{border-color:#1b62d8;color:#1b62d8}
 .addr{margin:4px 0 0;font-size:14px;color:var(--sub)}.addr:empty{display:none}
 .metro{position:relative;height:92px;margin-top:12px}.metro svg{display:block;width:100%;height:100%;overflow:visible}.metro path{fill:none;stroke-width:7;stroke-linejoin:round;vector-effect:non-scaling-stroke}.metro .n{stroke:#b3bac4;stroke-width:3;stroke-dasharray:3 5}.metro b{position:absolute;left:50%;top:-1px;width:32px;height:32px;margin-left:-16px;border:7px solid var(--ink);border-radius:50%;background:#fff}
@@ -70,7 +70,7 @@ const lines=(b)=>`<div class="metro" aria-hidden="true"><svg viewBox="0 0 600 92
 // 답이 바뀔 때마다 핀이 톡 꽂힌다
 const hand=()=>{if(!calm)$('#hand').animate([{transform:'translateY(-26px)',opacity:0},{transform:'translateY(3px)',opacity:1,offset:.7},{transform:'none'}],{duration:380,easing:'ease-out'})};
 // 지도 핀: 고른 AI의 칸만 색칠하고 나머지는 회색으로 비운다
-const seal=(b)=>{const h=$('#hand').cloneNode(true);h.removeAttribute('id');h.removeAttribute('class');h.querySelectorAll('g path').forEach((f,i)=>{if(!(b>>i&1))f.setAttribute('stroke','#b3bbc6')});return h.outerHTML};
+const seal=(b,no)=>`<svg viewBox="16 4 88 112" aria-hidden="true"><path fill="#16181d" d="M60 4c25 0 44 19.500 44 44 0 26-24 43-44 68C40 91 16 74 16 48 16 23.500 35 4 60 4z"/><circle cx="60" cy="48" r="39" fill="#fff"/>${AI.map((_,i)=>{const q=(a)=>{const t=a*Math.PI/180;return `${(60+32*Math.sin(t)).toFixed(1)} ${(48-32*Math.cos(t)).toFixed(1)}`};return `<path fill="none" stroke-width="13" style="stroke:${b>>i&1?`var(--l${i})`:'#b3bbc6'}" d="M${q(i*60+4)}A32 32 0 0 1 ${q(i*60+56)}"/>`}).join('')}<text x="60" y="61.500" text-anchor="middle" font-size="38" font-weight="900" fill="#16181d">${no}</text></svg>`;
 const map=(p,n)=>'https://map.kakao.com/link/search/'+encodeURIComponent(n.startsWith(p)||n.includes(' '+p)?n:p+' '+n);
 
 // 업종을 부르는 여러 말
@@ -177,7 +177,7 @@ async function pins(L,area,c,ok,nearMode){const my=++run,W=$('#where');let K;try
   const A=[...document.querySelectorAll('#out .next a')];F.forEach((f,i)=>{if(!f)return;const a=ok?(i?A[i-1]:$('.go')):A[i];if(a)a.href=f.url});if(ok&&F[0])$('.addr').textContent=F[0].addr;
   if(!F.some(Boolean)){W.hidden=true;return}
   W.hidden=false;const LL=(p)=>new K.maps.LatLng(p[1],p[0]);theMap??=new K.maps.Map($('#map'),{center:LL(F.find(Boolean).at),level:5});theMap.relayout();ov.forEach((o)=>o.setMap(null));ov=[];const B=new K.maps.LatLngBounds();
-  const add=(at,cls,label,url,z,bits)=>{const e=document.createElement(url?'a':'div');e.className='pin '+cls;if(url){e.href=url;e.target='_blank';e.rel='noopener'}e.innerHTML=cls==='num'?`<i>${z}</i><span class="sr">${esc(label)}</span>`:`<i>${cls==='top'?seal(bits):''}</i><span>${esc(label)}</span>`;if(cls==='num')e.title=label;const o=new K.maps.CustomOverlay({position:LL(at),content:e,zIndex:cls==='num'?20-z:z,clickable:true,yAnchor:1});o.setMap(theMap);ov.push(o);B.extend(LL(at))};
+  const add=(at,cls,label,url,z,bits)=>{const e=document.createElement(url?'a':'div');e.className='pin '+cls;if(url){e.href=url;e.target='_blank';e.rel='noopener'}e.innerHTML=cls==='meat'?`<i></i><span>${esc(label)}</span>`:`<i>${seal(bits,cls==='top'?1:z)}</i><span${cls==='num'?' class="sr"':''}>${esc(label)}</span>`;if(cls==='num')e.title=label;const o=new K.maps.CustomOverlay({position:LL(at),content:e,zIndex:cls==='num'?20-z:z,clickable:true,yAnchor:1});o.setMap(theMap);ov.push(o);B.extend(LL(at))};
   F.forEach((f,i)=>f&&add(f.at,ok&&!i?'top':'num',L[i][0],f.url,ok&&!i?30:i+1,L[i][1]));if(nearMode)add(me,'meat','내 위치','',8);
   if(ov.length>1)theMap.setBounds(B,50,80,60,80);else{theMap.setCenter(LL(F.find(Boolean).at));theMap.setLevel(4)}
   const miss=L.filter((_,i)=>!F[i]).map((x)=>x[0]);$('#mapnote').textContent=(miss.length?`지도에서 찾지 못한 곳: ${miss.join(', ')}. `:'')+'가게를 누르면 카카오맵이 열려요. 위치: 카카오맵'}
