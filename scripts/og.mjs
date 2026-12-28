@@ -21,9 +21,11 @@ const shot = async (file, h, p) => {
   await page.waitForTimeout(60);
   await page.screenshot({ path: `public/${file}.png` });
 };
-await shot('og', '우리 어디서 만나?', '우리 어디서 만나?');
+await shot('og', '이번엔 네가 덜 와', '우리 어디서 만나?');
 await page.waitForTimeout(800);
-await shot('og', '우리 어디서 만나?', '출발지 두 곳이면 동네, 밥집, 카페까지');
+await shot('og', '이번엔 네가 덜 와', '지난번에 온 거리까지 셈하는 약속 장소');
+for (const [c, h] of [['n', '네일 받고 만나요'], ['h', '머리 하고 만나요'], ['g', '운동하고 만나요'], ['s', '같이 공부해요']]) await shot(`og/cat-${c}`, h, '동네마다 AI 여섯 곳이 많이 추천한 곳');
+if (process.argv[2] === 'main') { await browser.close(); process.exit(); }
 for (const slug in areas) await shot(`og/${slug}`, `${areas[slug].n}에서 만나요`, '가운데 동네의 밥집과 걸어갈 카페');
 await browser.close();
 console.log('공유 그림', Object.keys(areas).length + 1);

@@ -70,7 +70,7 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
     },
     async () => {
       const p = await open();
-      let t = await out(p); ok('열자마자 예시 약속', /예시: 수원역과 노원역.*에서 만나요/.test(t), t);
+      let t = await out(p); ok('열자마자 예시 약속', /예시: 지난번엔.*에서 만나요.*지난번 \d+ \+ 이번 \d+/.test(t), t);
       await p.click('#go'); t = await p.textContent('#msg'); ok('빈칸이면 무엇을 적을지 알림', /내 출발지를 적어/.test(t), t);
       await p.fill('#p0', '없는곳없는곳'); await p.click('#go'); await p.waitForFunction(() => /찾지 못했/.test(document.querySelector('#msg').textContent)); ok('모르는 출발지', true, await p.textContent('#msg'));
       await p.fill('#p0', '<img src=x onerror=alert(1)>'); await p.waitForTimeout(400); ok('이상한 글자도 안전', (await p.$('main img')) === null, '그림 없음');
@@ -88,8 +88,22 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
       await p.click('[data-act=send]'); await p.waitForFunction(() => window.sent); ok('보낼 글과 주소', /에서 만나자!.*\nhttp/.test(await p.evaluate(() => window.sent)), await p.evaluate(() => window.sent.split('\n')[0]));
       ok('간 가게 기억', (await saved(p)).length === 1 && (await p.isVisible('#past')), JSON.stringify((await saved(p))[0].shops));
       const [d] = await Promise.all([p.waitForEvent('download'), p.click('[data-act=cal]')]); const ics = fs.readFileSync(await d.path(), 'utf8'); ok('달력 파일', /BEGIN:VEVENT[\s\S]*DTSTART:\d{8}T\d{6}Z[\s\S]*LOCATION:검사로 1/.test(ics), ics.replace(/\r\n/g, ' ').slice(60));
-      const gone = (await saved(p))[0].shops; await p.click('#go'); await p.waitForTimeout(600); const now = await p.$$eval('.stop h3', (l) => l.map((e) => e.textContent)); ok('다음 약속은 간 가게를 빼고', !now.some((n) => gone.includes(n)), now.join());
+      const gone = (await saved(p))[0].shops; await p.click('[data-fold=when]'); await p.fill('#when', '2030-05-04T18:30'); await p.click('#go'); await p.waitForTimeout(700); const now = await p.$$eval('.stop h3', (l) => l.map((e) => e.textContent)); ok('다음 약속은 간 가게를 빼고', !now.some((n) => gone.includes(n)), now.join());
+      const card = await out(p), memo = await p.inputValue('#pL'); ok('다음 약속은 지난번 거리를 이어서 셈함', /지난번 \d+ \+ 이번 \d+/.test(card) && memo.length > 1, `${memo} | ${card}`);
+      await p.click('[data-act=send]'); await p.waitForTimeout(300); const both = await saved(p); ok('거리를 합쳐 기억', both.length === 2 && both[0].total.every((d, i) => d > both[1].total[i]), JSON.stringify(both.map((m) => m.total)));
+      const w = await open({ map: 'fake', url: `/${new URL(p.url()).search}` }); await w.waitForSelector('.acts'); ok('받은 링크에도 거리 셈이 그대로', (await w.textContent('.tally')) === (await p.textContent('.tally')) && (await saved(w)).length === 1, await w.textContent('.tally'));
       const q = await open({ map: 'fake', url: new URL(u).search.replace(/^/, '/') }); await q.waitForSelector('.acts'); ok('받은 링크로 같은 약속', (await q.textContent('.stop h3')) === first, await out(q));
+    },
+    async () => {
+      const p = await open({ map: 'fake' });
+      await meet(p, '부천', '노원'); const plain = await p.textContent('.win h2');
+      await put(p, 'L', '부천'); await p.waitForSelector('.tally'); const t = await out(p), h = await p.textContent('.win h2'); ok('지난번에 만난 곳을 넣으면 멀리 온 쪽으로', plain !== h && /지난번 부천에서 노원 쪽이 .* 더 왔어요/.test(t), `${plain} → ${h} | ${t}`);
+      await p.click('[data-act=next]'); await p.waitForTimeout(200); const r = await open({ map: 'fake', url: `/${new URL(p.url()).search}` }); await r.waitForSelector('.tally'); ok('지난번 만난 곳도 링크로', (await r.textContent('.win h2')) === h && (await r.inputValue('#pL')) === '부천', r.url());
+      await p.evaluate(() => { navigator.share = undefined; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async () => {} } }); });
+      await p.click('[data-act=send]'); await p.waitForFunction(() => /기억했다가/.test(document.querySelector('#done').textContent)); const was = (await saved(p))[0].total; await p.click('[data-fold=when]'); await p.fill('#when', '2030-05-04T18:30'); await p.dispatchEvent('#when', 'change'); await p.waitForFunction(() => /지금까지/.test(document.querySelector('.tally')?.textContent)); const next = await p.textContent('.tally'); ok('보낸 뒤 날짜만 바꿔도 이어서 셈함', was.every((d) => next.includes(`지금까지 ${Math.round(d)} +`)), `${was} | ${next}`);
+      await p.fill('#pL', ''); await p.click('#go'); await p.waitForSelector('.way'); ok('지우면 그냥 가운데로', (await p.textContent('.win h2')) === plain, await p.textContent('.win h2'));
+      await p.fill('#pL', '없는곳없는곳'); await p.waitForTimeout(400); await p.click('#go'); await p.waitForFunction(() => /지난번에 만난/.test(document.querySelector('#msg').textContent)); ok('모르는 지난번 장소', true, await p.textContent('#msg'));
+      const x = await open({ map: 'fake', url: '/?p=a~127~37.5&p=b~127.1~37.6&o=1~zz~1~%3Cimg%20src=x%3E&l=%3Cb%3E~9~9' }); await x.waitForSelector('.acts'); ok('망가진 거리 셈은 무시', !(await x.$('.tally')) && !(await x.$('main img')), await x.textContent('.win h2'));
     },
     async () => {
       const p = await open({ map: 'fake' });

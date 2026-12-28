@@ -29,14 +29,15 @@ test('결과가 첫 HTML에 있고 GenRank.com 질문 링크와 측정 주가 �
     const out = h.slice(h.indexOf('id="out"'), h.indexOf('id="where"'));
     assert.match(out, /에서 만나요<\/h2>/, f);
     const stops = out.match(/<h3>/g).length;
-    assert.equal(out.match(/https:\/\/www\.genrank\.com\/ko-kr\/q\/(?:places|services)-[a-z-]+--[a-z-]+"/g)?.length, stops, `${f} 근거 링크`);
+    assert.ok(out.match(/https:\/\/www\.genrank\.com\/ko-kr\/q\/(?:places|services)-[a-z-]+--[a-z-]+"/g)?.length >= stops, `${f} 근거 링크`);
+    if (out.includes('class="versus"')) assert.ok(out.match(/class="versus"[\s\S]*?<\/table>/)[0].match(/genrank\.com\/ko-kr\/q\//g).length >= 4, `${f} 견준 두 동네의 근거`);
     assert.match(out, /\d{4}년 \d+월 \d+일 주 측정/, f);
   }
 });
 
 test('안쪽 링크가 모두 열린다', () => {
   const have = new Set(pages.map(([, h]) => new URL(pick1(h, /rel="canonical" href="([^"]+)"/)).pathname));
-  for (const [f, h] of pages) for (const [, u] of h.matchAll(/<a [^>]*href="(\/[^"]*)"/g)) assert.ok(have.has(u), `${f} → ${u}`);
+  for (const [f, h] of pages) for (const [, u] of h.matchAll(/<a [^>]*href="(\/[^"]*)"/g)) assert.ok(have.has(u.split('?')[0]), `${f} → ${u}`);
 });
 
 test('원본 답과 같은 추천 수인지 질문마다 다시 센다', () => {
@@ -62,6 +63,19 @@ test('만날 동네: 가장 먼 사람의 거리가 한가운데보다 크게 �
   const same = choose(A, [A['seoul-gangnam'].at, A['seoul-gangnam'].at]);
   assert.ok(km(same.at, A['seoul-gangnam'].at) <= 2);
   assert.ok(inside(A, 'mokpo', ['meal.w', 'cafe']).shops.length === 2);
+});
+
+test('거리 갚기: 더 왔던 사람은 이번에 더 멀리 가지 않고, 합친 차이는 평균으로 줄어든다', () => {
+  const metro = Object.values(A).filter((a) => ['서울', '경기', '인천'].includes(a.s) && !a.sido).map((a) => a.at), gap = (l) => Math.abs(l[0] - l[1]);
+  let n = 0, before = 0, after = 0;
+  for (let i = 0; i < metro.length; i++) for (let j = i + 1; j < metro.length; j += 3) {
+    const at = [metro[i], metro[j]], one = choose(A, at), two = choose(A, at, undefined, one.far), more = one.far[0] > one.far[1] ? 0 : 1;
+    if (gap(one.far) >= 6) assert.ok(two.far[more] <= one.far[more] + 3, `${one.name} → ${two.name}`);
+    before += gap(one.far) * 2; after += gap(two.far.map((d, k) => d + one.far[k])); n++;
+  }
+  assert.ok(n > 200 && after < before * 0.75, `${(before / n).toFixed(1)} → ${(after / n).toFixed(1)}`);
+  // 차이가 없으면 셈하지 않은 것과 같다
+  assert.equal(choose(A, [metro[0], metro[9]], undefined, [7, 7]).slug, choose(A, [metro[0], metro[9]]).slug);
 });
 
 test('코스 칸: 짧은 말이 오가도 같고, 이상한 말은 버린다', () => {
