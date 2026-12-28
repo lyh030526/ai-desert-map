@@ -2,7 +2,7 @@
 
 > **AI 여섯 곳에 대신 물어봤어요.** 가장 많이 추천한 딱 한 곳만 알려 드려요.
 
-**[SixPick 열기](https://lyh030526.github.io/ai-desert-map/)** · 데이터 [GenRank.com](https://www.genrank.com) 지역 질문
+**[SixPick 열기](https://lyh030526.github.io/sixpick/)** · 데이터 [GenRank.com](https://www.genrank.com) 지역 질문
 
 ![SixPick 화면: 적은 말에 맞는 한 곳, 그곳을 고른 AI, 지도](docs/phone.png)
 

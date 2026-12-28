@@ -1,5 +1,5 @@
 // data/ → dist/ : 화면 하나짜리 정적 사이트 (설치할 패키지 없음)
-//   SITE_URL=https://lyh030526.github.io/ai-desert-map node scripts/build.mjs
+//   SITE_URL=https://lyh030526.github.io/sixpick node scripts/build.mjs
 import fs from 'node:fs';
 
 const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
