@@ -22,7 +22,7 @@ h1{font:400 clamp(32px,9vw,54px)/1.2 var(--big);margin:0;letter-spacing:-.01em}
 
 .next .no{display:inline-block;width:24px;height:24px;margin-top:1px;border-radius:50%;background:var(--ink);color:#fff;font:700 13px/24px var(--body);text-align:center;vertical-align:1px}
 .pin.top{transform:translateY(27px)}.pin.num{transform:none}.pin.top i,.pin.num i{width:28px;height:36px;border:0;border-radius:0;background:none;box-shadow:none;filter:drop-shadow(0 1px 2px #0006)}  .pin i{font-style:normal}.pin i svg{width:28px;height:36px;display:block}.pin.top span{box-sizing:border-box;height:24px;background:var(--ink);border-color:var(--ink);color:#fff;font-size:13px}
-.pin.meat i{width:18px;height:18px;background:#1b62d8;border-width:3px}.pin.meat span{border-color:#1b62d8;color:#1b62d8}
+.pin.meat{position:relative;width:18px;height:18px;transform:translateY(9px);pointer-events:none}.pin.meat i{box-sizing:border-box;width:18px;height:18px;background:#1b62d8;border-width:3px}.pin.meat span{position:absolute;left:50%;bottom:21px;margin:0;transform:translateX(-50%);border-color:#1b62d8;color:#1b62d8}.pin.meat.b span{bottom:auto;top:21px}.pin.meat.l span,.pin.meat.r span{bottom:auto;top:50%;transform:translateY(-50%)}.pin.meat.l span{left:auto;right:21px}.pin.meat.r span{left:21px}
 .addr{margin:4px 0 0;font-size:14px;color:var(--sub)}.addr:empty{display:none}
 .metro{position:relative;height:92px;margin-top:12px}.metro svg{display:block;width:100%;height:100%;overflow:visible}.metro path{fill:none;stroke-width:7;stroke-linejoin:round;vector-effect:non-scaling-stroke}.metro .n{stroke:#b3bac4;stroke-width:3;stroke-dasharray:3 5}.metro b{position:absolute;left:50%;top:-1px;width:32px;height:32px;margin-left:-16px;border:7px solid var(--ink);border-radius:50%;background:#fff}
 .d{display:inline-block;width:14px;height:14px;border-radius:50%;border:2px solid #c3c9d1;background:#fff}.d.y{background:var(--c);border-color:var(--c)}.stamps .d{display:block;width:20px;height:20px;margin:-2px auto 6px}
@@ -164,6 +164,8 @@ ${lines(w[1])}<ul class="stamps">${AI.map((n,i)=>{const y=w[1]>>i&1,a=ans>>i&1;r
 const [y,m,d]=D.week.split('-');$('#src').innerHTML=`출처: <a href="https://www.genrank.com/ko-kr/q/${c}--${r}" target="_blank" rel="noopener">GenRank.com</a> ${y}년 ${+m}월 ${+d}일 주${q0?`, 이 질문에는 AI ${q0}곳이 가게를 답하지 않았어요`:''}.`}
 
 // ---- 카카오 지도: 가게 이름으로 위치를 찾아 찍는다. 안 되면 지도만 빠지고 나머지는 그대로 ----
+// '내 위치' 글자: 위, 왼쪽, 오른쪽, 아래 가운데 가게 표시와 가장 덜 겹치는 쪽에 둔다
+const tuck=()=>{const e=$('.pin.meat');if(!e)return;const M=$('#map').getBoundingClientRect(),S=[...document.querySelectorAll('.pin.top i,.pin.num i,.pin.top span')].map((x)=>x.getBoundingClientRect());let best=null;for(const c of ['','l','r','b']){e.className='pin meat '+c;const t=e.lastChild.getBoundingClientRect();let n=t.left<M.left||t.right>M.right||t.top<M.top||t.bottom>M.bottom?1e5:0;for(const q of S)n+=Math.max(0,Math.min(t.right,q.right)-Math.max(t.left,q.left))*Math.max(0,Math.min(t.bottom,q.bottom)-Math.max(t.top,q.top));if(!best||n<best[0])best=[n,c]}e.className='pin meat '+best[1]};
 let kP=null,theMap=null,ov=[];const seen=new Map();
 const kakaoOn=()=>kP??=fetch('../data/map.json').then((r)=>r.json()).then(({kakao})=>new Promise((ok,no)=>{const x=document.createElement('script');x.src=`https://dapi.kakao.com/v2/maps/sdk.js?appkey=${encodeURIComponent(kakao)}&autoload=false&libraries=services`;x.onload=()=>window.kakao.maps.load(()=>ok(window.kakao));x.onerror=()=>no(Error('sdk'));document.head.append(x)}));
 const KC={'places-cafes':/카페|제과|디저트|커피|브런치/,'places-dining-western':/음식점/,'places-dining-japanese':/음식점/,'places-dining-chinese':/음식점/,'services-beauty-hair':/미용/,'services-beauty-nails':/미용|네일/,'services-fitness-gyms':/스포츠|헬스|필라테스/,'services-education-math':/학원|교육/,'places-study-cafes':/스터디|독서실|카페/,'services-auto-wash':/세차|자동차/,'services-home-laundry':/세탁|빨래/};
@@ -176,10 +178,10 @@ async function pins(L,area,c,ok,nearMode){const my=++run,W=$('#where');let K;try
   const F=await Promise.all(L.map((x)=>locate(K,x[0],area(x),x[4]??c)));if(my!==run)return;
   const A=[...document.querySelectorAll('#out .next a')];F.forEach((f,i)=>{if(!f)return;const a=ok?(i?A[i-1]:$('.go')):A[i];if(a)a.href=f.url});if(ok&&F[0])$('.addr').textContent=F[0].addr;
   if(!F.some(Boolean)){W.hidden=true;return}
-  W.hidden=false;const LL=(p)=>new K.maps.LatLng(p[1],p[0]);theMap??=new K.maps.Map($('#map'),{center:LL(F.find(Boolean).at),level:5});theMap.relayout();ov.forEach((o)=>o.setMap(null));ov=[];const B=new K.maps.LatLngBounds();
+  W.hidden=false;const LL=(p)=>new K.maps.LatLng(p[1],p[0]);if(!theMap){theMap=new K.maps.Map($('#map'),{center:LL(F.find(Boolean).at),level:5});K.maps.event.addListener(theMap,'idle',tuck)}theMap.relayout();ov.forEach((o)=>o.setMap(null));ov=[];const B=new K.maps.LatLngBounds();
   const add=(at,cls,label,url,z,bits)=>{const e=document.createElement(url?'a':'div');e.className='pin '+cls;if(url){e.href=url;e.target='_blank';e.rel='noopener'}e.innerHTML=cls==='meat'?`<i></i><span>${esc(label)}</span>`:`<i>${seal(bits,cls==='top'?1:z)}</i><span${cls==='num'?' class="sr"':''}>${esc(label)}</span>`;if(cls==='num')e.title=label;const o=new K.maps.CustomOverlay({position:LL(at),content:e,zIndex:cls==='num'?20-z:z,clickable:true,yAnchor:1});o.setMap(theMap);ov.push(o);B.extend(LL(at))};
-  F.forEach((f,i)=>f&&add(f.at,ok&&!i?'top':'num',L[i][0],f.url,ok&&!i?30:i+1,L[i][1]));if(nearMode)add(me,'meat','내 위치','',8);
-  if(ov.length>1)theMap.setBounds(B,50,80,60,80);else{theMap.setCenter(LL(F.find(Boolean).at));theMap.setLevel(4)}
+  F.forEach((f,i)=>f&&add(f.at,ok&&!i?'top':'num',L[i][0],f.url,ok&&!i?30:i+1,L[i][1]));if(nearMode)add(me,'meat','내 위치','',40);
+  if(ov.length>1)theMap.setBounds(B,50,80,60,80);else{theMap.setCenter(LL(F.find(Boolean).at));theMap.setLevel(4)}tuck();
   const miss=L.filter((_,i)=>!F[i]).map((x)=>x[0]);$('#mapnote').textContent=(miss.length?`지도에서 찾지 못한 곳: ${miss.join(', ')}. `:'')+'가게를 누르면 카카오맵이 열려요. 위치: 카카오맵'}
 // ---- 내 위치에서 가까운 곳 ----
 const gps=()=>new Promise((ok,no)=>navigator.geolocation?navigator.geolocation.getCurrentPosition((p)=>ok([p.coords.longitude,p.coords.latitude]),no,{timeout:10000,maximumAge:120000}):no(Error('none')));
