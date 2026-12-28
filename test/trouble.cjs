@@ -56,6 +56,15 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
   { const bp = fs.readdirSync('dist/b')[0]; p = await page(); await p.goto(`${U}/b/${bp}/`); await p.click('.rows a >> nth=0'); await wait(/간판을 달면/); t = await big(); ok('브랜드 → 계산기', /간판을 달면/.test(t), t); }
   // 16. 지역 페이지
   p = await page(); await p.goto(`${U}/local/jinju/`); t = await p.textContent('main'); ok('지역 페이지', /진주/.test(t) && /AI 답에 하나도 안 나온 동네/.test(t), T(t));
+  // 17. 카카오 지도 (가짜 SDK) → 진짜 지도 위에 길·매장·내 가게, 지도를 누르면 자리 이동
+  const withMap = async (sdk) => { const q2 = await page(); await q2.addInitScript(() => document.addEventListener('DOMContentLoaded', () => { const m = document.createElement('meta'); m.name = 'map'; m.content = 'on'; document.head.append(m); }));
+    await q2.route('**/data/map.json', (r) => r.fulfill({ contentType: 'application/json', body: '{"kakao":"test"}' })); await q2.route('https://dapi.kakao.com/**', sdk); return q2; };
+  p = await withMap((r) => r.fulfill({ contentType: 'text/javascript', body: fake })); await p.goto(`${U}/`); await p.waitForSelector('.t-kmap .kme', { timeout: 10000 });
+  t = await p.evaluate(() => ({ ks: document.querySelectorAll('.t-kmap .ks').length, kd: document.querySelectorAll('.t-kmap .kd.on').length, lines: window.__kl, cv: document.querySelector('.t-map canvas').hidden }));
+  ok('카카오 지도 위 길·매장', t.ks > 0 && t.kd > 0 && t.lines > 0 && t.cv, JSON.stringify(t));
+  { const before = await big(); const bb2 = await (await p.$('.t-kmap')).boundingBox(); await p.mouse.click(bb2.x + bb2.width * 0.8, bb2.y + bb2.height * 0.2); await p.waitForTimeout(900); t = await big(); ok('카카오 지도 눌러 자리', t !== before && /근처에/.test(t), t); }
+  p = await withMap((r) => r.abort()); await p.goto(`${U}/`); await p.waitForTimeout(1500);
+  ok('카카오 못 받으면 그림 지도', !(await p.$('.t-kmap')) && !(await p.$eval('.t-map canvas', (c) => c.hidden)) && /간판을 달면/.test(await big()), 'canvas');
   await b.close(); srv.close();
   console.log(fail ? `실패 ${fail}` : '모두 통과'); process.exit(fail ? 1 : 0);
 })();

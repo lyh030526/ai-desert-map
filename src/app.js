@@ -578,7 +578,38 @@ function mountTool() {
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(me[0], me[1], 13, 0, 7); ctx.fill(); ctx.fillStyle = '#111418'; ctx.beginPath(); ctx.arc(me[0], me[1], 5, 0, 7); ctx.fill();
     ctx.font = "900 14px 'Noto Sans KR', sans-serif"; ctx.fillStyle = '#fff'; ctx.lineWidth = 5; ctx.strokeStyle = '#111418'; ctx.lineJoin = 'round'; ctx.strokeText(on ? '내 가게' : '여기', me[0], me[1] + 30); ctx.fillText(on ? '내 가게' : '여기', me[0], me[1] + 30); ctx.textAlign = 'left';
   }
-  function play() { cancelAnimationFrame(st.anim); const t0 = performance.now(); const step = (now) => { const t = Math.min(1, (now - t0) / 900); draw(t); if (t < 1) st.anim = requestAnimationFrame(step); }; st.anim = requestAnimationFrame(step); }
+  // 카카오 지도: 진짜 지도 위에 같은 길을 얹는다. 못 불러오면 위의 검은 그림이 그대로 남는다
+  const K = { k: null, map: null, objs: [], hit: [] };
+  const LL = (lon, lat) => new K.k.maps.LatLng(lat, lon);
+  const dot = (lon, lat, cls, html = '', z = 1) => { const el = document.createElement('div'); el.className = cls; el.innerHTML = html; const o = new K.k.maps.CustomOverlay({ position: LL(lon, lat), content: el, yAnchor: 0.5, xAnchor: 0.5, zIndex: z }); o.setMap(K.map); K.objs.push(o); return o; };
+  function kDraw() {
+    if (!K.map || !calc) return;
+    for (const o of K.objs) o.setMap(null); K.objs = []; K.hit = [];
+    const M = K.k.maps, on = !!st.slug, hitSet = new Set(on ? calc.hit.map((x) => x.r[0]) : []);
+    const c = new M.Circle({ center: LL(...st.at), radius: R3 * 1000, strokeWeight: 2, strokeColor: '#111418', strokeOpacity: 0.7, strokeStyle: 'dash', fillColor: '#111418', fillOpacity: 0.04 }); c.setMap(K.map); K.objs.push(c);
+    for (const { r, k: kk } of calc.near) { if (r[7] == null || hitSet.has(r[0]) || kk > 6) continue; const l = new M.Polyline({ path: [LL(r[1], r[2]), LL(r[7], r[8])], strokeWeight: 2, strokeColor: '#5b6068', strokeOpacity: 0.55 }); l.setMap(K.map); K.objs.push(l); }
+    for (const x of on ? calc.hit : []) { const l = new M.Polyline({ path: [LL(x.r[1], x.r[2]), LL(x.r[1], x.r[2])], strokeWeight: 4, strokeColor: '#111418', strokeOpacity: 0.95 }); l.setMap(K.map); K.objs.push(l); K.hit.push([l, x.r]); }
+    for (const { r, k: kk } of calc.near) if (kk <= 6 || hitSet.has(r[0])) dot(r[1], r[2], `kd${hitSet.has(r[0]) ? ' on' : ''}`, '', 2);
+    const seen = new Set(); for (const { r } of calc.near) { if (r[7] == null) continue; const k2 = `${r[7]},${r[8]}`; if (seen.has(k2)) continue; seen.add(k2); dot(r[7], r[8], 'ks', `<span>${esc(r[9])}</span>`, 3); }
+    for (const x of [...calc.hit].sort((p2, q2) => q2.r[3] - p2.r[3]).slice(0, on ? 3 : 0)) dot(x.r[1], x.r[2], 'kl', esc(x.r[5]), 4);
+    dot(...st.at, 'kme', `<i></i><b>${on ? '내 가게' : '여기'}</b>`, 5);
+  }
+  function kAnim(t) {
+    const e = 1 - (1 - t) ** 3;
+    for (const [l, r] of K.hit) { const [sx, sy] = r[7] != null ? [r[7], r[8]] : st.at, ex = sx + (st.at[0] - sx) * e, ey = sy + (st.at[1] - sy) * e;
+      const mx = (r[1] + ex) / 2 + (r[2] - sy) * 0.18 * (1 - e), my = (r[2] + ey) / 2 + (sx - r[1]) * 0.18 * (1 - e), pts = [];
+      for (let i = 0; i <= 12; i++) { const u = i / 12, a = (1 - u) ** 2, b = 2 * (1 - u) * u, c = u * u; pts.push(LL(a * r[1] + b * mx + c * ex, a * r[2] + b * my + c * ey)); } l.setPath(pts); }
+  }
+  async function kInit() {
+    let k; try { k = await loadKakao(); } catch { return; }
+    const fig = app.querySelector('.t-map'), el = document.createElement('div'); el.className = 't-kmap'; fig.prepend(el); fig.classList.add('on-k'); cv.hidden = true;
+    K.k = k; K.map = new k.maps.Map(el, { center: LL(...st.at), level: 7 });
+    K.map.setZoomable(false); K.map.addControl(new k.maps.ZoomControl(), k.maps.ControlPosition.RIGHT);
+    k.maps.event.addListener(K.map, 'click', (e) => pick([e.latLng.getLng(), e.latLng.getLat()]));
+    fit(); kDraw(); kAnim(1);
+  }
+  function fit() { if (!K.map) return; const c = new K.k.maps.Circle({ center: LL(...st.at), radius: R3 * 1000 }); K.map.relayout(); K.map.setBounds(c.getBounds()); }
+  function play() { cancelAnimationFrame(st.anim); kDraw(); const t0 = performance.now(); const step = (now) => { const t = Math.min(1, (now - t0) / 900); draw(t); if (K.map) kAnim(t); if (t < 1) st.anim = requestAnimationFrame(step); }; st.anim = requestAnimationFrame(step); }
   function chipsHtml() { chips.innerHTML = tops().map((b) => `<button type="button" class="chip${b.slug === st.slug ? ' on' : ''}" data-b="${esc(b.slug)}">${esc(b.name)} <small>AI ${b.rank}위</small></button>`).join('') + `<button type="button" class="chip${st.slug === '' ? ' on' : ''}" data-b="">내 이름(개인 가게)</button>`; }
   function render() {
     const g = grp(), b = tops().find((x) => x.slug === st.slug), c = calc, me = c.me;
@@ -623,13 +654,14 @@ function mountTool() {
     const pd = P.get('d'), ps = P.get('sgg') || P.get('r');
     if (first && (pd || ps)) { try { places ??= await get('places.json'); const p2 = places.find((y) => y[4] != null && (pd ? y[3] === pd : y[2] === ps)); if (p2) { st.at = [p2[4], p2[5]]; st.place = `${p2[1]} ${p2[0]}`; q.value = p2[0]; } } catch { /* 기본 자리 */ } }
     if (!tops().some((b) => b.slug === st.slug) && st.slug !== '') st.slug = [...tops()].sort((a, b) => (b.inc ?? 0) - (a.inc ?? 0))[0]?.slug ?? '';
-    chipsHtml(); compute(); size(); render(); play(); if (!first) bestList();
+    chipsHtml(); compute(); size(); render(); play(); if (!first) bestList(); else kInit();
   }
-  function move(at, place) { st.at = at; st.place = place; hits.hidden = true; compute(); render(); play(); }
+  function move(at, place, pan = true) { st.at = at; st.place = place; hits.hidden = true; compute(); render(); play(); if (pan) fit(); }
+  async function pick(at) { move(at, '', false); const me = calc.me; q.value = me?.[5] ?? ''; try { places ??= await get('places.json'); const p2 = me && places.find((y) => y[3] === me[0]); if (p2) { st.place = `${p2[1]} ${p2[0]} 근처`; render(); } } catch { /* 동 이름만 */ } }
   sel.value = st.key;
   sel.addEventListener('change', () => { st.key = sel.value; st.slug = null; load(false); });
   chips.addEventListener('click', (e) => { const bt = e.target.closest('button'); if (!bt) return; st.slug = bt.dataset.b; chips.querySelectorAll('button').forEach((y) => y.classList.toggle('on', y === bt)); render(); play(); });
-  cv.addEventListener('click', async (e) => { const r = cv.getBoundingClientRect(); move(unxy(e.clientX - r.left, e.clientY - r.top), ''); const me = calc.me; q.value = me?.[5] ?? ''; try { places ??= await get('places.json'); const p2 = me && places.find((y) => y[3] === me[0]); if (p2) { st.place = `${p2[1]} ${p2[0]} 근처`; render(); } } catch { /* 동 이름만 */ } });
+  cv.addEventListener('click', (e) => { const r = cv.getBoundingClientRect(); pick(unxy(e.clientX - r.left, e.clientY - r.top)); });
   q.addEventListener('input', async () => {
     const t = q.value.replace(/\s/g, ''); if (t.length < 2) { hits.hidden = true; return; }
     places ??= await get('places.json'); const m = places.filter((p2) => p2[3] && p2[4] != null && p2[0].replace(/\s/g, '').includes(t)).slice(0, 8);

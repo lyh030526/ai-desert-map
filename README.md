@@ -43,7 +43,7 @@
 
 - **화면 하나.** 업종 → 자리 → 간판 세 단계에 번호를 달고, 바로 아래 지도와 큰 숫자. 처음 열면 이미 예시 결과(헬스장 1위 자리)가 그려져 있어 무엇을 하는 서비스인지 바로 보입니다.
 - 간판 버튼은 휴대폰에서 한 줄로 옆으로 밀어 지도가 첫 화면 가까이 오게 했습니다.
-- **흑백 두 색만.** 회색 선 = 지금 AI가 보내는 길, 흰 선 = 이 가게로 바뀌는 길, 테두리 점 = AI 추천 매장.
+- **진짜 지도 위에.** 카카오 지도 위에 회색 선 = 지금 AI가 보내는 길, 검은 굵은 선 = 이 가게로 바뀌는 길, 테두리 점 = AI 추천 매장, 점선 원 = 반경 3km. 지도를 누르면 그 자리로 다시 계산하고, 지도는 사용자가 자리를 고를 때만 옮겨요. 카카오를 못 불러오면 같은 그림을 검은 판에 직접 그려요.
 - 누르는 곳 44px 이상, 글자 13px 이상, 320px 폭까지 가로 넘침 0 (`node test/measure.cjs`, 결과 [docs/phone.md](docs/phone.md)).
 
 ### 실행 방법 · 쓴 API · 키 · 오류 처리
@@ -60,7 +60,7 @@ node test/trouble.cjs                                 # 계산기 조작·안 �
 - **GenRank.com API** (`https://www.genrank.com/api/v2`, [scripts/fetch.mjs](scripts/fetch.mjs)): `/categories/{key}/rankings`(업종별 AI 순위 = "AI가 추천하는 브랜드") · `/entities/{id}`(브랜드 별칭으로 상호명 맞추기, 브랜드 종류로 앱·제조사 거르기, AI에게 물은 질문 문장) · `/regions`(지역 지수에서 측정하는 지역과 업종) · `/questions/results?slugs={업종}--{지역},…`(지역 질문 50개씩: AI 6곳이 부른 가게, 최근 4주 언급 횟수, [scripts/fetch-region.mjs](scripts/fetch-region.mjs) → [scripts/region.mjs](scripts/region.mjs))
 - **공공데이터**: 소상공인시장진흥공단 상가(상권)정보 전국 파일(2026년 9월). [scripts/stores.mjs](scripts/stores.mjs)가 12개 업종만 골라 `data/stores.tsv.gz`로 줄임(분기마다 갱신, 공공누리 제1유형·출처 표시)
 - **공공데이터 2**: 행정안전부 지역별(행정동) 주민등록 인구수(2026년 11월 말, [데이터](https://www.data.go.kr/data/15097972/fileData.do)). [scripts/pop.mjs](scripts/pop.mjs)가 행정기관코드 앞 8자리로 상가정보 행정동과 이어 `data/pop.json`으로 줄임(3,522동 중 3,520동 일치). 나이별 칸에서 20~39세와 65세 이상도 함께 셈.
-- **키**: GenRank 키는 GitHub Actions 비밀값 `GENRANK_API_KEY`에만 있고 저장소·HTML·브라우저에 없습니다(`npm test`가 검사). 공공데이터는 파일 데이터라 키가 필요 없습니다.
+- **키**: GenRank 키는 GitHub Actions 비밀값 `GENRANK_API_KEY`에만 있고 저장소·HTML·브라우저에 없습니다(`npm test`가 검사). 공공데이터는 파일 데이터라 키가 필요 없습니다. 카카오 지도 키(`KAKAO_JS_KEY`)도 HTML에 넣지 않고, 계산기에서 지도를 그릴 때만 `data/map.json`에서 읽습니다(사이트 주소로 묶인 브라우저용 키).
 - **빈 결과·오류**: 동 이름이 안 맞으면 "찾는 동이 없어요, 읍·면·동 이름으로"; 근처에 이미 AI 추천 매장이 가까우면 "바뀌는 주민이 거의 없어요, 다른 곳을 눌러 보세요"; 계산 자료를 못 받으면 "잠시 뒤 다시"; 위치를 거부하면 "동네 이름으로 찾아 주세요"; GenRank.com 지역 질문이 없는 곳은 그렇다고 안내; GenRank API가 실패한 주는 지난 측정으로 만들고 모든 화면 위에 알림; 자바스크립트가 꺼져 있어도 미리 그린 예시 결과와 좋은 자리 목록은 보임. 모두 [`test/trouble.cjs`](test/trouble.cjs)가 브라우저로 일부러 만들어 확인
 
 ## 화면과 주소

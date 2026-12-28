@@ -133,7 +133,7 @@ if (fs.existsSync('data/points.json')) {
 // 간판 계산기: 업종마다 [동코드, 경도, 위도, 주민, 가장 가까운 AI 추천 매장 km, 동 이름]
 fs.mkdirSync('dist/data/sim', { recursive: true });
 for (const g of d.groups) fs.writeFileSync(`dist/data/sim/${g.key}.json`, JSON.stringify(d.dong.filter((x) => x.pop && x.g[g.key] && x.lon != null).map((x) => { const c = x.g[g.key], t = c.to; return [x.code, x.lon, x.lat, x.pop, c.near, x.name, c.total, t ? t[3] : null, t ? t[4] : null, t ? t[0] : '', x.sgg]; })));
-// 새 계산기는 카카오 지도를 쓰지 않아 키 파일을 만들지 않는다
+if (HAS_MAP) fs.writeFileSync('dist/data/map.json', JSON.stringify({ kakao: KAKAO })); // 사이트 주소로 묶인 브라우저용 키
 const raw = (id) => (fs.existsSync(`data/raw/ent-${id}.json`) ? JSON.parse(fs.readFileSync(`data/raw/ent-${id}.json`)).entity : null);
 fs.writeFileSync('dist/data/groups.json', JSON.stringify({ week: d.week, top: d.top, groups: d.groups.map((g) => ({ key: g.key, name: g.name, word: g.word, ask: g.ask, cat: g.cat, catName: g.catName, share: g.share, per10k: g.per10k ?? null,
   spots: (g.spots ?? []).slice(0, 5).map((s) => { const s2 = d.sgg.find((y) => y.code === s.sgg); return { name: s.name, sgg: s2 ? s2.name : '', label: `${s2 ? `${s2.sido} ${s2.name} ` : ''}${s.name}`, lon: s.lon, lat: s.lat, pop: s.pop, dongs: s.dongs, before: s.before, total: s.total }; }),
