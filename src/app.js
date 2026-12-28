@@ -485,7 +485,7 @@ document.addEventListener('click', async (e) => {
   if (b.dataset.act === 'next') { const at = now; at.k = (at.k + 1) % turns(); const stops = await fill(at.list[at.k % at.list.length], at.items, at.pick, at.k); if (now === at) { at.stops = stops; draw(); } return; }
   if (b.dataset.act === 'cal') { calendar(); keep(); $('#done').textContent = '달력 파일을 만들었어요. 이번 거리를 장부에 적었어요. 다음 약속은 여기서 이어서 셈할게요.'; }
   if (b.dataset.act === 'send') {
-    const stops = now.stops, r = await send(link(), `${now.pick.name}에서 만나자! ${stops.map((s) => s.name).join(' → ')}`);
+    const stops = now.stops, r = await send(link(), `${now.pick.name}에서 만나자! ${now.back ? `지난번까지 합치면 ${now.people.map((p, i) => `${p.n} ${Math.round(now.pick.far[i] + now.back.far[i])}km`).join(', ')}. ` : ''}${stops.map((s) => s.name).join(' → ')}`);
     if (r) { keep(); $('#done').textContent = `${r === 'copy' ? '약속을 복사했어요. 카톡에 붙여 넣으세요. ' : ''}이번 거리를 장부에 적었어요. 다음 약속은 여기서 이어서 셈할게요.`; }
   }
 });
