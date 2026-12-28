@@ -13,16 +13,19 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
+      # GenRank는 하루 한 번 예약 실행(또는 직접 실행)에서만 부른다. 코드를 올릴 때는 저장된 데이터로 만든다
       - name: GenRank.com AI 순위 받기 (키는 저장소 비밀값에만)
+        if: github.event_name != 'push'
         env: { GENRANK_API_KEY: '${{ secrets.GENRANK_API_KEY }}' }
         timeout-minutes: 25
         continue-on-error: true
-        run: node scripts/fetch.mjs --budget 150
+        run: node scripts/fetch.mjs --budget 40
       - name: GenRank.com 지역 답변 받기 (오래된 지역부터 나눠서)
+        if: github.event_name != 'push'
         env: { GENRANK_API_KEY: '${{ secrets.GENRANK_API_KEY }}' }
         timeout-minutes: 15
         continue-on-error: true
-        run: node scripts/fetch-region.mjs --budget 300
+        run: node scripts/fetch-region.mjs --budget 60
       - name: 상가정보와 맞춰 계산
         run: node scripts/match.mjs && node scripts/region.mjs
       - name: 사이트 만들기
