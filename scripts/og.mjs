@@ -20,7 +20,7 @@ h1 em{font-style:normal;text-decoration:underline;text-decoration-thickness:6px;
 <div class="r"><img src="${img(g.key)}"><p class="k"><i style="background:#111418"></i>AI 추천 있음<i style="background:#8e939a"></i>AI 추천 없음</p></div></body></html>`;
 
 const gym = d.groups.find((g) => g.key === 'gym') ?? d.groups[0];
-const jobs = [['home', page(gym, `AI에게 "${gym.ask}"라고 물으면`, `AI 추천 ${gym.word},<br>우리 동네엔 <em>없을</em> 수도`, `전국 ${gym.word} ${num(gym.total)}곳 중 AI가 꼽는 곳 <b>${pct(gym.share)}</b>. ${josa(gym.word, '이', '가')} 있는 동네 <b>${pct(gym.deserts / gym.dongs, 0)}</b>는 AI 추천 사막`)]];
+const jobs = [['home', page(gym, `AI에게 "${gym.ask}"라고 물으면`, `우리 동네 손님,<br>AI는 <em>어디로</em> 보낼까`, `${josa(gym.word, '이', '가')} 있는 동네 주민 <b>${pct(gym.outPop / gym.livePop, 0)}</b>를 AI는 동네 밖으로, 평균 <b>${gym.avgKm}km</b>. 위치만 누르면 우리 동네 길이 나와요`)]];
 for (const g of d.groups) jobs.push([`g-${g.key}`, page(g, `${g.name} · AI에게 "${g.ask}"`, `AI가 추천하는 ${josa(g.word, '은', '는')}<br>전국의 <em>${pct(g.share)}</em>`, `${num(g.total)}곳 중 ${num(g.ai)}곳. ${josa(g.word, '이', '가')} ${d.min}곳 이상인 동네 ${num(g.dongs)}곳 중 <b>${num(g.deserts)}곳</b>은 AI 추천 매장이 하나도 없어요`)]);
 
 // 화면마다 그 화면 내용에 맞춘 공유 그림
@@ -28,7 +28,7 @@ const G = d.groups, allT = G.reduce((a, g) => a + g.total, 0), allA = G.reduce((
 const openN = G.reduce((a, g) => a + g.open.length, 0), cafe = G.find((g) => g.key === 'cafe') ?? G[0];
 const age20 = gym.bands?.find((x) => x.label === '20대'), ageP = age20 ? pct(age20.n[0] / age20.n[1], 0) : '';
 for (const [k, eye, title, line] of [
-  ['check', 'AI 진단 · 동네와 업종만 고르면', '손님이 AI에게 물으면<br>우리 가게가 <em>나올까</em>', 'AI가 내 가게 대신 추천하는 경쟁 매장, 전국과 비교한 성적, 할 일 4가지'],
+  ['check', 'AI 진단 · 동네와 업종만 고르면', 'AI가 우리 동네 손님을<br><em>어디로</em> 보낼까', 'AI가 보내는 가게와 거리, 간판을 바꾸면 달라지는 길, AI가 알아듣는 가게 소개'],
   ['open', '창업 빈자리', '손님은 있는데<br>AI 추천 가게는 <em>없는</em> 동네', `같은 업종 가게는 많은데 AI 추천 매장은 2km 넘게 먼 동네 <b>${num(openN)}곳</b>`],
   ['list', '시·군·구 표로 고르기', '256개 시·군·구,<br>표에서 <em>바로</em>', `업종마다 가게 수, AI 추천 비율, 사막 동네를 정렬해 비교`],
   ['compare', '두 동네 비교', '두 동네를<br><em>나란히</em>', '표에서 동 이름을 눌러 고르면 업종마다 AI 추천 매장을 견줘요'],

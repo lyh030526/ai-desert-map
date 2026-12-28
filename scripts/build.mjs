@@ -89,10 +89,13 @@ if (fs.existsSync('data/points.json')) {
   fs.mkdirSync('dist/data/p', { recursive: true });
   for (const [sc, gs] of Object.entries(JSON.parse(fs.readFileSync('data/points.json')))) for (const [k, list] of Object.entries(gs)) fs.writeFileSync(`dist/data/p/${sc}-${k}.json`, JSON.stringify(list));
 }
+// 간판 계산기: 업종마다 [동코드, 경도, 위도, 주민, 가장 가까운 AI 추천 매장 km, 동 이름]
+fs.mkdirSync('dist/data/sim', { recursive: true });
+for (const g of d.groups) fs.writeFileSync(`dist/data/sim/${g.key}.json`, JSON.stringify(d.dong.filter((x) => x.pop && x.g[g.key] && x.lon != null).map((x) => [x.code, x.lon, x.lat, x.pop, x.g[g.key].near, x.name])));
 if (HAS_MAP) fs.writeFileSync('dist/data/map.json', JSON.stringify({ kakao: KAKAO }));
 const raw = (id) => (fs.existsSync(`data/raw/ent-${id}.json`) ? JSON.parse(fs.readFileSync(`data/raw/ent-${id}.json`)).entity : null);
 fs.writeFileSync('dist/data/groups.json', JSON.stringify({ week: d.week, top: d.top, groups: d.groups.map((g) => ({ key: g.key, name: g.name, word: g.word, ask: g.ask, cat: g.cat, catName: g.catName, share: g.share, per10k: g.per10k ?? null,
-  brands: g.brands.map((b) => ({ slug: b.slug, name: b.name, rank: b.rank, gRank: b.gRank, tags: aliasesOf({ name: b.name, ent: raw(b.id) }) })) })) }));
+  brands: g.brands.map((b) => ({ slug: b.slug, name: b.name, rank: b.rank, gRank: b.gRank, inc: b.inc ?? null, stores: b.stores, tags: aliasesOf({ name: b.name, ent: raw(b.id) }) })) })) }));
 
 // 4. 정적 파일
 fs.writeFileSync('dist/style.css', css);

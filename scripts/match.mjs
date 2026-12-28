@@ -41,7 +41,7 @@ for (const line of rows) {
   const g = byKey[key]; if (!g) continue;
   const b = which(key, name), top = b && b.rank <= TOP, wtop = b?.wasTop;
   g.total++; if (top) g.ai++; if (b) { g.any++; b.stores++; b.sido[sido] = (b.sido[sido] ?? 0) + 1; b.sgg[sCode] = (b.sgg[sCode] ?? 0) + 1; }
-  if (top) (aiPts[key] ??= []).push([Number(lon), Number(lat)]);
+  if (top) (aiPts[key] ??= []).push([Number(lon), Number(lat), name, b.slug, dCode]);
   if (!b) { const w = norm(name.split(/\s+/)[0] ?? ''); if (w.length >= 2) { const u = (unk[key] ??= {}); u[w] = (u[w] ?? 0) + 1; } }
   const S = (sgg[sCode] ??= { code: sCode, sido, name: sName, g: {} }), D = (dong[dCode] ??= { code: dCode, sgg: sCode, name: dName, g: {}, x: 0, y: 0, n: 0 });
   D.x += Number(lon); D.y += Number(lat); D.n++; // 동 중심점: 가게 좌표 평균 ("내 위치로 찾기"에 씀)
@@ -78,12 +78,14 @@ for (const g of G) {
   for (const p of aiPts[g.key] ?? []) (idx[`${Math.floor(p[0] / C)},${Math.floor(p[1] / C)}`] ??= []).push(p);
   for (const d of Object.values(dong)) {
     const c = d.g[g.key]; if (!c) continue;
-    const at = [d.x / d.n, d.y / d.n], cx = Math.floor(at[0] / C), cy = Math.floor(at[1] / C); let best = Infinity;
+    const at = [d.x / d.n, d.y / d.n], cx = Math.floor(at[0] / C), cy = Math.floor(at[1] / C); let best = Infinity, bp = null;
     for (let r = 0; r < 25 && best > (r - 1) * 8; r++) for (let i = -r; i <= r; i++) for (let j = -r; j <= r; j++) {
       if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue;
-      for (const p of idx[`${cx + i},${cy + j}`] ?? []) best = Math.min(best, km(at, p));
+      for (const p of idx[`${cx + i},${cy + j}`] ?? []) { const k2 = km(at, p); if (k2 < best) { best = k2; bp = p; } }
     }
     c.near = Number.isFinite(best) ? +best.toFixed(1) : null;
+    // AI가 이 동네 손님을 보내는 곳: 가장 가까운 AI 추천 매장 [상호, 브랜드, 행정동코드, 경도, 위도]
+    c.to = bp ? [bp[2], bp[3], bp[4], +bp[0].toFixed(5), +bp[1].toFixed(5)] : null;
   }
   // 창업 빈자리: 그 업종 가게(수요)는 많은데 AI 추천 매장은 0곳인 동. 가게가 많고 AI 추천 매장이 먼 순서
   // (가장 가까운 AI 추천 매장이 2km 넘게 떨어진 곳만: 바로 옆 동에 있으면 빈자리가 아니다)
@@ -115,6 +117,12 @@ if (POP) {
       return { label, n: [dz.reduce((a, d) => a + v(d), 0), all], top: dz.filter((d) => v(d)).sort((x, y) => v(y) - v(x)).slice(0, 5).map((d) => ({ code: d.code, sgg: d.sgg, name: d.name, n: v(d), total: d.g[g.key].total })) }; });
     g.youngDesert = dz.filter((d) => d.young).sort((a, b) => b.young - a.young).slice(0, 5).map((d) => ({ code: d.code, sgg: d.sgg, name: d.name, young: d.young, pop: d.pop, total: d.g[g.key].total }));
     g.oldDesert = dz.filter((d) => d.old).sort((a, b) => b.old - a.old).slice(0, 5).map((d) => ({ code: d.code, sgg: d.sgg, name: d.name, old: d.old, pop: d.pop, total: d.g[g.key].total }));
+    // AI가 보내는 길: 동네 안에 AI 추천 매장이 없어 동네 밖으로 보내지는 주민, 주민 1명이 AI 추천 매장까지 가는 평균 거리, 가장 멀리 보내는 동네
+    const live = Object.values(dong).filter((d) => d.pop && d.g[g.key]?.to);
+    g.outPop = live.filter((d) => d.g[g.key].to[2] !== d.code).reduce((a, d) => a + d.pop, 0);
+    g.livePop = live.reduce((a, d) => a + d.pop, 0);
+    g.avgKm = +(live.reduce((a, d) => a + d.pop * d.g[g.key].near, 0) / (g.livePop || 1)).toFixed(1);
+    g.far = live.filter((d) => d.g[g.key].total >= MIN).sort((a, b) => b.g[g.key].near - a.g[g.key].near).slice(0, 10).map((d) => ({ code: d.code, sgg: d.sgg, name: d.name, pop: d.pop, total: d.g[g.key].total, near: d.g[g.key].near, to: d.g[g.key].to, toName: dong[d.g[g.key].to[2]]?.name ?? '', toSgg: dong[d.g[g.key].to[2]]?.sgg ?? '' }));
     g.crowd = ds.filter((d) => d.g[g.key].ai === 0 && d.g[g.key].total >= MIN).sort((a, b) => b.pop - a.pop).slice(0, 10).map((d) => ({ code: d.code, sgg: d.sgg, name: d.name, pop: d.pop, total: d.g[g.key].total, near: d.g[g.key].near }));
   }
 }

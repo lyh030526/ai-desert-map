@@ -71,6 +71,13 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
   ok('지도 확대', /scale\(1\.6/.test(t) && !(await p.$('dialog.zoomv')), t);
   // 12-3. 두 동네를 표에서 A·B로 고르기
   p = await page(); await p.goto(`${U}/compare/`); await p.waitForSelector('.ptab .dn', { timeout: 15000 }); await p.click('#ca'); await p.click('.ptab .dn >> nth=0'); await p.click('.ptab .dn >> nth=1'); await p.waitForSelector('.cmpres', { timeout: 15000 }); ok('표에서 두 동네 고르기', true, await p.textContent('.cmpres h2'));
+  // 12-5. 첫 화면에서 바로: 동 이름 → AI가 보내는 길, 간판 계산기, 가게 소개, 다시 찾아오면 지난 동네
+  p = await page(); await p.goto(`${U}/`); await p.selectOption('#cg', 'hair'); await p.fill('#cq', '거창읍'); await p.waitForSelector('.hits button', { timeout: 15000 }); await p.click('.hits button >> nth=0'); await p.click('.ck button[type=submit]');
+  await p.waitForSelector('.route', { timeout: 15000 }); t = await p.textContent('.route'); ok('첫 화면 AI가 보내는 길', /km/.test(t) && /밖/.test(t), t.replace(/\s+/g, ' ').slice(0, 80));
+  await p.click('.simb button >> nth=0'); await p.waitForFunction(() => /명/.test(document.querySelector('.simout').textContent), null, { timeout: 15000 }); t = await p.textContent('.simout .sr'); ok('간판 계산기', /주민 [\d,]+명/.test(t), t.slice(0, 80));
+  await p.click('.simb button[data-b=""]'); t = await p.textContent('.simout .sr'); ok('AI 순위 밖 간판은 0명', /0명/.test(t), t.slice(0, 60));
+  await p.fill('[name=mn]', '바른미용실'); t = await p.textContent('.mko'); ok('가게 소개 만들기', /거창읍 미용실 바른미용실/.test(t), t.slice(0, 60));
+  await p.goto(`${U}/`); await p.waitForSelector('.route', { timeout: 15000 }); t = await p.textContent('.hwas'); ok('다시 찾아오면 지난 동네 바로', /거창읍/.test(t), t);
   await b.close(); srv.close();
   console.log(fail ? `실패 ${fail}` : '모두 통과'); process.exit(fail ? 1 : 0);
 })();

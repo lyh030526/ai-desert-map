@@ -142,7 +142,7 @@ function mountRegion() {
 
 function mountCheck() {
   const form = document.querySelector('form.ck'); if (!form) return;
-  const out = document.querySelector('.check .out'), q = form.q, ul = form.querySelector('.hits'), sel = form.g, mine = form.n;
+  const out = document.querySelector('.ckout'), q = form.q, ul = form.querySelector('.hits'), sel = form.g, mine = form.n;
   const say = (t) => { out.innerHTML = `<p class="note" role="status">${esc(t)}</p>`; };
   let places = null, picked = null, groups = null;
   const p = new URLSearchParams(location.search);
@@ -169,9 +169,11 @@ function mountCheck() {
     let r;
     try { r = await get(`r/${picked[2]}.json`, say); } catch { say('이 지역 데이터를 불러오지 못했어요. 잠시 뒤 다시 해 주세요.'); return; }
     const x = r.dong.find((y) => y.code === picked[3]), g = groups.groups.find((y) => y.key === sel.value);
+    const cc = x?.g?.[g.key], tp = cc?.to ? places.find((y) => y[3] === cc.to[2]) : null;
+    const toPlace = tp ? `${tp[1].split(' ').at(-1)} ${tp[0]}` : '';
     const n = mine.value.trim(), k = norm(n);
     const b = n ? g.brands.find((y) => y.tags.some((t) => k.startsWith(t))) : null;
-    out.innerHTML = checkResult({ place: `${picked[1]} ${picked[0]}`, x, g, mine: n ? { name: n, b } : null, top: groups.top, week: groups.week });
+    out.innerHTML = checkResult({ place: `${picked[1]} ${picked[0]}`, x, g, mine: n ? { name: n, b } : null, top: groups.top, week: groups.week, toPlace });
     out.querySelector('[data-r]').href = `${base}r/${picked[2]}/?d=${picked[3]}#${g.key}`;
     const url = `${location.origin}${location.pathname}?d=${picked[3]}&g=${g.key}${n ? `&n=${encodeURIComponent(n)}` : ''}`;
     history.replaceState(null, '', url);
@@ -184,13 +186,23 @@ function mountCheck() {
     storeMap(out, picked[2], picked[3], g, groups.top);
     remember(out, picked[3], g, x?.g?.[g.key], groups.week);
     todo(out, picked[3], g);
+    mountSim(out, x, g, groups);
+    mountMaker(out, picked[0], g, url);
+    try { localStorage.setItem('ad:last', JSON.stringify({ d: picked[3], g: g.key, n })); } catch { /* 무시 */ }
     out.querySelector('.card')?.addEventListener('click', () => saveCard(out, `${picked[1]} ${picked[0]}`, g, x.g[g.key], groups.week, url));
   }
   form.addEventListener('submit', (e) => { e.preventDefault(); run(); });
   form.querySelector('.locate')?.addEventListener('click', async () => {
     try { await load(); picked = await locate(say); q.value = `${picked[1]} ${picked[0]}`; run(); } catch (e) { say(e.message); }
   });
-  if (p.get('d') || p.get('r')) run();
+  let last = null; try { last = JSON.parse(localStorage.getItem('ad:last')); } catch { /* 무시 */ }
+  const hw = document.querySelector('.hwas');
+  if (!p.get('d') && !p.get('r') && !p.get('loc') && !p.get('q') && last?.d && hw) {
+    // 다시 찾아온 사람: 지난번 동네를 이번 주 측정으로 바로 다시 계산
+    sel.value = last.g; if (last.n) mine.value = last.n;
+    load().then(() => { picked = places.find((y) => y[3] === last.d) ?? null; if (!picked) return; q.value = `${picked[1]} ${picked[0]}`;
+      hw.hidden = false; hw.textContent = `지난번에 본 ${picked[0]} ${sel.selectedOptions[0].textContent}, 이번 주 측정으로 다시 계산했어요.`; run(); }).catch(() => {});
+  } else if (p.get('d') || p.get('r')) run();
   else if (p.get('loc')) form.querySelector('.locate')?.click();
   else if (p.get('q')) { q.value = p.get('q'); q.dispatchEvent(new Event('input')); }
 }
@@ -425,3 +437,48 @@ document.addEventListener('click', async (e) => {
   const b = e.target.closest('[data-copy]'); if (!b) return;
   try { await navigator.clipboard.writeText(b.dataset.copy); b.textContent = '복사했어요'; } catch { b.textContent = '복사하지 못했어요'; }
 });
+
+// 간판 계산기: 이 동네에 AI 추천 간판으로 가게를 내면, AI가 먼 곳으로 보내던 주민 중 몇 명이 이 가게로 오나
+const kmOf = (a, b) => { const k = Math.cos(((a[1] + b[1]) / 2) * Math.PI / 180); return Math.hypot((a[0] - b[0]) * k * 111.32, (a[1] - b[1]) * 110.57); };
+function mountSim(box, x, g, groups) {
+  const el = box.querySelector('.sim'); if (!el || x?.lon == null) return;
+  const out = el.querySelector('.simout'), at = [x.lon, x.lat], R = 2;
+  let rows = null;
+  el.querySelector('.simb').addEventListener('click', async (e) => {
+    const bt = e.target.closest('button'); if (!bt) return;
+    el.querySelectorAll('.simb button').forEach((y) => y.classList.toggle('on', y === bt));
+    const slug = bt.dataset.b, b = g.brands.find((y) => y.slug === slug), c = x.g[g.key];
+    if (!slug) {
+      out.innerHTML = `<p class="sr"><b>바뀌는 주민 0명.</b> AI 1~${groups.top}위 밖 이름은 AI 답에 나오지 않아서, AI는 여전히 손님을 ${c?.to ? `<b>${esc(c.to[0])}</b>(${c.near}km)` : '다른 곳'}로 보내요.</p><p class="sn2">길을 바꾸려면 AI가 내 이름을 알아야 해요. 아래 <b>가게 소개 만들기</b>로 이름·동네·업종을 한 문장에 묶어 지도 앱과 SNS에 올리세요.</p>`;
+      return;
+    }
+    out.innerHTML = '<p class="note">계산하고 있어요…</p>';
+    try { rows ??= await get(`sim/${g.key}.json`, () => {}); } catch { out.innerHTML = '<p class="note">계산 자료를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.</p>'; return; }
+    const hit = rows.map(([code, lon, lat, pop, near, name]) => ({ code, pop, near, name, k: kmOf(at, [lon, lat]) })).filter((r) => r.k <= R && (r.near == null || r.k < r.near - 0.05));
+    const won = hit.reduce((s2, r) => s2 + r.pop, 0), far = hit.filter((r) => (r.near ?? 99) > R), farPop = far.reduce((s2, r) => s2 + r.pop, 0);
+    const inc = b?.inc ?? null;
+    out.innerHTML = `<p class="sr">${esc(b?.name ?? slug)}(AI ${b?.rank}위) 간판이면 반경 ${R}km 동네 <b>${hit.length}곳 주민 ${won.toLocaleString('ko-KR')}명</b>에게 AI가 보내는 곳이 지금보다 가까운 이 가게가 돼요.</p>
+<p class="sn2">${farPop ? `그중 <b>${farPop.toLocaleString('ko-KR')}명</b>은 지금 AI가 ${R}km 넘게 먼 곳으로 보내는 주민이에요. ` : `이 근처는 이미 AI 추천 매장이 가까워서 새로 바뀌는 주민이 적어요. `}${inc != null ? `AI가 ${g.word} 질문에 이 이름을 말하는 비율은 ${Math.round(inc * 100)}%예요.` : ''}</p>
+${hit.length ? `<ul class="simd">${hit.sort((p2, q2) => q2.pop - p2.pop).slice(0, 5).map((r) => `<li><b>${esc(r.name)}</b><span>${r.near ?? '?'}km → ${r.k.toFixed(1)}km</span><small>주민 ${r.pop.toLocaleString('ko-KR')}명</small></li>`).join('')}</ul>` : ''}
+<p class="src">계산 방식: AI가 꼽는 브랜드 중 가장 가까운 매장으로 손님이 간다고 보고, 동 중심점 사이 직선거리로 셌어요.</p>`;
+  });
+}
+// 가게 소개 만들기 + 다음 측정 날 달력
+function mountMaker(box, dong, g, url) {
+  const el = box.querySelector('.maker'); if (!el) return;
+  const f = (n) => el.querySelector(`[name=${n}]`), o = el.querySelector('.mko'), dn = dong.replace(/\s+/g, '');
+  const text = () => { const n = f('mn').value.trim() || `○○${g.word}`, sv = f('ms').value.trim(), pr = f('mp').value.trim();
+    return [`${dn} ${g.word} ${n}입니다.${sv ? ` ${sv}` : ''}${pr ? ` · ${pr}` : ''}`,
+      `${dn}에서 ${g.word} 찾으시면 ${n}${sv ? `, ${sv}` : ''}.`,
+      `리뷰 답글: 찾아 주셔서 고맙습니다. ${dn} ${g.word} ${n}였어요.`]; };
+  const draw = () => { o.innerHTML = `<ol class="mkl">${text().map((t) => `<li>${esc(t)}</li>`).join('')}</ol>`; };
+  el.addEventListener('input', draw); draw();
+  el.querySelector('.mkc').addEventListener('click', async (e) => { try { await navigator.clipboard.writeText(text().join('\n')); e.target.textContent = '복사했어요'; } catch { e.target.textContent = '복사하지 못했어요'; } });
+  el.querySelector('.ics').addEventListener('click', async () => {
+    let w = null; try { w = (await get('groups.json', () => {})).week; } catch { /* 무시 */ }
+    const d0 = new Date(`${w ?? new Date().toISOString().slice(0, 10)}T10:30:00+09:00`); d0.setDate(d0.getDate() + 7);
+    const z = (t) => t.toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+    const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AI Desert Map//KO', 'BEGIN:VEVENT', `UID:${Date.now()}@ai-desert-map`, `DTSTAMP:${z(new Date())}`, `DTSTART:${z(d0)}`, `DTEND:${z(new Date(d0.getTime() + 15 * 60000))}`, `SUMMARY:AI 진단 다시 보기 (${dn} ${g.word})`, `DESCRIPTION:새 AI 순위로 다시 계산됐어요. ${url}`, `URL:${url}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
+    const a2 = document.createElement('a'); a2.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a2.download = 'ai-desert-map.ics'; a2.click();
+  });
+}

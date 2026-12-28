@@ -641,3 +641,53 @@ main>.grsrc{max-width:1100px;margin-left:auto;margin-right:auto;padding:0 20px}
 .go{white-space:nowrap}
 @media (min-width:640px){.todo li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:16px}.todo li .gos{margin:0;width:auto;justify-content:flex-end;flex-wrap:nowrap}}
 @media (max-width:639px){.gos{margin:0 0 12px 34px}}
+
+/* ===== 첫 화면 = 바로 쓰는 도구 ===== */
+.hero.tool h1{font-size:clamp(30px,7.4vw,50px);line-height:1.16;letter-spacing:-.04em;margin:6px 0 12px;word-break:keep-all}
+.hero.tool h1 em{font-style:normal;text-decoration:underline;text-decoration-thickness:5px;text-underline-offset:8px}
+.hero.tool .lead{font-size:16px;color:var(--ds-ink);margin:0 0 6px;max-width:520px}
+.ck.hk{margin-top:14px;gap:8px}.ck.hk .locate{margin-top:4px}.ck.hk .or{grid-column:1/-1;margin:8px 0 0;font-size:13px;color:var(--ds-ink);font-weight:700}
+.hwas{margin:12px 0 0;padding:10px 14px;border-radius:12px;background:var(--ink);color:#fff;font-size:14px;font-weight:700}
+.home-out:empty{display:none}.home-out{margin-top:20px}
+@media (max-width:959px){.home .hero.tool{display:contents}.home .home-out{order:2}}
+/* 국민 몇 %가 동네 밖으로 보내지나 */
+.poster2{margin-top:48px;padding-top:28px;border-top:2px solid var(--ink)}
+.poster2 .mega{font:900 clamp(88px,24vw,160px)/.9 var(--display);letter-spacing:-.06em;margin:12px 0 4px}
+.poster2 h2{font-size:clamp(26px,5.4vw,40px);line-height:1.2;letter-spacing:-.03em;margin:0 0 12px;word-break:keep-all}.poster2 h2 em{font-style:normal;text-decoration:underline;text-decoration-thickness:5px;text-underline-offset:7px}
+.poster2 .lead{font-size:16px;color:var(--ds-ink);max-width:720px}.poster2 .lead b{color:var(--ink)}
+.poster2 .ctas{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 0}
+/* 동네 → AI 추천 매장 길 목록 */
+.far{list-style:none;margin:18px 0 0;padding:0;border-top:1px solid #e2e4e8}
+.far li a{display:grid;grid-template-columns:minmax(0,1fr) 70px auto minmax(0,1fr);align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #e2e4e8;color:var(--ink);text-decoration:none;min-height:44px}
+.far li a:hover{background:var(--soft)}
+.far span{font-size:13px;color:var(--ds-ink);display:flex;flex-direction:column;min-width:0}.far b{font-size:16px;color:var(--ink);font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fln{height:0;border-top:2px dashed var(--ink);position:relative}.fln::after{content:"";position:absolute;right:-2px;top:-6px;width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.fkm{font:900 18px/1 var(--display)!important;color:var(--ink)!important;white-space:nowrap}
+.fto{text-align:right}
+@media (max-width:560px){.far li a{grid-template-columns:minmax(0,1fr) auto;row-gap:4px}.fln{display:none}.fkm{grid-column:2;grid-row:1}.fto{grid-column:1/-1;text-align:left;flex-direction:row!important;gap:6px;align-items:baseline}.fto::before{content:"→";font-weight:900;color:var(--ink)}.fto b{font-size:14px}}
+.farsec{margin-top:40px}
+/* 진단: AI가 보내는 길 */
+.route{margin:18px 0 0;padding:18px;border:2px solid var(--ink);border-radius:var(--r)}
+.route h3{margin:0 0 4px}.rq{margin:0 0 12px;font-size:14px;color:var(--ds-ink)}
+.rline{display:grid;grid-template-columns:auto minmax(30px,1fr) auto;grid-template-areas:"me ln to" "me km to";align-items:center;column-gap:12px}
+.rline p{margin:0;font-size:13px;color:var(--ds-ink);display:flex;flex-direction:column}.rline b{font-size:17px;color:var(--ink);font-weight:900;word-break:keep-all}
+.rme{grid-area:me}.rto{grid-area:to;text-align:right;max-width:46vw}.rkm{grid-area:km;align-items:center;text-align:center}.rkm b{font-size:22px}
+.rln{grid-area:ln;height:2px;border-top:2px dashed var(--ink);position:relative;align-self:end;margin-bottom:6px!important}.rln::after{content:"";position:absolute;right:-4px;top:-7px;width:12px;height:12px;border-radius:50%;background:var(--ink)}
+.rline.in .rln{border-top-style:solid}
+.rsay{margin:14px 0 0;font-size:15px;line-height:1.6;word-break:keep-all}.rsay a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;color:var(--ink)}
+/* 간판 계산기 */
+.sim{margin:22px 0 0;padding:18px;background:var(--soft);border-radius:var(--r)}.sim h3{margin:0 0 4px}.sim .sub{margin:0 0 12px;font-size:14px;color:var(--ds-ink)}
+.simb{display:flex;flex-wrap:wrap;gap:6px}.simb .chip{min-height:44px;border:1px solid var(--ink);background:#fff;color:var(--ink);border-radius:999px;padding:0 14px;font-weight:700;font-size:14px;cursor:pointer}
+.simb .chip small{font-weight:700;color:var(--ds-ink);margin-left:4px}.simb .chip.on{background:var(--ink);color:#fff}.simb .chip.on small{color:#c9cdd3}
+.simout{margin-top:14px}.sr{margin:0;font-size:16px;line-height:1.6;word-break:keep-all}.sr b{font-weight:900}.sn2{margin:8px 0 0;font-size:14px;color:var(--ds-ink);line-height:1.6}
+.simd{list-style:none;margin:12px 0 0;padding:0}.simd li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:8px 0;border-top:1px solid #e1e3e7;font-size:14px}.simd li span{font-weight:900}.simd small{grid-column:1/-1;color:var(--ds-ink);font-size:13px}
+/* 가게 소개 만들기 */
+.maker{margin:22px 0 0;padding:18px;border:2px solid var(--ink);border-radius:var(--r)}.maker h3{margin:0 0 4px}.maker .sub{font-size:14px;color:var(--ds-ink);margin:0 0 12px;line-height:1.6}
+.mkf{display:grid;gap:8px}.mkf label{display:grid;gap:4px;font-size:14px;font-weight:700}
+@media (min-width:720px){.mkf{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.mkl{margin:14px 0 0;padding:14px 14px 14px 34px;background:var(--soft);border-radius:12px;font-size:15px;line-height:1.6}.mkl li+li{margin-top:6px}
+.poster2{border-top:0;padding-top:0}
+/* 길: 좁은 화면은 위→아래로 */
+@media (max-width:599px){.rline{grid-template-columns:1fr;grid-template-areas:"me" "km" "to";row-gap:0}.rline .rln{display:none}
+.rkm{flex-direction:row!important;align-items:baseline!important;gap:8px;text-align:left!important;margin:4px 0!important}
+.rkm::before{content:"↓";font:900 22px/1 var(--display);color:var(--ink)}.rto{text-align:left;max-width:none}}
