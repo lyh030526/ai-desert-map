@@ -1,5 +1,5 @@
 // 화면 조작: 출발지 고르기, 카카오 지도, 친구에게 보내기, 달력, 지난 약속
-import { KIND, CAT_NAME, choose, note, km, kmText, votes, pin, esc, josa } from './meet.mjs';
+import { KIND, CAT_NAME, choose, note, km, kmText, gapText, votes, pin, esc, josa } from './meet.mjs';
 
 const $ = (s) => document.querySelector(s);
 const base = document.documentElement.dataset.base;
@@ -171,6 +171,7 @@ function draw() {
   if (!now.quiet) history.replaceState(null, '', link());
   if (!calm && !now.quiet) $('#out').animate([{ transform: 'translateY(14px)', opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-out' });
   paint(stops);
+  if (!now.quiet && stops[1]?.at && stops[0].at) road(stops[0].at, stops[1].at).then((way) => measured(stops, way));
 }
 async function send(url, text) {
   try { if (navigator.share) { await navigator.share({ title: 'SixPick 약속', text, url }); return true; } } catch (e) { if (e.name === 'AbortError') return false; }
@@ -188,6 +189,22 @@ function calendar() {
   const a = Object.assign(document.createElement('a'), { href: URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })), download: 'sixpick.ics' });
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+
+// ---- 두 가게 사이 걷는 길 (오픈스트리트맵 공개 길 찾기). 가게 위치만 보내고 출발지는 보내지 않는다 ----
+const roads = new Map();
+function road(a, b) {
+  const key = [a, b].map((p) => p.map((v) => v.toFixed(5)).join()).join(';');
+  if (!roads.has(key)) roads.set(key, (async () => {
+    const stop = new AbortController(), t = setTimeout(() => stop.abort(), 6000);
+    try {
+      const r = await fetch(`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${key}?overview=full&geometries=geojson`, { signal: stop.signal, referrerPolicy: 'origin' });
+      const way = r.ok && (await r.json()).routes?.[0], d = way && way.distance / 1000;
+      // 지도에 없는 골목 때문에 터무니없이 도는 길은 쓰지 않는다
+      return way && d <= km(a, b) * 3 + 0.4 ? { km: d, path: [a, ...way.geometry.coordinates, b] } : null;
+    } catch { roads.delete(key); return null; } finally { clearTimeout(t); }
+  })());
+  return roads.get(key);
 }
 
 // ---- 지도 ----
@@ -208,6 +225,21 @@ function tuck() {
     S.push({ left: best[3], top: best[4], right: best[3] + w, bottom: best[4] + h });
   }
 }
+/** 가게 둘레 지도에 걷는 길 긋기. 길을 못 받으면 곧은 점선 */
+async function walkway(K, stops) {
+  const line = (path, dash) => { const l = new K.Polyline({ path: path.map((p) => new K.LatLng(p[1], p[0])), strokeWeight: 6, strokeColor: '#1b62d8', strokeOpacity: 0.9, strokeStyle: dash ? 'shortdash' : 'solid' }); l.setMap(theMap); on.push(l); return l; };
+  const wait = line([stops[0].at, stops[1].at], true), way = await road(stops[0].at, stops[1].at);
+  if (!way || view !== 'near' || now.list[now.k] !== stops || !on.includes(wait)) return;
+  wait.setMap(null);
+  line(way.path);
+  const B = new K.LatLngBounds();
+  way.path.forEach((p) => B.extend(new K.LatLng(p[1], p[0])));
+  theMap.setBounds(B, 56, 70, 48, 70);
+  measured(stops, way);
+  $('#mapnote').insertAdjacentHTML('beforeend', '<span id="osm">걷는 길: © <a class="mini" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap 기여자</a></span>');
+}
+/** 쪽지의 걷는 시간을 실제 길 거리로 바꾼다 */
+const measured = (stops, way) => { const g = $('#out .gap'); if (g && way && now.list[now.k] === stops) g.textContent = gapText(0, way.km); };
 async function paint(stops) {
   let K;
   try { K = await kakao(); } catch { return; }
@@ -232,7 +264,10 @@ async function paint(stops) {
     now.people.forEach((p) => { const l = new K.Polyline({ path: [LL(p.at), LL(goal)], strokeWeight: 5, strokeColor: '#16181d', strokeOpacity: 0.85, strokeStyle: 'solid' }); l.setMap(theMap); on.push(l); });
     add(goal, 'top', pin(63), `${now.pick.name}에서 만나요`, '', 30);
     now.people.forEach((p, i) => add(p.at, 'start', '', `${p.n} ${kmText(now.pick.far[i])}`, '', 20 - i));
-  } else stops.forEach((s, i) => s.at && add(s.at, i ? 'num' : 'top', pin(s.bits, stops.length > 1 ? i + 1 : ''), s.name, s.url, 30 - i));
+  } else {
+    if (stops[1]?.at && stops[0].at) walkway(K, stops);
+    stops.forEach((s, i) => s.at && add(s.at, i ? 'num' : 'top', pin(s.bits, stops.length > 1 ? i + 1 : ''), s.name, s.url, 30 - i));
+  }
   if (on.length > 1) theMap.setBounds(B, 56, 70, 48, 70); else { theMap.setCenter(LL(stops.find((s) => s.at)?.at ?? now.pick.at)); theMap.setLevel(4); }
   const goal = stops[0].at ? stops[0] : null;
   $('#mapnote').innerHTML = (goal ? now.people.map((p) => `<a href="https://map.kakao.com/link/from/${encodeURIComponent(p.n.replace(/[,/]/g, ' '))},${p.at[1]},${p.at[0]}/to/${encodeURIComponent(goal.name.replace(/[,/]/g, ' '))},${goal.at[1]},${goal.at[0]}" target="_blank" rel="noopener">${esc(p.n)}에서 가는 길</a>`).join('') : '') + '<span>지도와 가게 위치: 카카오맵</span>';

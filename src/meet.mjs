@@ -16,6 +16,8 @@ export const km = (a, b) => Math.hypot((a[0] - b[0]) * 111.3 * Math.cos((((a[1] 
 export const kmText = (d) => (d < 1 ? `${Math.max(10, Math.round(d * 100) * 10)}m` : d < 10 ? `${d.toFixed(1)}km` : `${Math.round(d)}km`);
 /** 걷는 시간(분): 직선거리의 1.3배를 시속 4km로 */
 export const walk = (d) => Math.max(1, Math.round(((d * 1.3) / 4) * 60));
+/** 두 가게 사이 걷기. road = 길을 따라 잰 거리(km), 모르면 직선거리로 어림한다 */
+export const gapText = (straight, road) => (road == null ? `걸어서 약 ${walk(straight)}분 (직선 ${kmText(straight)})` : `걸어서 약 ${Math.max(1, Math.round((road / 4) * 60))}분 (길로 ${kmText(road)})`);
 /** 받침에 맞는 조사 ('로'는 ㄹ받침 뒤에도) */
 export const josa = (w, a, b) => { const end = (w.charCodeAt(w.length - 1) - 0xac00) % 28; return end > 0 && !(b === '로' && end === 8) ? a : b; };
 export const weekText = (w) => { const [y, m, d] = w.split('-').map(Number); return `${y}년 ${m}월 ${d}일 주`; };
@@ -106,7 +108,7 @@ const dayText = (t) => { const d = new Date(t); return `${d.getMonth() + 1}월 $
  */
 export function note({ starts, pick, stops, when = '', week, head = '', why = '', area }) {
   const gap = stops[1]?.at && stops[0].at ? km(stops[0].at, stops[1].at) : null;
-  const items = stops.map((s, i) => `${i && gap != null ? `<li class="gap">걸어서 약 ${walk(gap)}분 (직선 ${kmText(gap)})</li>` : ''}<li class="stop"><i>${pin(s.bits, stops.length > 1 ? i + 1 : '')}</i><div>
+  const items = stops.map((s, i) => `${i && gap != null ? `<li class="gap">${gapText(gap)}</li>` : ''}<li class="stop"><i>${pin(s.bits, stops.length > 1 ? i + 1 : '')}</i><div>
 <p class="what">${when ? `<time>${clock(when, i * 90)}</time> ` : ''}${CAT_NAME[s.cat]}</p><h3>${esc(s.name)}</h3><p class="by">AI ${votes(s.bits)}곳이 추천: ${AI.filter((_, k) => (s.bits >> k) & 1).join(', ')}</p>${s.addr ? `<p class="addr">${esc(s.addr)}</p>` : ''}
 <p class="links"><a href="${esc(s.url ?? mapSearch(area, s.name))}" target="_blank" rel="noopener">${s.url ? '평점·리뷰 보기' : '카카오맵에서 찾기'}</a><a href="${proof(s.cat, s.slug)}" target="_blank" rel="noopener">GenRank.com 근거</a></p></div></li>`).join('');
   return `<p class="bh">${head || (when ? `${dayText(when)} 약속` : '약속 쪽지')}</p>

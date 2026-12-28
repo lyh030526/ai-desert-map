@@ -17,15 +17,22 @@ const server = http.createServer((req, res) => {
 }).listen(PORT);
 
 let fail = 0;
+const asked = [];
 const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${name} | ${String(got).replace(/\s+/g, ' ').slice(0, 110)}`); if (!cond) fail++; };
 
 (async () => {
   const browser = await chromium.launch();
   // map: 'fake' 가짜 지도, 'off' 지도 서버가 안 됨
-  const open = async ({ map = 'off', url = '/', store, ...opt } = {}) => {
+  const open = async ({ map = 'off', walk = true, url = '/', store, ...opt } = {}) => {
     const c = await browser.newContext({ viewport: { width: 390, height: 844 }, ...opt });
     await c.route((u) => u.hostname !== 'localhost', (r) => (map === 'fake' && r.request().url().includes('dapi.kakao.com') ? r.fulfill({ contentType: 'text/javascript', path: 'test/fake-kakao.js' }) : r.abort()));
     await c.route('**/data/map.json*', (r) => (map === 'fake' ? r.fulfill({ json: { kakao: 'fake' } }) : r.fulfill({ status: 404 })));
+    // 가짜 걷는 길: 두 점 사이에 꺾이는 곳 하나를 넣는다
+    if (walk) await c.route('https://routing.openstreetmap.de/**', (r) => {
+      const [a, b] = new URL(r.request().url()).pathname.split('/').pop().split(';').map((p) => p.split(',').map(Number));
+      asked.push(r.request().url());
+      return r.fulfill({ headers: { 'access-control-allow-origin': '*' }, json: { code: 'Ok', routes: [{ distance: 640, geometry: { coordinates: [a, [a[0], b[1]], b] } }] } });
+    });
     if (store) await c.addInitScript((v) => { for (const k in v) localStorage.setItem(k, JSON.stringify(v[k])); }, store);
     const p = await c.newPage();
     p.setDefaultTimeout(12000);
@@ -39,6 +46,14 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
   const saved = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('met') ?? '[]'));
 
   const jobs = [
+    async () => {
+      const p = await open({ map: 'fake' });
+      await meet(p, '강남', '마포'); await p.waitForFunction(() => /길로 640m/.test(document.querySelector('.gap').textContent)); ok('걷는 시간을 실제 길로', true, await p.textContent('.gap'));
+      await p.click('[data-view=near]'); await p.waitForSelector('#osm'); const l = await p.evaluate(() => window.__lines.map((o) => [o.path.length, o.strokeStyle])); ok('가게 둘레에 길대로 선', l.length === 1 && l[0][0] === 5 && l[0][1] === 'solid', JSON.stringify(l));
+      await p.click('[data-view=way]'); await p.waitForTimeout(200); ok('오는 길로 돌아오면 걷는 길은 사라짐', (await p.evaluate(() => window.__lines.length)) === 2 && !(await p.$('#osm')), '선 2개');
+      const homes = await p.evaluate(() => new URLSearchParams(location.search).getAll('p').map((t) => t.split('~').slice(1).join())); ok('길 서버에 출발지를 보내지 않음', asked.length > 0 && !asked.some((u) => homes.some((h) => u.includes(h))), asked[0]);
+      const q = await open({ map: 'fake', walk: false }); await meet(q, '강남', '마포'); await q.click('[data-view=near]'); await q.waitForTimeout(400); const s = await q.evaluate(() => window.__lines.map((o) => o.strokeStyle)); ok('길을 못 받으면 곧은 점선', s.join() === 'shortdash' && /직선/.test(await q.textContent('.gap')), await q.textContent('.gap'));
+    },
     async () => {
       const p = await open();
       let t = await out(p); ok('열자마자 예시 약속', /예시: 수원역과 노원역.*에서 만나요/.test(t), t);
@@ -90,7 +105,7 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
         if (!/\/q\//.test(url)) await p.waitForSelector('.pin.start');
         const m = await p.evaluate(() => {
           const seen = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden'; };
-          const small = [...document.querySelectorAll('button,input,summary,main a')].filter((e) => seen(e) && !e.closest('.foot,.week,.pin') && e.closest('.box')?.getBoundingClientRect().height !== 0 && e.getBoundingClientRect().height < 44).map((e) => e.textContent.slice(0, 12));
+          const small = [...document.querySelectorAll('button,input,summary,main a')].filter((e) => seen(e) && !e.closest('.foot,.week,.pin,#osm') && e.closest('.box')?.getBoundingClientRect().height !== 0 && e.getBoundingClientRect().height < 44).map((e) => e.textContent.slice(0, 12));
           const font = Math.min(...[...document.querySelectorAll('main *')].filter((e) => seen(e) && !e.closest('svg') && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((e) => parseFloat(getComputedStyle(e).fontSize)));
           // 끝까지 내렸을 때 큰 덩어리끼리 겹치지 않는지
           scrollTo(0, document.body.scrollHeight);

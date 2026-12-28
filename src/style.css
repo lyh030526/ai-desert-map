@@ -101,6 +101,7 @@ form { margin-top: 18px; }
 #map { height: 320px; background: #eceff1; }
 .mapnote { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; margin: 0; padding: 4px 16px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--sub); }
 .mapnote a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 700; color: var(--ink); text-underline-offset: 4px; }
+.mapnote .mini { min-height: 0; display: inline; font-size: 13px; font-weight: 400; color: inherit; }
 .pin { display: block; position: relative; text-decoration: none; color: var(--ink); font: 700 13px/1.2 var(--body); }
 .pin i { display: block; width: 28px; height: 36px; filter: drop-shadow(0 1px 2px #0006); }
 .pin i svg { width: 28px; height: 36px; display: block; }

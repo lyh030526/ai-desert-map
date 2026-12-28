@@ -9,7 +9,7 @@
     LatLng: function (lat, lng) { Object.assign(this, { lat, lng }); },
     LatLngBounds: function () { this.extend = none; },
     Map: function (el) { this.el = el; this.relayout = this.setBounds = this.setCenter = this.setLevel = none; },
-    Polyline: function () { this.setMap = none; },
+    Polyline: function (o) { this.setMap = (m) => { window.__lines = (window.__lines ?? []).filter((x) => x !== o); if (m) window.__lines.push(o); }; },
     event: { addListener: none },
     CustomOverlay: function (o) {
       this.setMap = (m) => { if (!m) return o.content.remove(); o.content.style.cssText = `position:absolute;left:${60 + (n % 4) * 60}px;top:${70 + (n++ % 4) * 40}px`; m.el.style.position = 'relative'; m.el.append(o.content); };
