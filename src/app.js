@@ -33,7 +33,6 @@ let people = [{ n: '' }, { n: '' }], asked = false, course = [...USUAL];
 const label = (i) => (asked ? ['친구', '내', '친구 2', '친구 3'][i] : WHO[i]);
 const mine = () => (asked ? 1 : 0);
 
-document.documentElement.classList.add('js');
 let kept = ''; // 이 화면에서 이미 보내거나 달력에 넣은 약속의 날짜
 let last = null, noLast = false; // 지난번: {n, at} 또는 지금까지 합친 거리 {n, far, sum}
 const spotOf = (i) => (i === 'L' ? last : people[i]);
@@ -189,11 +188,18 @@ async function fill(row, items, pick, turn, wish) {
 
 let now = null, run = 0; // now = {pick, list, k, area, week}
 async function go(wish, quiet, who = people, prev = null) {
-  const empty = who.findIndex((p) => !p.at), my = ++run;
+  const my = ++run;
   try { await load(); } catch { return say('자료를 불러오지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'); }
-  if (empty >= 0) {
-    if (people[empty].n.trim().length > 1) { const [o] = await suggest(people[empty].n).catch(() => []); if (o) return take(empty, o); say(`"${people[empty].n}"${josa(people[empty].n, '을', '를')} 찾지 못했어요. 역, 동 이름이나 주소로 적어 주세요.`); } else say(`${label(empty)} 출발지를 적어 주세요.`);
-    return $(`#p${empty}`).focus();
+  // 고르지 않고 적기만 한 출발지도 버튼 한 번에 모두 찾는다
+  for (const [i, p] of who.entries()) {
+    if (p.at) continue;
+    const typed = p.n.trim(), [o] = typed.length > 1 ? await suggest(typed).catch(() => []) : [];
+    if (my !== run) return;
+    if (!o) { say(typed.length > 1 ? `"${typed}"${josa(typed, '을', '를')} 찾지 못했어요. 역, 동 이름이나 주소로 적어 주세요.` : `${label(i)} 출발지를 적어 주세요.`); return $(`#p${i}`).focus(); }
+    typing++;
+    const spot = { n: o.n, at: o.at.map((v) => +v.toFixed(3)) };
+    who[i] = spot;
+    if (who === people) { forget(); $(`#p${i}`).value = o.n; if (i === mine()) store.set('start', spot); shut(); }
   }
   const ready = who.map((p) => ({ ...p }));
   if (!quiet) {
@@ -473,7 +479,6 @@ document.addEventListener('click', async (e) => {
     return say(r === 'copy' ? '초대 주소를 복사했어요. 카톡에 붙여 넣으면 친구가 자기 출발지를 넣을 수 있어요.' : r ? '친구가 출발지를 넣으면 약속이 정해져요.' : '');
   }
   if (b.dataset.fold) { const f = b.dataset.fold; unfold[f] = !unfold[f]; chips(); return $(`[data-fold=${f}]`).focus(); }
-  if ('all6' in b.dataset) { document.querySelectorAll('.late').forEach((l) => l.classList.remove('late')); return b.remove(); }
   if (b.dataset.undo) { store.set('met', (store.get('met') ?? []).filter((m) => m.url !== b.dataset.undo)); kept = ''; if (last?.auto) last = null; return past(); }
   if (b.dataset.next) return again(books[+b.dataset.next]);
   if (b.dataset.wide) { if (b.dataset.wide === 'kind') wideKind = !wideKind; else wideFood = !wideFood; chips(); return $(`[data-wide=${b.dataset.wide}]`).focus(); }

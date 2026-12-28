@@ -189,14 +189,28 @@ page({
   extra: `<section class="fact"><div><h2>열 쌍 중 ${['', '하나', '둘', '셋', '넷', '다섯', '여섯', '일곱', '여덟', '아홉', '열'][Math.floor((steps.length / pairs.length) * 10)]}은 ${stepKm < 1 ? `${Math.floor(stepKm * 10) * 100}m` : kmText(stepKm)}만<br>더 가면 추천이 모여요</h2>
 <p>수도권 동네 ${metro.length}곳을 둘씩 짝지어 ${pairs.length}쌍을 재 봤어요. <b>${steps.length}쌍(${Math.round((steps.length / pairs.length) * 100)}%)은</b> 가운데 동네에서 2km 안쪽으로 더 가면 더 많은 AI가 꼽은 카페가 있어요. 평균 ${kmText(stepKm)} 더 가고, 1위 카페를 추천한 AI는 ${stepFrom.toFixed(1)}곳에서 ${stepTo.toFixed(1)}곳으로 늘어요. 그래서 SixPick은 가운데 바로 옆까지 봐요.</p>
 <table class="swap"><thead><tr><th>딱 가운데</th><th>조금 더 가면</th><th></th></tr></thead><tbody>${swapTop.map((l) => `<tr>${[l[0].mid, l[0].better].map((k) => `<td><a href="${proof('k', k)}" target="_blank" rel="noopener">${areas[k].n} <b>AI ${cafeAi(k)}곳</b></a></td>`).join('')}<td>${l.length}쌍</td></tr>`).join('')}</tbody></table>
-<h3>여섯 AI가 모두 꼽은 가게는 ${listed.size.toLocaleString('ko')}곳 중 ${everyone.length}곳뿐</h3>
-<p>전국 동네 ${new Set([...listed.values()].map((s) => s.slug)).size}곳에서 AI들이 추천한 가게를 모두 셌어요. ${Math.round((byVotes[0] / listed.size) * 100)}%는 AI 한 곳만 추천했어요. 한 AI한테만 물으면 갈 곳이 AI마다 달라져요.</p>
-<figure>${chart()}<figcaption>핀의 색칠된 칸 수가 추천한 AI 수예요.</figcaption></figure></div>
-<div><h3>모두가 꼽은 ${everyone.length}곳</h3><ul class="all6">${everyone.map((s, i) => `<li${i > 7 ? ' class="late"' : ''}><a href="${base}/${encodeURI(shopPath(s.slug, s.name))}"><b>${esc(s.name)}</b> <span>${areas[s.slug].n} ${CAT_NAME[s.cat]}</span></a><a class="why6" href="${proof(s.cat, s.slug)}" target="_blank" rel="noopener" aria-label="${esc(s.name)} GenRank.com 근거">근거</a></li>`).join('')}</ul>${everyone.length > 8 ? `<button type="button" class="more6" data-all6>나머지 ${everyone.length - 8}곳 보기</button>` : ''}
-<h3>두 번만 만나도 차이가 ${plainGap.toFixed(1)}km에서 ${paidGap.toFixed(1)}km로</h3>
+</div>
+<div><h3>두 번만 만나도 차이가 ${plainGap.toFixed(1)}km에서 ${paidGap.toFixed(1)}km로</h3>
 <p>${pairs.length.toLocaleString('ko')}쌍이 두 번 만난다고 치고 재 봤어요. 매번 가운데에서 만나면 한 사람이 평균 ${plainGap.toFixed(1)}km를 더 다녀요. 지난번 거리를 셈하면 ${paidGap.toFixed(1)}km로 줄어요.</p>
+<h3>여섯 AI가 모두 꼽은 가게는 ${listed.size.toLocaleString('ko')}곳 중 ${everyone.length}곳뿐</h3>
+<p>추천된 가게의 ${Math.round((byVotes[0] / listed.size) * 100)}%는 AI 한 곳만 추천했어요. 그래서 SixPick은 추천이 겹친 가게부터 골라요. <a class="six" href="${base}/six/">${everyone.length}곳 모두 보기</a></p>
 <p class="week"><a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정과 공공데이터포털 상가정보로 계산</p></div></section>
 <section class="pairs"><h2>다른 두 곳은 어디서 만날까요</h2><ul>${shown.map((p) => `<li><a href="${pairUrl(p)}">${pairName(p)} <span>${p.pick.name}</span></a></li>`).join('')}</ul><a class="all" href="${base}/list/">모든 짝 보기</a></section>`,
+});
+
+// 여섯 AI가 모두 꼽은 가게
+page({
+  path: 'six/',
+  title: `여섯 AI가 모두 추천한 가게 ${everyone.length}곳 | SixPick`,
+  description: `AI들이 추천한 가게 ${listed.size.toLocaleString('ko')}곳 가운데 여섯 AI가 모두 꼽은 곳: ${everyone.slice(0, 4).map((s) => `${areas[s.slug].n} ${s.name}`).join(', ')} 등. ${weekText(week)} 측정.`,
+  h1: `모두가 꼽은<br>${everyone.length}곳`,
+  lead: '친구와 출발지를 넣으면 공평한 동네를 정해 드려요.',
+  out: card(demoStarts, demo, { head: '예시: 지난번엔 영등포였다면', last: demoLast }),
+  data: { starts: demoStarts, last: lastAt, demo: true },
+  extra: `<section class="fact"><div><h2>${listed.size.toLocaleString('ko')}곳 중<br>${everyone.length}곳뿐</h2>
+<p>전국 동네 ${new Set([...listed.values()].map((s) => s.slug)).size}곳에서 AI들이 추천한 가게를 모두 셌어요. ${Math.round((byVotes[0] / listed.size) * 100)}%는 AI 한 곳만 추천했어요. 한 AI한테만 물으면 갈 곳이 AI마다 달라져요.</p>
+<figure>${chart()}<figcaption>핀의 색칠된 칸 수가 추천한 AI 수예요.</figcaption></figure><p class="week"><a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정. 표기만 다른 이름은 합쳤고, 아주 다르게 적힌 같은 가게는 따로 세어질 수 있어요.</p></div>
+<div><ul class="all6">${everyone.map((s) => `<li><a href="${base}/${encodeURI(shopPath(s.slug, s.name))}"><b>${esc(s.name)}</b> <span>${areas[s.slug].n} ${CAT_NAME[s.cat]}</span></a><a class="why6" href="${proof(s.cat, s.slug)}" target="_blank" rel="noopener" aria-label="${esc(s.name)} GenRank.com 근거">근거</a></li>`).join('')}</ul></div></section>`,
 });
 
 // 두 동네 짝 페이지
@@ -241,7 +255,7 @@ for (const [slug, area] of Object.entries(areas)) for (const cat of Object.keys(
 const shopPages = new Map();
 for (const [slug, area] of Object.entries(areas)) if (!area.sido) for (const cat of Object.keys(CAT)) for (const [name, b, count] of area.q[cat] ?? [])
   if (bits(b) >= 4 && !shopPages.has(shopPath(slug, name))) shopPages.set(shopPath(slug, name), { slug, cat, name, bits: b, count });
-const shopCount = shopPages.size, shopsAt = (slug) => [...shopPages].filter(([, x]) => x.slug === slug).map(([path, x]) => `<li><a href="${base}/${encodeURI(path)}">${esc(x.name)} <span>${CAT_NAME[x.cat]}, AI ${bits(x.bits)}곳</span></a></li>`).join('');
+const shopCount = shopPages.size, shopsAt = (slug) => [...shopPages].filter(([, x]) => x.slug === slug).map(([path, x]) => `<li><a href="${base}/${encodeURI(path)}">${esc(x.name)} <span>${CAT_NAME[x.cat]}, AI ${bits(x.bits)}곳</span></a><a class="why6" href="${proof(x.cat, slug)}" target="_blank" rel="noopener" aria-label="${esc(x.name)} GenRank.com 근거">근거</a></li>`).join('');
 for (const [path, x] of shopPages) {
   const area = areas[x.slug], q = area.q[x.cat], other = 'wjc'.includes(x.cat) ? 'k' : '', mate = other && area.q[other]?.[0], here = meetAt[x.slug] ?? [];
   const stops = [{ ...x }, ...(mate ? [{ name: mate[0], bits: mate[1], count: mate[2], cat: other, slug: x.slug }] : [])], pick = { slug: x.slug, name: area.n, at: area.at, shops: stops.map((s) => [s]), far: [] };
@@ -253,7 +267,7 @@ for (const [path, x] of shopPages) {
     h1: `${esc(x.name)}<br>거기서 만나?`,
     lead: '친구와 출발지를 넣으면 둘에게 공평한 곳인지 알려 드려요.',
     out: card([], pick, { head: `${area.n} ${CAT_NAME[x.cat]} 약속`, why: `최근 4주 동안 "${area.n} ${CAT_NAME[x.cat]}" 질문의 답에 ${x.count}번 나왔고, 추천한 AI 수로 ${total[x.slug + x.cat]}곳 가운데 ${q.findIndex((s) => s[0] === x.name) + 1}번째예요.` }),
-    extra: `<section class="pairs"><h2>${area.n}의 다른 가게</h2><ul>${shopsAt(x.slug)}</ul></section>${here.length ? `<section class="pairs"><h2>${area.n}에서 만나는 두 곳</h2><ul>${here.slice(0, 4).map((p) => `<li><a href="${pairUrl(p)}">${pairName(p)}</a></li>`).join('')}</ul></section>` : ''}`,
+    extra: `<section class="pairs"><h2>${area.n}의 다른 가게</h2><ul class="all6">${shopsAt(x.slug)}</ul></section>${here.length ? `<section class="pairs"><h2>${area.n}에서 만나는 두 곳</h2><ul>${here.slice(0, 4).map((p) => `<li><a href="${pairUrl(p)}">${pairName(p)}</a></li>`).join('')}</ul></section>` : ''}`,
   });
 }
 

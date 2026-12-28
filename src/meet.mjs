@@ -146,13 +146,15 @@ export function reason(pick, starts = [], last = null) {
   const say = (p) => p.shops.map((l) => `<a href="${proof(l[0].cat, p.slug)}" target="_blank" rel="noopener">${CAT_NAME[l[0].cat]} <b>AI ${votes(l[0].bits)}곳</b></a>`).join('');
   const versus = `<table class="versus"><caption>1위 가게를 추천한 AI (누르면 GenRank.com 근거)</caption><tr class="on"><th>${here(pick)}</th><td>${say(pick)}</td></tr><tr><th>${here(middle)}</th><td>${say(middle)}</td></tr></table>`;
   if (pick.wide) return `<p class="why">딱 가운데에는 AI 추천이 모인 동네가 없어요. 추천이 있는 동네 가운데 멀리서 오는 사람이 가장 덜 움직이는 곳이에요.</p>`;
-  let text = '';
+  // 가운데에 추천 자료가 없어 한 사람 쪽으로 치우친 곳이면 그렇다고 밝힌다
+  const apart = Math.max(...starts.flatMap((a) => starts.map((b) => km(a.at, b.at))), 0), near = starts[pick.far.indexOf(Math.min(...pick.far))], lean = !last && apart > 3 && Math.max(...pick.far) > apart * 0.68;
+  let text = lean ? `가운데에는 AI 추천이 모인 동네가 없어서 ${esc(near.n)} 쪽으로 치우쳤어요.` : '';
   if (last && pick.plain) {
     const most = last.far.indexOf(Math.max(...last.far)), who = esc(starts[most].n), gap = kmText(Math.max(...last.far) - Math.min(...last.far));
     text = `${last.sum ? '지금까지' : `지난번 ${esc(last.n)}에서`} ${who} 쪽이 ${gap} 더 왔어요. ${pick.plain === pick.name ? '셈해 봐도 여기가 가장 공평해요.' : `그냥 가운데는 ${esc(pick.plain)}, 이번엔 ${who} 쪽으로 당겼어요.`}`;
-  } else if (!pick.moved) text = '가장 멀리서 오는 사람이 가장 덜 움직이는 동네예요.';
+  } else if (!pick.moved && !lean) text = '가장 멀리서 오는 사람이 가장 덜 움직이는 동네예요.';
   if (!pick.moved) return `<p class="why">${text}</p>`;
-  const to = more < 0.1 ? `${esc(middle.name)}${josa(middle.name, '과', '와')} 거리는 거의 같은데 AI 추천이 더 모였어요.` : last ? `${esc(middle.name)}보다 ${kmText(more)} 더 가지만 AI 추천이 더 모였어요.` : `거리로는 ${esc(middle.name)}${josa(middle.name, '이', '가')} 가운데지만, ${kmText(more)}만 더 가면 AI 추천이 더 모여 있어요.`;
+  const to = more < 0.1 ? `${esc(middle.name)}${josa(middle.name, '과', '와')} 거리는 거의 같은데 AI 추천이 더 모였어요.` : last || lean ? `${esc(middle.name)}보다 ${kmText(more)} 더 가지만 AI 추천이 더 모였어요.` : `거리로는 ${esc(middle.name)}${josa(middle.name, '이', '가')} 가운데지만, ${kmText(more)}만 더 가면 AI 추천이 더 모여 있어요.`;
   return `<p class="why">${text} ${to}</p>${versus}`;
 }
 
@@ -163,7 +165,7 @@ function tally(starts, pick, last) {
   const till = last.sum ? '지금까지' : '지난번', n = (d) => Math.round(d), first = Math.max(...last.far) - Math.min(...last.far);
   const cell = (h, i, cls) => { const w = (h.far[i] / top) * 100; return `<i class="${cls}" style="width:${w.toFixed(1)}%">${w > 24 ? `${esc(h.n)} ` : ''}${w > 9 ? n(h.far[i]) : ''}</i>`; };
   return `<div class="tally"><ul>${starts.map((s, i) => `<li><p><b>${esc(s.n)}</b> <span class="sr">${till} ${n(last.far[i])} + 이번 ${n(pick.far[i])}</span> <b>${n(last.far[i]) + n(pick.far[i])}km</b></p><div class="bar" aria-hidden="true">${old.map((h) => cell(h, i, 'old')).join('')}${cell({ n: pick.name, far: pick.far }, i, 'new')}</div></li>`).join('')}</ul>
-<p class="even">${gap <= 3 ? '합치면 비겼어요.' : `${gap < first ? `${kmText(first)}였던 차이가 ${kmText(gap)}로 줄었어요.` : `${esc(starts[both.indexOf(top)].n)} 쪽이 ${kmText(gap)} 더 온 셈이에요.`} 다음엔 ${esc(starts[both.indexOf(top)].n)} 쪽으로 당길게요.`}</p><p class="straight">검정이 이번 약속. 직선으로 잰 거리예요.</p></div>`;
+<p class="even">${gap <= 3 ? '합치면 비겼어요.' : `${gap < first ? `${kmText(first)}였던 차이가 ${kmText(gap)}로 줄었어요.` : `${esc(starts[both.indexOf(top)].n)} 쪽이 ${kmText(gap)} 더 온 셈이에요.`} 다음엔 ${esc(starts[both.indexOf(top)].n)} 쪽으로 당길게요.`}</p><p class="straight">${all.length > 1 ? `지난 약속은 ${old.map((h) => esc(h.n)).join(', ')} 순서. ` : ''}검정이 이번 약속. 직선으로 잰 거리예요.</p></div>`;
 }
 
 /** 여섯 칸 핀: 추천한 AI의 칸만 색을 칠한다 */

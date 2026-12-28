@@ -110,6 +110,10 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
     },
     async () => {
       const p = await open({ map: 'fake' });
+      // 제안을 고르지 않고 적기만 한 채 버튼을 한 번 누른다
+      const t = await open({ todo: false }); await t.waitForSelector('#p1'); await t.fill('#p0', '강남'); await t.fill('#p1', '일산'); await t.fill('#pL', '마포'); await t.click('#go'); await t.waitForFunction(() => document.querySelector('.acts')); ok('적기만 하고 버튼 한 번에 정해짐', /마포/.test(await t.textContent('.bar')) && !/예시/.test(await out(t)), await out(t));
+      const f = await open({ todo: false }); await f.waitForSelector('#p1'); await f.fill('#p0', '강남'); await f.fill('#p1', '없는곳없는곳'); await f.click('#go'); await f.waitForFunction(() => /찾지 못했어요/.test(document.querySelector('#msg').textContent)); ok('한 곳만 모르면 그 칸을 알려 줌', /없는곳/.test(await f.textContent('#msg')) && await f.evaluate(() => document.activeElement.id === 'p1'), await f.textContent('#msg'));
+      const h = await open({ todo: false }); await h.waitForSelector('#p1'); await h.fill('#p0', '해운대'); await h.fill('#p1', '서면'); await h.click('#go'); await h.waitForSelector('.acts'); ok('한쪽으로 치우치면 밝힘', /치우쳤어요/.test(await out(h)), await out(h));
       const s = await put(p, 0, '수원시 팔달구 정조로 825'); const v = await p.inputValue('#p0'); ok('자세한 주소도 찾고 동까지만 남김', /정조로 825/.test(s) && v === '신풍동', `${s} → ${v}`);
       await p.evaluate(() => { navigator.share = undefined; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.sent = t; } } }); });
       await p.click('#invite'); await p.waitForFunction(() => window.sent); const text = await p.evaluate(() => decodeURIComponent(window.sent)); ok('초대 링크에 집 주소가 없음', /신풍동/.test(text) && !/정조로/.test(text), text);
@@ -132,7 +136,7 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
       for (const u of ['/g/gym/', '/new/', '/local/jinju/']) { const p = await open({ url: u }); await p.waitForSelector('#people .row'); ok(`옛 주소 ${u}`, new URL(p.url()).pathname === `${BASE}/`, p.url()); }
     },
     ...[320, 390, 768, 1280].map((width) => async () => {
-      for (const url of ['/', '/meet/gg-bundang--gg-ilsan/', '/q/places-cafes--jinju/', '/list/']) {
+      for (const url of ['/', '/six/', '/meet/gg-bundang--gg-ilsan/', '/q/places-cafes--jinju/', '/list/']) {
         const p = await open({ map: 'fake', url, todo: false, viewport: { width, height: 800 } });
         if (!/\/q\//.test(url)) await p.waitForSelector('.pin.start');
         if (width === 390 && url === '/') { const top = await p.evaluate(() => Math.round(document.querySelector('#out').getBoundingClientRect().top + scrollY)); ok('휴대폰 첫 화면(844px)에서 약속이 보이기 시작', top < 690, `${top}px`); const even = await p.evaluate(() => Math.round(document.querySelector('.even').getBoundingClientRect().bottom + scrollY)); ok('휴대폰 첫 화면(844px)에서 거리 셈까지 보임', even < 844, `${even}px`); }
