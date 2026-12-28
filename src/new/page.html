@@ -20,7 +20,7 @@ h1{font:400 clamp(32px,9vw,54px)/1.2 var(--big);margin:0;letter-spacing:-.01em}
 .where{min-width:0;background:#fff;border:2px solid var(--line)}.where[hidden]{display:none}#map{height:300px;background:#eceff1}.mapnote{margin:0;padding:9px 14px;font-size:13px;color:var(--sub);border-top:1px solid #b9bfc8}
 .pin{display:flex;flex-direction:column;align-items:center;transform:translateY(50%);text-decoration:none;color:var(--ink);font:700 13px/1.2 var(--body)}.pin i{display:block;width:14px;height:14px;border-radius:50%;background:var(--ink);border:2px solid #fff;box-shadow:0 1px 4px #0006}.pin span{margin-top:3px;padding:3px 7px;background:#fff;border:1.5px solid var(--ink);border-radius:4px;max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pin.num i{width:28px;height:28px;font:700 14px/24px var(--body);font-style:normal;text-align:center;color:#fff}
-.next .no{display:inline-block;width:24px;height:24px;margin-right:8px;border-radius:50%;background:var(--ink);color:#fff;font:700 13px/24px var(--body);text-align:center;vertical-align:1px}
+.next .no{display:inline-block;width:24px;height:24px;margin-top:1px;border-radius:50%;background:var(--ink);color:#fff;font:700 13px/24px var(--body);text-align:center;vertical-align:1px}
 .pin.top i{width:50px;height:50px;padding:5px;box-sizing:border-box;background:#fff;border:0}  .pin.top i svg{width:40px;height:40px;display:block}.pin.top span{background:var(--ink);border-color:var(--ink);color:#fff;font-size:15px}
 .pin.meat i{width:18px;height:18px;background:#1b62d8;border-width:3px}.pin.meat span{border-color:#1b62d8;color:#1b62d8}
 .addr{margin:4px 0 0;font-size:14px;color:var(--sub)}.addr:empty{display:none}
@@ -42,13 +42,13 @@ h1{font:400 clamp(32px,9vw,54px)/1.2 var(--big);margin:0;letter-spacing:-.01em}
 
 .go{display:flex;align-items:center;justify-content:center;margin-top:18px;min-height:54px;background:var(--ink);color:#fff;font-weight:700;font-size:17px;text-decoration:none;border-radius:6px}
 .next{list-style:none;margin:0;padding:0}
-.next a{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center;min-height:56px;padding:8px 16px;color:inherit;text-decoration:none;border-bottom:1px solid #b9bfc8}
+.next a{display:grid;grid-template-columns:auto 1fr auto;gap:2px 10px;align-items:start;min-height:56px;padding:12px 16px;color:inherit;text-decoration:none;border-bottom:1px solid #b9bfc8}
 .next li:last-child a{border-bottom:0}.next a:hover{background:#f1f4f6}
-.next b{font-size:17px}.next small{font-size:14px;color:var(--sub);white-space:nowrap}.cover{margin:8px 0 0;font-size:14px;color:var(--sub)}.mini{display:flex;gap:4px}
+.next b{font-size:17px}.next small{font-size:14px;color:var(--sub);white-space:nowrap}.cover{margin:8px 0 0;font-size:14px;color:var(--sub)}.who{display:flex;flex-wrap:wrap;gap:2px 12px;margin-top:4px;font-size:14px}.who>span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}.who .d{width:11px;height:11px}.nm{min-width:0}.cn{font-weight:700;font-size:15px;white-space:nowrap}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .foot{color:var(--sub);font-size:13px;margin:0}.foot a{color:var(--ink)}
 @media(prefers-reduced-motion:no-preference){}
-@media(min-width:900px){.name{font-size:28px;min-height:52px}.hand{width:104px;top:22px;right:20px}.chips{flex-wrap:wrap;margin:12px 0 0;padding:0}.note{padding:9px 28px}main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:56px;padding:44px 32px;align-items:start}.name,.foot{grid-column:1/-1}main{grid-template-rows:auto auto 1fr auto}.ballot{grid-column:2;grid-row:2/span 2}.ask{grid-column:1;grid-row:2}.where{grid-column:1;grid-row:3}.win{padding:26px 28px 24px}.next a{padding:8px 28px}}
+@media(min-width:900px){.name{font-size:28px;min-height:52px}.hand{width:104px;top:22px;right:20px}.chips{flex-wrap:wrap;margin:12px 0 0;padding:0}.note{padding:9px 28px}main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:56px;padding:44px 32px;align-items:start}.name,.foot{grid-column:1/-1}main{grid-template-rows:auto auto 1fr auto}.ballot{grid-column:2;grid-row:2/span 2}.ask{grid-column:1;grid-row:2}.where{grid-column:1;grid-row:3}.win{padding:26px 28px 24px}.next a{padding:12px 28px}}
 @media(min-width:1180px){.hand{width:140px;top:8px;right:-30px}}
 </style></head><body><main>
 <p class="name">여섯 표</p>
@@ -63,7 +63,8 @@ const D=JSON.parse(document.getElementById('d').textContent),$=(s)=>document.que
 const esc=(s)=>String(s).replace(/[&<>"]/g,(c)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const cnt=(b)=>b.toString(2).replace(/0/g,'').length;
 // 노선 색 하나 = AI 한 곳. 고른 AI의 노선만 색을 칠한다
-const dots=(b)=>AI.map((_,i)=>`<i class="d${b>>i&1?' y':''}" style="--c:var(--l${i})"></i>`).join('');
+const SHORT=['Claude','제미나이','GPT','구글','네이버 탭','네이버 브리핑'];
+const who=(b)=>`<span class="who">${SHORT.map((n,i)=>b>>i&1?`<span><i class="d y" style="--c:var(--l${i})" aria-hidden="true"></i>${n}</span>`:'').join('')}</span>`;
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,draw=(els)=>{if(!calm)els.forEach((f,i)=>{f.setAttribute('pathLength',1);f.animate([{strokeDasharray:'1 1',strokeDashoffset:1},{strokeDasharray:'1 1',strokeDashoffset:0}],{duration:420,delay:i*90,easing:'cubic-bezier(.3,.7,.2,1)',fill:'backwards'}).onfinish=()=>f.removeAttribute('pathLength')})};
 const lines=(b)=>`<div class="metro" aria-hidden="true"><svg viewBox="0 0 600 92" preserveAspectRatio="none">${AI.map((_,i)=>{const x=50+i*100;return b>>i&1?`<path class="g" style="stroke:var(--l${i})" d="M${x} 92V62L300 14"/>`:`<path class="n" d="M${x} 92V66"/>`}).join('')}</svg><b></b></div>`;
 // 큰 아이콘도 결과를 따라간다
@@ -153,11 +154,11 @@ function wideChips(ks,w,o,c,has){const l=ks.filter((k)=>D.R[k][2]&&has(k));if(o.
 const sido=['서울','경기','인천','부산','대구','대전','광주','울산','세종','강원','충북','충남','전북','전남','경북','경남','제주'];
 function showL(l,head,note,many){const [r,c,ans]=l[0].slice(3);show(r,c,note,{head,ans,many,L:l.slice(0,4),tie:l.filter((x)=>cnt(x[1])===cnt(l[0][1])).length-1})}
 function show(r,c,note,P){const p=D.R[r][0],[what,a0,total,L0]=D.Q[r][c],L=P?.L??L0,ans=P?.ans??a0,[w,...rest]=L,v=cnt(w[1]),ok=v>=3||!!P,tie=P?.tie??rest.filter((x)=>cnt(x[1])===v).length,near1=P?.near,q0=6-cnt(ans),pl=(x)=>x[3]?D.R[x[3]][0]:p;
-const row=(x,i)=>`<li><a href="${map(pl(x),x[0])}" target="_blank" rel="noopener"><span><i class="no" aria-hidden="true">${i+(ok?2:1)}</i><b>${esc(x[0])}</b>${near1?` <small>${km(x.at)}</small>`:P?.many?` <small>${esc(pl(x))}</small>`:''}</span><span class="mini" aria-hidden="true">${dots(x[1])}</span><span class="sr">${cnt(x[1])}표, 카카오맵에서 보기</span></a></li>`;
+const row=(x,i)=>`<li><a href="${map(pl(x),x[0])}" target="_blank" rel="noopener"><i class="no" aria-hidden="true">${i+(ok?2:1)}</i><span class="nm"><b>${esc(x[0])}</b>${near1?` <small>${km(x.at)}</small>`:P?.many?` <small>${esc(pl(x))}</small>`:''}${who(x[1])}</span><span class="cn">AI ${cnt(x[1])}곳</span></a></li>`;
 hand(ok?w[1]:63);$('#out').innerHTML=`<p class="bh">${P?esc(P.head):`"${esc(p)} ${esc(what)} 추천해 줘"`}</p>${note?`<p class="note">${note}</p>`:''}`+(ok?`<div class="win"><h2>${esc(w[0])}</h2><p class="say">${near1?`내 위치에서 <b>${km(w.at)}</b>, `:P?.many?`${esc(p)}에서 물었을 때 `:''}AI 6곳 중 <b>${v}곳</b>이 골랐어요</p><p class="addr"></p>${v<3?`<p class="why">표가 적으니 참고만 하세요.</p>`:''}${tie&&!near1?`<p class="why">${v}표가 ${P?'여러 ':tie+1}곳이라, 최근 4주 동안 더 자주 불린 곳으로 정했어요.</p>`:''}
 ${lines(w[1])}<ul class="stamps">${AI.map((n,i)=>{const y=w[1]>>i&1,a=ans>>i&1;return `<li class="${y?'y':''}" style="--c:var(--l${i})"><i class="d${y?' y':''}"></i>${n}<span class="sr">${y?' 추천함':a?' 다른 곳을 추천함':' 답 없음'}</span></li>`}).join('')}</ul>
 <a class="go" href="${map(p,w[0])}" target="_blank" rel="noopener">카카오맵에서 보기</a></div>`
-:`<div class="win"><h2>의견이 갈려요</h2><p class="say">AI들이 ${total}곳을 불렀지만, <b>3표 이상 받은 곳이 없어요</b></p><p class="why">억지로 한 곳을 고르지 않을게요. 그나마 표를 받은 곳은 여기예요.</p></div>`)
+:`<div class="win"><h2>의견이 갈려요</h2><p class="say">AI들이 ${total}곳을 불렀지만, <b>3표 이상 받은 곳이 없어요</b></p><p class="why">억지로 한 곳을 고르지 않을게요. 그나마 표를 받은 곳과, 그곳을 고른 AI예요.</p></div>`)
 +`<ul class="next">${(ok?rest.slice(0,3):L.slice(0,4)).map(row).join('')}</ul>`;draw([...document.querySelectorAll('.metro .g')]);pins(ok?L.slice(0,4):L.slice(0,4),(x)=>x[3]??r,c,ok,near1);
 const [y,m,d]=D.week.split('-');$('#src').innerHTML=`출처: <a href="https://www.genrank.com/ko-kr/q/${c}--${r}" target="_blank" rel="noopener">GenRank.com</a> ${y}년 ${+m}월 ${+d}일 주${q0?`, 이 질문에는 AI ${q0}곳이 가게를 답하지 않았어요`:''}.`}
 
