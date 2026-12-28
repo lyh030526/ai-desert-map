@@ -279,7 +279,7 @@ ${(() => { const dn = place.split(' ').at(-1), who = mine?.name || `${dn} ${g.wo
   ['매주 다시 확인', '이 진단을 다음 주에 다시 열면 바뀐 점을 알려 줘요', ext(gCategory(g.cat), 'GenRank.com 순위', 'go')],
 ].map(([t, d2, a], k) => `<li><label><input type="checkbox" data-k="${k}"><span><b>${t}</b>${d2}</span></label><p class="gos">${a}</p></li>`).join(''); })()}
 </ul></section>
-<p class="act"><button type="button" class="pill share">이 결과 보내기</button> <button type="button" class="pill card">이미지로 저장</button> <a class="pill" href="#" data-r>이 지역 전체 보기</a></p>
+<p class="act"><button type="button" class="pill share">이 결과 보내기</button> <button type="button" class="pill card">이 길을 이미지로 공유</button> <a class="pill" href="#" data-r>이 지역 전체 보기</a></p>
 <p class="src">상호가 브랜드 이름으로 시작하는 가게만 브랜드 매장으로 셉니다. 나머지 ${num(c.total - c.ai)}곳은 AI 1~${top}위에 없는 가게예요.</p>
 </div>`;
 }

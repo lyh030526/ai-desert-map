@@ -176,6 +176,7 @@ function mountCheck() {
     const n = mine.value.trim(), k = norm(n);
     const b = n ? g.brands.find((y) => y.tags.some((t) => k.startsWith(t))) : null;
     out.innerHTML = checkResult({ place: `${picked[1]} ${picked[0]}`, x, g, mine: n ? { name: n, b } : null, top: groups.top, week: groups.week, toPlace });
+    out.dataset.to = toPlace; out.dataset.d = picked[3];
     out.querySelector('[data-r]').href = `${base}r/${picked[2]}/?d=${picked[3]}#${g.key}`;
     const url = `${location.origin}${location.pathname}?d=${picked[3]}&g=${g.key}${n ? `&n=${encodeURIComponent(n)}` : ''}`;
     history.replaceState(null, '', url);
@@ -232,11 +233,32 @@ export function drawCard(cv, { place, word, grade, ai, total, nat, week, site, u
   x.fillStyle = '#fff'; x.font = F(900, 40); x.fillText('AI 추천 사막 지도', 72, 1250);
   x.fillStyle = '#b8bdc4'; x.font = F(400, 28); x.fillText(`출처: GenRank.com · 공공데이터포털 상가정보 · ${site}`, 72, 1300);
 }
+// 공유 카드: AI가 이 동네 손님을 보내는 길 (남에게 보여 주고 싶은 한 장)
+const ro = (w) => { const c = String(w).trim().slice(-1).charCodeAt(0), j = c >= 0xac00 && c <= 0xd7a3 ? (c - 0xac00) % 28 : 0; return `${w}${j && j !== 8 ? '으로' : '로'}`; };
+function drawRoute(cv, { dong, word, total, near, store, toPlace, here, week, site }) {
+  const W = 1080, H = 1350, x = cv.getContext('2d'); cv.width = W; cv.height = H;
+  const F = (w, s) => `${w} ${s}px 'Noto Sans KR', sans-serif`;
+  const wrap = (t, X, Y, max, lh) => { let line = ''; for (const w2 of t.split(' ')) { const u = line ? `${line} ${w2}` : w2; if (x.measureText(u).width > max) { x.fillText(line, X, Y); line = w2; Y += lh; } else line = u; } x.fillText(line, X, Y); return Y; };
+  x.fillStyle = '#111418'; x.fillRect(0, 0, W, H);
+  x.fillStyle = '#9ca2aa'; x.font = F(700, 32); x.fillText(`AI가 보내는 길 · ${week}`, 72, 104);
+  x.fillStyle = '#fff'; x.font = F(900, 56); let y = wrap(`${dong}에서 AI에게 ${word} 어디냐고 물으면`, 72, 196, W - 144, 72);
+  // 길: 왼쪽 점(우리 동네) → 오른쪽 점(AI가 보내는 매장)
+  const ly = y + 190; x.strokeStyle = '#c9ccd1'; x.lineWidth = 6; x.setLineDash([2, 18]); x.lineCap = 'round'; x.beginPath(); x.moveTo(110, ly); x.lineTo(W - 110, ly); x.stroke(); x.setLineDash([]);
+  x.fillStyle = '#727880'; x.beginPath(); x.arc(110, ly, 26, 0, 7); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(W - 110, ly, 34, 0, 7); x.fill();
+  x.font = F(700, 30); x.fillStyle = '#c2c7ce'; x.fillText(dong, 72, ly + 80); x.textAlign = 'right'; x.fillStyle = '#fff'; x.fillText(toPlace || '', W - 72, ly + 80); x.textAlign = 'left';
+  x.font = F(900, 190); x.fillStyle = '#fff'; x.fillText(here ? '동네 안' : `${near}km`, 72, ly + 320);
+  x.font = F(700, 44); x.fillStyle = '#fff'; y = wrap(here ? `AI는 ${ro(store)} 보내요` : `밖 ${toPlace} ${ro(store)} 보내요`, 72, ly + 400, W - 144, 60);
+  x.font = F(400, 36); x.fillStyle = '#c2c7ce'; wrap(`우리 동네 ${word} ${total.toLocaleString("ko-KR")}곳을 두고요.`, 72, y + 70, W - 144, 50);
+  x.fillStyle = '#fff'; x.fillRect(0, 1180, W, 170);
+  x.fillStyle = '#111418'; x.font = F(900, 40); x.fillText('우리 동네도 확인하기 · AI 추천 사막 지도', 72, 1250);
+  x.fillStyle = '#5b6068'; x.font = F(400, 28); x.fillText(`출처: GenRank.com · 공공데이터포털 상가정보 · ${site}`, 72, 1300);
+}
 async function saveCard(out, place, g, c, week, url) {
   const btn = out.querySelector('.card'), cv = document.createElement('canvas');
   try { await document.fonts?.load("900 60px 'Noto Sans KR'"); } catch { /* 기본 글꼴 */ }
-  const [y, m, d] = week.split('-').map(Number);
-  drawCard(cv, { place, word: g.word, grade: out.querySelector('.grade b')?.textContent ?? '', ai: c.ai, total: c.total, nat: g.share ?? 0, week: `${y}년 ${m}월 ${d}일 주`, site: location.host + location.pathname.replace(/check\/$/, '') });
+  const [y, m, d] = week.split('-').map(Number), site = location.host + location.pathname.replace(/check\/$/, '');
+  if (c?.to) drawRoute(cv, { dong: place.split(' ').at(-1), word: g.word, total: c.total, near: c.near, store: c.to[0], toPlace: out.dataset.to || '', here: c.to[2] === out.dataset.d, week: `${y}년 ${m}월 ${d}일 주`, site });
+  else drawCard(cv, { place, word: g.word, grade: out.querySelector('.grade b')?.textContent ?? '', ai: c.ai, total: c.total, nat: g.share ?? 0, week: `${y}년 ${m}월 ${d}일 주`, site: location.host + location.pathname.replace(/check\/$/, '') });
   const blob = await new Promise((ok) => cv.toBlob(ok, 'image/png'));
   const file = new File([blob], `AI진단-${place.split(' ').at(-1)}-${g.word}.png`, { type: 'image/png' });
   if (navigator.canShare?.({ files: [file] })) { try { await navigator.share({ files: [file], title: 'AI 추천 사막 지도', text: url }); return; } catch { /* 닫음 */ } }
