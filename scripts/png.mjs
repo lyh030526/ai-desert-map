@@ -19,6 +19,11 @@ export class Canvas {
         this.px[i] += (R - this.px[i]) * a; this.px[i + 1] += (G - this.px[i + 1]) * a; this.px[i + 2] += (B - this.px[i + 2]) * a;
       }
   }
+  // 가는 선: 1px 간격으로 작은 점을 찍어 긋는다 (겹칠수록 밝아짐)
+  line(x0, y0, x1, y1, color, alpha = 0.1, r = 0.6) {
+    const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
+    for (let i = 0; i <= n; i++) this.dot(x0 + ((x1 - x0) * i) / n, y0 + ((y1 - y0) * i) / n, r, color, alpha);
+  }
   png() {
     const raw = Buffer.alloc((this.w * 3 + 1) * this.h);
     for (let y = 0; y < this.h; y++) { raw[y * (this.w * 3 + 1)] = 0; this.px.copy(raw, y * (this.w * 3 + 1) + 1, y * this.w * 3, (y + 1) * this.w * 3); }

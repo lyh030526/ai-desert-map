@@ -5,6 +5,8 @@ import { num, pct, josa, weekText } from '../src/render.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const d = JSON.parse(fs.readFileSync('data/result.json'));
+// 지역 질문 한 줄: AI 답에 가게가 하나도 안 나오는 동네 비율 (build.mjs와 같은 셈은 dist/local 쪽에 있으므로 거기서 읽는다)
+const LR = (() => { try { return fs.readFileSync('dist/local/index.html', 'utf8').match(/<p class="mega">([^<]+)<\/p>/)?.[1] ?? null; } catch { return null; } })();
 const img = (k) => `data:image/png;base64,${fs.readFileSync(`dist/img/map-${k}.png`).toString('base64')}`;
 const font = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap">';
 const page = (g, eye, title, line) => `<!DOCTYPE html><html><head><meta charset="utf-8">${font}<style>
@@ -40,6 +42,7 @@ for (const [k, eye, title, line] of [
   ['q', 'AI가 실제로 받은 질문', `"${cafe.question?.text ?? cafe.ask}"`, '업종마다 AI 6곳이 받은 질문과 답에 나온 브랜드'],
   ['vs', '브랜드 대결', '두 브랜드,<br>매장은 <em>어디에</em>', 'AI 순위와 시·군·구별 매장 수를 나란히'],
   ['quiz', 'AI 추천 퀴즈', 'AI가 1위로 꼽는 곳,<br><em>맞혀</em> 보세요', '이번 주 GenRank.com 순위로 매주 새 8문제'],
+  ...(LR ? [['local', '도시 이름을 넣어 물으면', `AI가 부르는 가게<br>몇 동네에 <em>몰려요</em>`, `"진주 미용실 추천해 줘" 같은 GenRank.com 지역 질문 · 동네의 ${LR}는 AI 답에 가게 0곳`]] : []),
   ['about', '계산 방법', '숫자는<br>이렇게 <em>셌어요</em>', `GenRank.com AI 순위 × 상가정보 ${num(allT)}곳 × 주민등록 인구 · AI 추천 ${num(allA)}곳`],
 ]) jobs.push([`p-${k}`, page(gym, eye, title, line)]);
 

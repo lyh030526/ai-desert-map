@@ -123,6 +123,13 @@ if (POP) {
     g.livePop = live.reduce((a, d) => a + d.pop, 0);
     g.avgKm = +(live.reduce((a, d) => a + d.pop * d.g[g.key].near, 0) / (g.livePop || 1)).toFixed(1);
     g.far = live.filter((d) => d.g[g.key].total >= MIN).sort((a, b) => b.g[g.key].near - a.g[g.key].near).slice(0, 10).map((d) => ({ code: d.code, sgg: d.sgg, name: d.name, pop: d.pop, total: d.g[g.key].total, near: d.g[g.key].near, to: d.g[g.key].to, toName: dong[d.g[g.key].to[2]]?.name ?? '', toSgg: dong[d.g[g.key].to[2]]?.sgg ?? '' }));
+    // AI가 손님을 몰아주는 매장: 여러 동네 손님이 같은 매장으로 보내지는 곳 (주민 수 순)
+    const hub = new Map();
+    for (const d of live) { const t = d.g[g.key].to, k = `${t[0]}|${t[3]}|${t[4]}`; const h = hub.get(k) ?? { to: t, dongs: 0, pop: 0, outDongs: 0, maxKm: 0, toName: dong[t[2]]?.name ?? '', toSgg: dong[t[2]]?.sgg ?? '' }; h.dongs++; h.pop += d.pop; if (t[2] !== d.code) h.outDongs++; h.maxKm = Math.max(h.maxKm, d.g[g.key].near); hub.set(k, h); }
+    g.hubN = hub.size; g.routed = live.length;
+    g.hubs = [...hub.values()].sort((a, b) => b.pop - a.pop).slice(0, 10).map((h) => ({ ...h, maxKm: +h.maxKm.toFixed(1) }));
+    const hs = [...hub.values()].sort((a, b) => b.pop - a.pop); let acc = 0, k50 = 0; for (const h of hs) { acc += h.pop; k50++; if (acc >= g.livePop / 2) break; }
+    g.half = k50; // 주민 절반을 받는 매장 수
     g.crowd = ds.filter((d) => d.g[g.key].ai === 0 && d.g[g.key].total >= MIN).sort((a, b) => b.pop - a.pop).slice(0, 10).map((d) => ({ code: d.code, sgg: d.sgg, name: d.name, pop: d.pop, total: d.g[g.key].total, near: d.g[g.key].near }));
   }
 }

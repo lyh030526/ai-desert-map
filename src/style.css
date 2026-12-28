@@ -691,3 +691,40 @@ main>.grsrc{max-width:1100px;margin-left:auto;margin-right:auto;padding:0 20px}
 @media (max-width:599px){.rline{grid-template-columns:1fr;grid-template-areas:"me" "km" "to";row-gap:0}.rline .rln{display:none}
 .rkm{flex-direction:row!important;align-items:baseline!important;gap:8px;text-align:left!important;margin:4px 0!important}
 .rkm::before{content:"↓";font:900 22px/1 var(--display);color:var(--ink)}.rto{text-align:left;max-width:none}}
+
+/* AI 손님 흐름 지도 · 몰아주는 매장 */
+.map.dark.flow .ms{font-size:clamp(21px,4.6vw,28px)}.map.dark.flow .ms b{font-size:1.2em}
+.map.dark .k.ln{width:18px;height:2px;border-radius:1px;background:#c9ccd1}
+.funnel{border-top:1px solid #e3e5e8}
+.funnel h2 em{font-style:normal;background:var(--ink);color:#fff;padding:0 .18em;border-radius:6px}
+.hub{list-style:none;margin:18px 0 0;padding:0;border-top:2px solid var(--ink)}
+.hub li{display:grid;grid-template-columns:28px 1fr auto;gap:4px 12px;align-items:center;padding:12px 0;border-bottom:1px solid #e3e5e8}
+.hub .hk2{font-weight:900;font-size:18px}
+.hub .hn{min-width:0;font-size:14px;color:var(--ds-ink)}.hub .hn b{display:block;font-size:16px;color:var(--ink);overflow-wrap:anywhere}
+.hub .hv{font-size:13px;color:var(--ds-ink);text-align:right}.hub .hv b{display:block;font-size:16px;color:var(--ink);font-weight:900;white-space:nowrap}
+.hub .go{grid-column:2/4;justify-self:start}
+@media (min-width:640px){.hub li{grid-template-columns:28px 1fr auto auto}.hub .go{grid-column:auto}}
+.fl{width:100%;border-collapse:collapse;margin:8px 0 0;font-size:14px}
+.fl caption{text-align:left;font-size:14px;color:var(--ds-ink);padding:0 0 8px}
+.fl th,.fl td{text-align:left;padding:10px 8px 10px 0;border-bottom:1px solid #e3e5e8;vertical-align:top}
+.fl thead th{font-size:13px;color:var(--ds-ink);font-weight:700;border-bottom:2px solid var(--ink)}
+.fl td small{display:block;color:var(--ds-ink);font-size:13px}
+.fl th a{color:var(--ink);font-weight:900}
+@media (max-width:599px){.fl thead{display:none}.fl,.fl tbody,.fl tr,.fl th,.fl td{display:block}.fl tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 12px;padding:10px 0;border-bottom:1px solid #e3e5e8}.fl th,.fl td{border:0;padding:0}.fl th{grid-column:1/3;font-size:16px}.fl td:last-child{grid-column:1/3}}
+.gfun .map{margin-top:16px}
+
+.home .flows{order:3}.home .flows .map{margin-top:24px}@media (min-width:960px){.home .flows .map{margin-top:0}}
+.fcap{font-size:14px;color:var(--ds-ink);margin:24px 0 0}
+
+/* 지역으로 물으면 */
+.local{margin-top:28px;padding-top:20px;border-top:2px solid var(--ink)}
+.local h3{font-size:20px;margin:0 0 6px}.local .lsay{font-size:16px;margin:8px 0}
+.lpost{border-top:0;padding-top:8px}
+.lsd{font-size:15px;margin:18px 0 8px;color:var(--ds-ink)}
+.lq{border-top:1px solid #e3e5e8;padding-top:18px}
+.lq h2{margin-bottom:4px}
+.lnone{margin:14px 0 0;font-size:14px;line-height:1.9}.lnone b{display:block;margin-bottom:4px}
+.lnone a{display:inline-flex;align-items:center;min-height:44px;margin:0 8px 0 0;padding:0 12px;border:1px solid var(--line);border-radius:999px;color:var(--ink);text-decoration:none}
+.lnone a small{margin-left:4px;color:var(--ds-ink)}
+.ljump{display:flex;flex-wrap:wrap;gap:6px;margin:16px 0}
+.hn a{display:inline-block;font-size:13px;min-height:24px}

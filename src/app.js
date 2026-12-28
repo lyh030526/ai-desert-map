@@ -1,5 +1,5 @@
 // 브라우저: 동네 찾기, 사장님 확인, 결과 보내기. 데이터는 /data/ 아래 작은 JSON을 필요할 때만 받는다.
-import { checkResult, compareResult, vsResult, gEntity, esc, agePanel } from './render.mjs';
+import { checkResult, compareResult, vsResult, gEntity, gQuestion, esc, agePanel } from './render.mjs';
 import { norm } from './brand.mjs';
 
 const DATA = document.querySelector('meta[name="data"]')?.content ?? '/data/';
@@ -143,6 +143,8 @@ function mountRegion() {
 function mountCheck() {
   const form = document.querySelector('form.ck'); if (!form) return;
   const out = document.querySelector('.ckout'), q = form.q, ul = form.querySelector('.hits'), sel = form.g, mine = form.n;
+  // 첫 화면: 업종을 바꾸면 그 업종의 손님 흐름 지도로
+  const flows = document.querySelectorAll('.flows .flow'); if (flows.length) sel.addEventListener('change', () => { if (![...flows].some((f) => f.dataset.g === sel.value)) return; flows.forEach((f) => { f.hidden = f.dataset.g !== sel.value; }); });
   const say = (t) => { out.innerHTML = `<p class="note" role="status">${esc(t)}</p>`; };
   let places = null, picked = null, groups = null;
   const p = new URLSearchParams(location.search);
@@ -187,6 +189,7 @@ function mountCheck() {
     remember(out, picked[3], g, x?.g?.[g.key], groups.week);
     todo(out, picked[3], g);
     mountSim(out, x, g, groups);
+    mountLocal(out, x, g);
     mountMaker(out, picked[0], g, url);
     try { localStorage.setItem('ad:last', JSON.stringify({ d: picked[3], g: g.key, n })); } catch { /* 무시 */ }
     out.querySelector('.card')?.addEventListener('click', () => saveCard(out, `${picked[1]} ${picked[0]}`, g, x.g[g.key], groups.week, url));
@@ -481,4 +484,23 @@ function mountMaker(box, dong, g, url) {
     const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AI Desert Map//KO', 'BEGIN:VEVENT', `UID:${Date.now()}@ai-desert-map`, `DTSTAMP:${z(new Date())}`, `DTSTART:${z(d0)}`, `DTEND:${z(new Date(d0.getTime() + 15 * 60000))}`, `SUMMARY:AI 진단 다시 보기 (${dn} ${g.word})`, `DESCRIPTION:새 AI 순위로 다시 계산됐어요. ${url}`, `URL:${url}`, 'END:VEVENT', 'END:VCALENDAR'].join('\r\n');
     const a2 = document.createElement('a'); a2.href = URL.createObjectURL(new Blob([ics], { type: 'text/calendar' })); a2.download = 'ai-desert-map.ics'; a2.click();
   });
+}
+
+// 지역 질문: 이 동네가 GenRank.com 지역 지수에서 측정하는 곳이면, 도시를 넣어 물었을 때 AI가 부른 가게 중 가까운 곳
+async function mountLocal(box, x, g) {
+  const sec = box.querySelector('.local'); if (!sec || !x) return;
+  let R; try { R = await get(`region/${g.key}.json`); } catch { return; }
+  const slug = R.sgg?.[x.sgg], r = slug && R.r[slug];
+  const more = `<a href="${base}local/${slug ? `${slug}/` : ''}">${slug ? `${esc(r.name)}에서 AI가 부른 가게 전체` : 'AI가 동네 가게를 부르는 지역 보기'}</a>`;
+  sec.hidden = false;
+  if (!r) { sec.innerHTML = `<h3>도시 이름을 넣어 물으면</h3><p class="sub">GenRank.com은 아직 이 지역에서 "${esc(g.word)}"을 지역 질문으로 묻지 않아요. 위의 길은 지역 없이 물은 전국 질문 기준이에요. ${more}</p>`; return; }
+  const here = r.shops.filter((s) => s[3] === x.code), at = x.lon != null ? [x.lon, x.lat] : null;
+  const near = at ? r.shops.filter((s) => s[4] != null).map((s) => [s, +kmOf(at, [s[4], s[5]]).toFixed(1)]).sort((a, b) => a[1] - b[1]).slice(0, 5) : [];
+  const row = ([s, km], i) => `<li><span class="hk2">${i + 1}</span><span class="hn"><b>${esc(s[0])}</b>${esc(s[6] || '')}${s[7] ? ' · AI 1~10위 브랜드' : ' · 동네 가게'}</span><span class="hv"><b>${km}km</b>이번 주 AI ${s[1]}곳</span></li>`;
+  sec.innerHTML = `<h3>도시 이름을 넣어 물으면</h3>
+<p class="rq">"${esc(r.text)}" <a class="gl" href="${esc(gQuestion(r.q))}" rel="noopener">GenRank.com 원본</a></p>
+<p class="lsay">최근 4주 AI ${r.models}곳이 가게 <b>${r.n}곳</b>을 불렀어요. 그중 <b>${esc(x.name)}</b> 가게는 <b>${here.length}곳</b>${here.length ? `: ${here.slice(0, 3).map((s) => esc(s[0])).join(', ')}` : ''}.
+${here.length ? '' : ` 이 지역에서 그 업종 가게가 있는 동네 ${r.dongs}곳 중 ${r.none}곳이 이렇게 AI 답에 하나도 안 나와요.`}</p>
+${near.length ? `<p class="sub">AI가 부른 가게 중 가까운 곳</p><ol class="hub">${near.map(row).join('')}</ol>` : ''}
+<p class="note">지역 없이 물으면 AI는 1~10위 브랜드만 불러요. 도시를 넣어 물으면 동네 가게 이름도 불려요: 이 지역 답의 ${Math.round((r.local / (r.n || 1)) * 100)}%가 동네 가게예요. 아래에서 AI가 알아듣는 소개 글을 만들어 내 가게 이름을 알리세요. ${more}</p>`;
 }

@@ -1,15 +1,15 @@
 // data/result.json → dist/ 정적 사이트 (패키지 없음)
 //   SITE_URL=https://lyh030526.github.io/ai-desert-map node scripts/build.mjs
 import fs from 'node:fs'; import crypto from 'node:crypto';
-import { home, groupPage, regionPage, checkPage, aboutPage, openIndex, openPage, brandPage, brandList, weekPage, gapPage, qIndex, qPage, comparePage, agePage, sidoPage, trendPage, vsPage, quizPage, listPage, meta, head, foot, esc } from '../src/render.mjs';
-import { aliasesOf } from '../src/brand.mjs';
+import { localIndex, localPage, home, groupPage, regionPage, checkPage, aboutPage, openIndex, openPage, brandPage, brandList, weekPage, gapPage, qIndex, qPage, comparePage, agePage, sidoPage, trendPage, vsPage, quizPage, listPage, meta, head, foot, esc } from '../src/render.mjs';
+import { aliasesOf, norm } from '../src/brand.mjs';
 import { Canvas, projector } from './png.mjs';
 
 const d = JSON.parse(fs.readFileSync('data/result.json'));
 d.error = fs.existsSync('data/raw/last-error.txt');
 const site = (process.env.SITE_URL || 'http://localhost:4173').replace(/\/$/, ''), base = new URL(site).pathname.replace(/\/$/, '');
 const href = (kind, arg = '', q = '') => {
-  const p = { home: '/', g: `/g/${arg}/`, r: `/r/${arg}/`, check: '/check/', about: '/about/', img: `/img/${arg}`, open: arg ? `/open/${arg}/` : '/open/', week: '/week/', gap: '/gap/', q: arg ? `/q/${arg}/` : '/q/', compare: '/compare/', age: '/age/', sido: '/sido/', trend: '/trend/', vs: '/vs/', quiz: '/quiz/', list: '/list/', b: `/b/${encodeURIComponent(arg)}/` }[kind];
+  const p = { home: '/', g: `/g/${arg}/`, r: `/r/${arg}/`, check: '/check/', about: '/about/', img: `/img/${arg}`, open: arg ? `/open/${arg}/` : '/open/', week: '/week/', gap: '/gap/', q: arg ? `/q/${arg}/` : '/q/', compare: '/compare/', age: '/age/', sido: '/sido/', trend: '/trend/', vs: '/vs/', quiz: '/quiz/', list: '/list/', local: arg ? `/local/${arg}/` : '/local/', b: `/b/${encodeURIComponent(arg)}/` }[kind];
   return `${base}${p}${q ? `?${q}` : ''}`;
 };
 fs.rmSync('dist', { recursive: true, force: true });
@@ -44,6 +44,43 @@ for (const g of d.groups) {
   for (const [x, y, t, a] of g.grid) if (a) { const [px, py] = at(x, y); z.dot(px, py, zr(t) * Z, '#ffffff', 1); }
   fs.writeFileSync(`dist/img/map-${g.key}-z.png`, z.png());
   g.mapH = P.h;
+  // AI 손님 흐름 지도: 동 중심점에서 AI가 보내는 매장까지 선을 긋는다. 흰 점 = 손님을 받는 매장(받는 주민이 많을수록 크게)
+  const flow = (S, zr0, lw, la) => {
+    const f = new Canvas(Math.round(W * S), Math.round(P.h * S), '#111418'), at = (lon, lat) => P.xy(lon, lat).map((v) => v * S);
+    for (const q of land) { const [x, y] = q.split(',').map(Number), [px, py] = at((x + 0.5) * CELL, (y + 0.5) * CELL); f.dot(px, py, 3.2 * S * (S > 1 ? 0.75 : 1), '#1d2228', 1); }
+    const hub = new Map(); let mx = 1;
+    for (const x of d.dong) { const c = x.g[g.key]; if (!c?.to || x.lon == null || !x.pop || x.lon > 130.3) continue; const [a, b] = at(x.lon, x.lat), [e, h] = at(c.to[3], c.to[4]);
+      if (c.to[2] !== x.code) f.line(a, b, e, h, '#c9ccd1', la, lw); const k = `${c.to[3]},${c.to[4]}`; const v = (hub.get(k) ?? 0) + x.pop; hub.set(k, v); mx = Math.max(mx, v); }
+    for (const x of d.dong) { const c = x.g[g.key]; if (!c?.to || x.lon == null || !x.pop) continue; const [a, b] = at(x.lon, x.lat); f.dot(a, b, 0.9 * S, '#5b6068', 1); }
+    for (const [k, v] of [...hub].sort((p, q) => p[1] - q[1])) { const [lon, lat] = k.split(',').map(Number), [a, b] = at(lon, lat), r = zr0 * S * (0.6 + 4.2 * Math.sqrt(v / mx)); f.dot(a, b, r + 2 * S, '#111418', 1); f.dot(a, b, r, '#ffffff', 1); }
+    return f.png();
+  };
+  fs.writeFileSync(`dist/img/flow-${g.key}.png`, flow(1, 1, 0.55, 0.16));
+  fs.writeFileSync(`dist/img/flow-${g.key}-z.png`, flow(3, 0.75, 0.9, 0.22));
+}
+
+// 1-2. 지역 질문(GenRank.com 지역 지수): "진주 미용실 추천해 줘"에 AI가 부른 동네 가게 (scripts/region.mjs가 만든 data/region.json)
+const L = fs.existsSync('data/region.json') ? JSON.parse(fs.readFileSync('data/region.json')) : null;
+if (L) {
+  const dn = Object.fromEntries(d.dong.map((x) => [x.code, x]));
+  const ent0 = (id) => (fs.existsSync(`data/raw/ent-${id}.json`) ? JSON.parse(fs.readFileSync(`data/raw/ent-${id}.json`)).entity : null);
+  const tags = Object.fromEntries(d.groups.map((g) => [g.key, g.brands.filter((b) => b.rank <= d.top).flatMap((b) => aliasesOf({ name: b.name, ent: ent0(b.id) })).filter((a) => a.length >= 2)]));
+  const T = { named: 0, matched: 0, local: 0, dongs: 0, none: 0, pop: 0, popNone: 0 };
+  for (const r of Object.values(L.regions)) for (const [k, q] of Object.entries(r.q)) {
+    const tg = tags[k] ?? [];
+    q.shops = q.shops.map((s) => { const nm = norm(s[3] ?? s[0]), brand = tg.some((a) => (s[3] ? nm.startsWith(a) : a.length >= 3 && nm.includes(a))); return [s[0], s[1], s[2], s[4] ?? null, s[5] ?? null, s[6] ?? null, s[4] ? dn[s[4]]?.name ?? '' : '', brand ? 1 : 0]; });
+    const ds = d.dong.filter((x) => r.codes.includes(x.sgg) && (x.g[k]?.total ?? 0) >= 3), hit = new Map();
+    for (const s of q.shops) if (s[3]) hit.set(s[3], (hit.get(s[3]) ?? 0) + 1);
+    const none = ds.filter((x) => !hit.has(x.code)).sort((a, b) => b.g[k].total - a.g[k].total);
+    q.n = q.shops.length; q.m = q.shops.filter((s) => s[3]).length; q.local = q.shops.filter((s) => !s[7]).length;
+    q.dongs = ds.length; q.none = none.length; q.noneTop = none.slice(0, 8).map((x) => [x.code, x.name, x.g[k].total]);
+    q.top = [...hit].sort((a, b) => b[1] - a[1]).slice(0, 5).map(([c, n]) => [c, dn[c]?.name ?? '', n]);
+    if (r.level === 'sigungu') { T.named += q.n; T.matched += q.m; T.local += q.local; T.dongs += ds.length; T.none += none.length; }
+  }
+  L.total = T;
+  // 한 동에 AI가 부른 가게가 가장 몰린 예 (위치를 찾은 가게 8곳 이상)
+  L.piles = Object.values(L.regions).filter((r) => r.level === 'sigungu').flatMap((r) => Object.entries(r.q).map(([k, q]) => ({ slug: r.slug, name: r.name, key: k, m: q.m, top: q.top[0], share: q.m ? (q.top[0]?.[2] ?? 0) / q.m : 0 }))).filter((x) => x.m >= 8 && x.top).sort((a, b) => b.share - a.share || b.m - a.m).slice(0, 8);
+  d.local = L;
 }
 
 // 2. 페이지
@@ -77,6 +114,18 @@ for (const [k, f] of [['age', agePage], ['sido', sidoPage], ['trend', trendPage]
 // 브랜드 대결용: 브랜드마다 시·군·구별 매장 수
 fs.writeFileSync('dist/data/brands.json', JSON.stringify({ top: d.top, sgg: Object.fromEntries(d.sgg.map((x) => [x.code, `${x.sido.replace(/특별자치시|특별자치도|특별시|광역시|통합특별시/, '').replace(/^(경상|전라|충청)(남|북)도$/, (m, a, b) => ({ 경상: '경', 전라: '전', 충청: '충' }[a] + b)).replace(/도$/, '')} ${x.name}`])), brands: d.groups.flatMap((g) => g.brands.filter((b) => b.stores > 0).map((b) => ({ slug: b.slug, name: b.name, word: g.word, rank: b.rank, stores: b.stores, inc: b.inc ?? null, sgg: Object.fromEntries(d.sgg.filter((x) => x.g[g.key]?.b?.[b.slug]).map((x) => [x.code, x.g[g.key].b[b.slug]])) }))).filter((b, i, a) => a.findIndex((x) => x.slug === b.slug) === i) }));
 out('/compare/', doc(meta('compare', d), '/compare/', comparePage(d, href), '', ogOf('compare')));
+if (L) {
+  out('/local/', doc(meta('local', d), '/local/', localIndex(d, href), 'local', ogOf('local')));
+  for (const r of Object.values(L.regions)) out(`/local/${r.slug}/`, doc(meta('localr', d, r), `/local/${r.slug}/`, localPage(d, r, href), 'local', ogOf('local')));
+  // 진단 화면용: 업종마다 {시군구코드: 지역}, 지역마다 AI가 부른 가게 [이름, 이번 주 부른 AI 수, 4주 언급, 동코드, 경도, 위도, 동 이름, 브랜드 여부]
+  fs.mkdirSync('dist/data/region', { recursive: true });
+  for (const g of d.groups) {
+    const rs = Object.values(L.regions).filter((r) => r.q[g.key]).sort((a, b) => (a.level === 'sido' ? 0 : 1) - (b.level === 'sido' ? 0 : 1));
+    if (!rs.length) continue;
+    const sgg = {}; for (const r of rs) for (const c of r.codes) sgg[c] = r.slug;
+    fs.writeFileSync(`dist/data/region/${g.key}.json`, JSON.stringify({ week: L.week, sgg, r: Object.fromEntries(rs.map((r) => { const q = r.q[g.key]; return [r.slug, { name: r.name, text: q.text, q: q.slug, models: q.models, n: q.n, m: q.m, local: q.local, dongs: q.dongs, none: q.none, shops: q.shops.slice(0, 80) }]; })) }));
+  }
+}
 out('/about/', doc(meta('about', d), '/about/', aboutPage(d, href), '', ogOf('about')));
 fs.writeFileSync('dist/404.html', doc({ title: '페이지를 찾을 수 없어요 | AI 추천 사막 지도', desc: '주소가 바뀌었거나 없는 페이지예요.' }, '/404.html', `<main class="nf"><p class="big404">404</p><h1>페이지를 <em>찾을 수 없어요</em></h1><p class="lead">주소가 바뀌었거나 없는 동네예요. 아래에서 다시 찾아 주세요.</p><p class="ctas"><a class="cta" href="${esc(href('home'))}">첫 화면</a><a class="cta ghost" href="${esc(href('check'))}">AI 진단</a></p></main>`).replace('<meta name="description"', '<meta name="robots" content="noindex"><meta name="description"'));
 

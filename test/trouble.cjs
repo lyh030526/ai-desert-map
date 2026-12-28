@@ -78,6 +78,10 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
   await p.click('.simb button[data-b=""]'); t = await p.textContent('.simout .sr'); ok('AI 순위 밖 간판은 0명', /0명/.test(t), t.slice(0, 60));
   await p.fill('[name=mn]', '바른미용실'); t = await p.textContent('.mko'); ok('가게 소개 만들기', /거창읍 미용실 바른미용실/.test(t), t.slice(0, 60));
   await p.goto(`${U}/`); await p.waitForSelector('.route', { timeout: 15000 }); t = await p.textContent('.hwas'); ok('다시 찾아오면 지난 동네 바로', /거창읍/.test(t), t);
+  // 12-6. 지역 질문: 측정하는 지역(진주 평거동 미용실)은 AI가 부른 동네 가게, 측정 안 하는 지역(거창읍)은 그렇다고 안내
+  t = await p.textContent('.local'); ok('지역 질문 없는 곳 안내', /아직|지역 질문/.test(t), t.replace(/\s+/g, ' ').slice(0, 60));
+  p = await page(); await p.goto(`${U}/check/?d=48170710&g=hair`); await p.waitForSelector('.local:not([hidden]) .lsay', { timeout: 15000 }); t = await p.textContent('.local'); ok('지역 질문: AI가 부른 동네 가게', /평거동/.test(t) && /\d+km/.test(t) && /GenRank/.test(t), t.replace(/\s+/g, ' ').slice(0, 80));
+  p = await page(); await p.goto(`${U}/local/jinju/`); t = await p.textContent('main'); ok('지역 페이지', /진주/.test(t) && /AI 답에 하나도 안 나온 동네/.test(t), t.replace(/\s+/g, ' ').slice(0, 60));
   await b.close(); srv.close();
   console.log(fail ? `실패 ${fail}` : '모두 통과'); process.exit(fail ? 1 : 0);
 })();
