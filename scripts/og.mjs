@@ -1,21 +1,29 @@
-// 공유 그림(1200×630) → public/og.png. 화면의 아이콘과 이름이 바뀌었을 때만 다시 만든다
-//   node scripts/og.mjs   (Playwright 필요)
+// 공유 그림(1200×630): 첫 화면용 public/og.png, 만나는 동네마다 public/og/{지역}.png
+// 이름이나 아이콘이 바뀌었을 때만 다시 만든다: node scripts/build.mjs && node scripts/og.mjs   (Playwright 필요)
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
+import { pin } from '../src/meet.mjs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
-const icon = fs.readFileSync('src/page.html', 'utf8').match(/<svg class="hand"[\s\S]*?<\/svg>/)[0];
+const { areas } = JSON.parse(fs.readFileSync('dist/data/meet.json', 'utf8'));
 const html = `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@400;700&display=swap">
-<style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;padding:70px 80px;background:#dfe5ea;color:#16181d;font:700 30px/1.5 'Noto Sans KR';display:flex;justify-content:space-between;align-items:center}
-.name,h1{font-family:'Black Han Sans';font-weight:400}.name{font-size:44px}h1{font-size:92px;line-height:1.2;margin:42px 0 30px}p{color:#565c66}.hand{width:290px;flex:none}</style></head>
-<body><div><p class="name" style="color:#16181d">SixPick</p><h1>AI 여섯 곳에<br>대신 물어봤어요</h1><p>가장 많이 추천한 딱 한 곳, 지도까지</p></div>${icon}</body></html>`;
-
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@700&display=swap">
+<style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;padding:64px 80px;background:#dfe5ea;color:#16181d;font:700 34px/1.5 'Noto Sans KR';word-break:keep-all}
+.n{font:400 44px/1 'Black Han Sans'}h1{font:400 118px/1.15 'Black Han Sans';margin:70px 0 26px;white-space:nowrap}
+.l{position:absolute;left:92px;right:92px;bottom:92px;height:14px;background:#16181d}.l::before,.l::after{content:'';position:absolute;top:-13px;width:40px;height:40px;border:11px solid #16181d;border-radius:50%;background:#fff}.l::before{left:-14px}.l::after{right:-14px}
+svg{position:absolute;right:300px;bottom:99px;height:190px;width:149px}</style></head><body><p class="n">SixPick</p><h1></h1><p id="p"></p><div class="l"></div>${pin(63)}</body></html>`;
 const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 await page.setContent(html, { waitUntil: 'networkidle' });
-await page.evaluate(() => document.fonts.ready);
-fs.mkdirSync('public', { recursive: true });
-await page.screenshot({ path: 'public/og.png' });
+fs.mkdirSync('public/og', { recursive: true });
+const shot = async (file, h, p) => {
+  await page.evaluate(([h, p]) => { document.querySelector('h1').textContent = h; document.querySelector('#p').textContent = p; return document.fonts.ready; }, [h, p]);
+  await page.waitForTimeout(60);
+  await page.screenshot({ path: `public/${file}.png` });
+};
+await shot('og', '우리 어디서 만나?', '우리 어디서 만나?');
+await page.waitForTimeout(800);
+await shot('og', '우리 어디서 만나?', '출발지 두 곳이면 동네, 밥집, 카페까지');
+for (const slug in areas) await shot(`og/${slug}`, `${areas[slug].n}에서 만나요`, '가운데 동네의 밥집과 걸어갈 카페');
 await browser.close();
-console.log('public/og.png');
+console.log('공유 그림', Object.keys(areas).length + 1);

@@ -2,8 +2,10 @@
   "name": "sixpick",
   "private": true,
   "type": "module",
-  "description": "SixPick: AI 여섯 곳의 추천이 가장 많이 모이는 딱 한 곳 (GenRank.com 지역 질문)",
-  "engines": { "node": ">=20" },
+  "description": "SixPick: 출발지를 넣으면 가운데 동네와 밥집·카페를 약속 하나로 정해 주는 서비스 (GenRank.com 지역 질문)",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "fetch": "node scripts/fetch.mjs",
     "build": "node scripts/build.mjs",

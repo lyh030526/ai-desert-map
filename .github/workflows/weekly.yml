@@ -1,4 +1,4 @@
-# 매일 GenRank.com 새 측정 주를 확인하고, 바뀌었으면 AI 여섯 곳의 답을 받아 GitHub Pages에 올린다.
+# 매일 GenRank.com 새 측정 주를 확인하고, 바뀌었으면 답을 받아 만날 곳을 다시 계산해 GitHub Pages에 올린다.
 name: weekly
 on:
   schedule: [{ cron: '17 1 * * *' }] # 매일 10시 17분(KST)

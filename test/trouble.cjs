@@ -6,7 +6,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const ROOT = path.resolve('dist'), PORT = 4191;
 const BASE = new URL(fs.readFileSync('dist/index.html', 'utf8').match(/rel="canonical" href="([^"]+)"/)[1]).pathname.replace(/\/$/, '');
 const U = `http://localhost:${PORT}${BASE}`;
-const types = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.png': 'image/png' };
+const types = { '.html': 'text/html; charset=utf-8', '.json': 'application/json', '.png': 'image/png', '.js': 'text/javascript', '.css': 'text/css' };
 const server = http.createServer((req, res) => {
   let p = decodeURIComponent(req.url.split('?')[0]);
   if (p.startsWith(BASE)) p = p.slice(BASE.length);
@@ -22,11 +22,11 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
 (async () => {
   const browser = await chromium.launch();
   // map: 'fake' 가짜 지도, 'off' 지도 서버가 안 됨
-  const open = async ({ map = 'off', url = '/', at, ...opt } = {}) => {
+  const open = async ({ map = 'off', url = '/', store, ...opt } = {}) => {
     const c = await browser.newContext({ viewport: { width: 390, height: 844 }, ...opt });
     await c.route((u) => u.hostname !== 'localhost', (r) => (map === 'fake' && r.request().url().includes('dapi.kakao.com') ? r.fulfill({ contentType: 'text/javascript', path: 'test/fake-kakao.js' }) : r.abort()));
-    await c.route('**/data/map.json', (r) => (map === 'fake' ? r.fulfill({ json: { kakao: 'fake' } }) : r.fulfill({ status: 404 })));
-    if (at) await c.addInitScript((v) => { window.__near = v; }, at);
+    await c.route('**/data/map.json*', (r) => (map === 'fake' ? r.fulfill({ json: { kakao: 'fake' } }) : r.fulfill({ status: 404 })));
+    if (store) await c.addInitScript((v) => { for (const k in v) localStorage.setItem(k, JSON.stringify(v[k])); }, store);
     const p = await c.newPage();
     p.setDefaultTimeout(12000);
     p.on('pageerror', (e) => ok('화면 오류 없음', false, e.message));
@@ -34,57 +34,70 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
     return p;
   };
   const out = async (p) => (await p.textContent('#out')).replace(/\s+/g, ' ');
-  const ask = async (p, q) => { await p.fill('#q', q); await p.keyboard.press('Enter'); return out(p); };
+  const put = async (p, i, text) => { await p.fill(`#p${i}`, text); await p.waitForSelector(`#s${i} button`); const first = await p.textContent(`#s${i} li`); await p.click(`#s${i} button`); return first; };
+  const meet = async (p, a, b) => { await put(p, 0, a); await put(p, 1, b); await p.waitForSelector('.acts'); return out(p); };
+  const saved = (p) => p.evaluate(() => JSON.parse(localStorage.getItem('met') ?? '[]'));
 
   const jobs = [
     async () => {
       const p = await open();
-      let t = await out(p); ok('열자마자 예시 결과', /AI 6곳 중 \d곳이 골랐어요/.test(t), t);
-      ok('지도가 안 되면 지도와 내 위치만 숨김', !(await p.isVisible('#where')) && !(await p.isVisible('#me')), '숨김');
-      t = await ask(p, '홍대에서 분위기 좋은 카페 추천해 줘'); ok('문장에서 지역과 찾는 것 뽑기', /홍대/.test(t) && /카페 추천해 줘/.test(t) && /골랐어요/.test(t), t);
-      t = await ask(p, '서울에서 유명한 카레집'); ok('넓은 지역 + 메뉴', /서울 · 카레/.test(t), t);
-      t = await ask(p, '강남 헬스장'); ok('의견이 갈리면 억지로 고르지 않음', /의견이 갈려요|\d곳이 골랐어요/.test(t), t);
-      t = await ask(p, '중구 카페'); ok('같은 이름이 여러 곳', /어느 곳이에요/.test(t), t);
-      await p.click('#out .chip'); t = await out(p); ok('고르면 바로 결과', /카페/.test(t) && !/어느 곳/.test(t), t);
-      t = await ask(p, '없는동네구 카페'); ok('모르는 지역', /어디인지 모르겠어요/.test(t), t);
-      t = await ask(p, ''); ok('빈칸', /무엇을 찾으세요/.test(t), t);
-      t = await ask(p, '<img src=x onerror=alert(1)> 카페'); ok('이상한 글자도 안전', (await p.$('#out img')) === null, t);
-      t = await ask(p, '울릉군 세차장'); ok('결과가 없는 지역은 가까운 곳 안내', /가까운/.test(t), t);
+      let t = await out(p); ok('열자마자 예시 약속', /예시: 수원역과 노원역.*에서 만나요/.test(t), t);
+      await p.click('#go'); t = await p.textContent('#msg'); ok('빈칸이면 무엇을 적을지 알림', /내 출발지를 적어/.test(t), t);
+      await p.fill('#p0', '없는곳없는곳'); await p.click('#go'); await p.waitForFunction(() => /찾지 못했/.test(document.querySelector('#msg').textContent)); ok('모르는 출발지', true, await p.textContent('#msg'));
+      await p.fill('#p0', '<img src=x onerror=alert(1)>'); await p.waitForTimeout(400); ok('이상한 글자도 안전', (await p.$('main img')) === null, '그림 없음');
+      t = await meet(p, '수원', '노원'); ok('지도가 안 돼도 약속은 정해짐', /에서 만나요/.test(t) && !(await p.isVisible('#where')), t);
+      await p.click('[data-kind=study]'); await p.waitForFunction(() => /스터디카페/.test(document.querySelector('#out').textContent)); ok('같이 공부로 바꾸기', true, await out(p));
+      await p.click('[data-kind=meal]'); await p.click('[data-food=j]'); await p.waitForFunction(() => /일식/.test(document.querySelector('.stop').textContent)); ok('일식으로 바꾸기', true, await out(p));
     },
     async () => {
-      const p = await open({ map: 'fake', at: [126.39, 34.81] });
-      await p.waitForSelector('.pin'); const n = await p.$$eval('.pin', (l) => l.map((e) => e.textContent));
-      ok('지도에 가게마다 번호와 이름', n.length >= 2 && n.every((x) => /^1?\d\D/.test(x.replace(/^\d(?=\d)/, ''))), n.join(', '));
-      const go = await p.$eval('.go', (a) => `${a.textContent} ${a.href}`); ok('가게 페이지로 연결', /평점·리뷰 보기 https:\/\/place\.map\.kakao\.com/.test(go), go);
-    },
-    async () => {
-      const at = { longitude: 126.9236, latitude: 37.5563 };
-      const p = await open({ map: 'fake', at: [126.9236, 37.5563], geolocation: at, permissions: ['geolocation'] });
-      await p.waitForSelector('#me:not([hidden])'); await p.click('#me'); await p.waitForSelector('.pin.meat'); const t = await out(p); ok('내 위치에서 가까운 곳', /내 위치에서 \d/.test(t), t);
+      const p = await open({ map: 'fake', acceptDownloads: true });
+      await p.evaluate(() => { navigator.share = undefined; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.sent = t; } } }); });
+      const t = await meet(p, '강남', '마포'); ok('걸어갈 카페까지', /걸어서 약 \d+분/.test(t) && /검사로 1/.test(t), t);
+      const u = p.url(); ok('약속마다 주소', /p=.*&p=.*&s=/.test(u), decodeURIComponent(u));
+      const first = await p.textContent('.stop h3'); await p.click('[data-act=next]'); const all = await p.$$eval('.stop h3', (l) => l.map((e) => e.textContent).join()); ok('다른 가게로', all && p.url() !== u, `${first} → ${all}`);
+      await p.click('[data-act=send]'); await p.waitForFunction(() => window.sent); ok('보낼 글과 주소', /에서 만나자!.*\nhttp/.test(await p.evaluate(() => window.sent)), await p.evaluate(() => window.sent.split('\n')[0]));
+      ok('간 가게 기억', (await saved(p)).length === 1 && (await p.isVisible('#past')), JSON.stringify((await saved(p))[0].shops));
+      const [d] = await Promise.all([p.waitForEvent('download'), p.click('[data-act=cal]')]); const ics = fs.readFileSync(await d.path(), 'utf8'); ok('달력 파일', /BEGIN:VEVENT[\s\S]*DTSTART:\d{8}T\d{6}Z[\s\S]*LOCATION:검사로 1/.test(ics), ics.replace(/\r\n/g, ' ').slice(60));
+      const gone = (await saved(p))[0].shops; await p.click('#go'); await p.waitForTimeout(600); const now = await p.$$eval('.stop h3', (l) => l.map((e) => e.textContent)); ok('다음 약속은 간 가게를 빼고', !now.some((n) => gone.includes(n)), now.join());
+      const q = await open({ map: 'fake', url: new URL(u).search.replace(/^/, '/') }); await q.waitForSelector('.acts'); ok('받은 링크로 같은 약속', (await q.textContent('.stop h3')) === first, await out(q));
     },
     async () => {
       const p = await open({ map: 'fake' });
-      await p.waitForSelector('#me:not([hidden])'); await p.click('#me'); await p.waitForFunction(() => /꺼져|찾지 못했/.test(document.querySelector('#msg').textContent)); const t = await p.textContent('#msg'); ok('위치 거부', /지역 이름/.test(t), t);
+      const s = await put(p, 0, '수원시 팔달구 정조로 825'); const v = await p.inputValue('#p0'); ok('자세한 주소도 찾고 동까지만 남김', /정조로 825/.test(s) && v === '신풍동', `${s} → ${v}`);
+      await p.evaluate(() => { navigator.share = undefined; Object.defineProperty(navigator, 'clipboard', { value: { writeText: async (t) => { window.sent = t; } } }); });
+      await p.click('#invite'); await p.waitForFunction(() => window.sent); const text = await p.evaluate(() => decodeURIComponent(window.sent)); ok('초대 링크에 집 주소가 없음', /신풍동/.test(text) && !/정조로/.test(text), text);
+      const q = await open({ map: 'fake', url: `/${new URL(text.split('\n')[1]).search}` }); ok('초대받은 화면', /신풍동에서 출발하는 친구/.test(await q.textContent('#hi')), await q.textContent('#hi'));
+      await put(q, 1, '건대'); await q.waitForSelector('.acts'); ok('친구가 출발지를 넣으면 약속', /에서 만나요/.test(await out(q)), await out(q));
     },
     async () => {
-      const p = await open({ javaScriptEnabled: false }); const t = await p.textContent('main'); ok('자바스크립트 꺼짐', /SixPick/.test(t), t);
+      const p = await open({ map: 'fake', geolocation: { longitude: 126.9236, latitude: 37.5563 }, permissions: ['geolocation'] });
+      await p.click('[data-here]'); await p.waitForFunction(() => document.querySelector('#p0').value); ok('내 위치는 동 이름으로', /[동가]$/.test(await p.inputValue('#p0')), await p.inputValue('#p0'));
+      const q = await open({ map: 'fake' }); await q.click('[data-here]'); await q.waitForFunction(() => /꺼져|찾지 못했/.test(document.querySelector('#msg').textContent)); ok('위치 거부', true, await q.textContent('#msg'));
+      await q.click('#more'); ok('세 사람', (await q.$$('#people .row')).length === 3, '칸 3개'); await put(q, 0, '수원'); await put(q, 1, '노원'); await put(q, 2, '일산'); await q.waitForSelector('.from'); ok('세 사람 약속', /수원.*노원.*일산/.test(await out(q)), await out(q));
     },
     async () => {
-      for (const u of ['/g/gym/', '/new/', '/local/jinju/']) { const p = await open({ url: u }); await p.waitForSelector('#q'); ok(`옛 주소 ${u}`, new URL(p.url()).pathname === `${BASE}/`, p.url()); }
+      const p = await open({ store: { start: { n: '수원', at: [127.01, 37.28] } } }); ok('지난 출발지 기억', (await p.inputValue('#p0')) === '수원', await p.inputValue('#p0'));
+      const q = await open({ url: '/?p=a~x~y&p=%3Cb%3E~127~37&k=zzz&t=1' }); await q.waitForSelector('#hi:not([hidden])'); ok('망가진 링크', (await q.$('#hi b b')) === null, await q.textContent('#hi'));
+      const c = await open(); await c.route('**/data/meet.json*', (r) => r.abort()); await c.reload(); await c.fill('#p0', '수원'); await c.click('#go'); await c.waitForFunction(() => document.querySelector('#msg').textContent); ok('자료를 못 받음', /인터넷을 확인/.test(await c.textContent('#msg')) && /만나요/.test(await out(c)), await c.textContent('#msg'));
     },
     async () => {
-      for (const width of [320, 390, 768, 1280]) {
-        const p = await open({ map: 'fake', at: [126.39, 34.81], viewport: { width, height: 800 } });
-        await p.waitForSelector('.pin');
+      for (const u of ['/', '/meet/gg-bundang--gg-ilsan/', '/q/places-cafes--jinju/']) { const p = await open({ url: u, javaScriptEnabled: false }); const t = await out(p); ok(`자바스크립트 없이도 결과 ${u}`, /에서 만나요.*AI \d곳이 추천/.test(t), t); }
+      for (const u of ['/g/gym/', '/new/', '/local/jinju/']) { const p = await open({ url: u }); await p.waitForSelector('#people .row'); ok(`옛 주소 ${u}`, new URL(p.url()).pathname === `${BASE}/`, p.url()); }
+    },
+    ...[320, 390, 768, 1280].map((width) => async () => {
+      for (const url of ['/', '/meet/gg-bundang--gg-ilsan/', '/q/places-cafes--jinju/', '/list/']) {
+        const p = await open({ map: 'fake', url, viewport: { width, height: 800 } });
+        if (!/\/q\//.test(url)) await p.waitForSelector('.pin.start');
         const m = await p.evaluate(() => {
-          const seen = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1; };
-          const tap = Math.min(...[...document.querySelectorAll('button,input,.go,.next a')].filter(seen).map((e) => e.getBoundingClientRect().height));
+          const seen = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden'; };
+          const small = [...document.querySelectorAll('button,input,summary,main a')].filter((e) => seen(e) && !e.closest('.foot,.week,.pin') && e.closest('.box')?.getBoundingClientRect().height !== 0 && e.getBoundingClientRect().height < 44).map((e) => e.textContent.slice(0, 12));
           const font = Math.min(...[...document.querySelectorAll('main *')].filter((e) => seen(e) && !e.closest('svg') && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((e) => parseFloat(getComputedStyle(e).fontSize)));
-          return { over: document.documentElement.scrollWidth - innerWidth, tap, font };
+          return { over: document.documentElement.scrollWidth - innerWidth, small, font };
         });
-        ok(`폭 ${width}: 가로 넘침 0, 누르는 곳 44px, 글자 12px 이상`, m.over <= 0 && m.tap >= 44 && m.font >= 12, JSON.stringify(m));
+        ok(`폭 ${width} ${url}: 넘침 0, 누르는 곳 44px, 글자 13px 이상`, m.over <= 0 && !m.small.length && m.font >= 13, JSON.stringify(m));
+        await p.context().close();
       }
-    },
+    }),
   ];
   await Promise.all(jobs.map((j) => j().catch((e) => ok('검사 중 멈춤', false, e.message))));
   await browser.close(); server.close();

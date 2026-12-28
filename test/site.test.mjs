@@ -1,63 +1,79 @@
-// node --test : 만들어진 화면과 데이터를 검사한다 (먼저 node scripts/build.mjs)
+// node --test : 만들어진 페이지와 계산을 검사한다 (먼저 node scripts/build.mjs)
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { CAT, choose, inside, km, votes } from '../src/meet.mjs';
 
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
-const html = fs.readFileSync('dist/index.html', 'utf8');
-const D = JSON.parse(html.match(/type="application\/json">([\s\S]*?)<\/script>/)[1]);
-const bits = (n) => n.toString(2).replaceAll('0', '').length;
-const all = Object.entries(D.Q).flatMap(([region, q]) => Object.entries(q).map(([category, v]) => ({ region, category, v })));
+const D = JSON.parse(fs.readFileSync('dist/data/meet.json', 'utf8')), A = D.areas;
+const pages = walk('dist').filter((f) => f.endsWith('.html') && !/404|dist\/new/.test(f)).map((f) => [f, fs.readFileSync(f, 'utf8')]);
+const pick1 = (html, re) => html.match(re)?.[1];
 
-test('제목·설명·주소·공유 그림·출처·측정 주', () => {
-  assert.match(html, /<title>SixPick: /);
-  assert.match(html, /name="description" content="[^"]{20,}"/);
-  assert.match(html, /rel="canonical" href="https?:\/\/[^"]+\/"/);
-  assert.match(html, /property="og:image" content="[^"]+\/og\.png"/);
-  assert.ok(fs.existsSync('dist/og.png'), '공유 그림 파일');
-  assert.match(html, /출처: GenRank\.com \d{4}년 \d+월 \d+일 주/);
-  assert.match(html, /공공데이터포털 상가\(상권\)정보/);
-  assert.doesNotMatch(html, /__[A-Z]+__/, '채우지 않은 자리');
-  assert.doesNotMatch(html, /noindex/);
-});
-
-test('표 세기: 질문마다 AI 여섯 곳, 많이 고른 순서', () => {
-  assert.ok(Object.keys(D.R).length >= 70 && all.length > 500, `지역 ${Object.keys(D.R).length}, 질문 ${all.length}`);
-  for (const { region, category, v } of all) {
-    const [what, answered, total, top] = v, id = `${region} ${category}`;
-    assert.ok(D.R[region] && what && top.length && total >= top.length, id);
-    for (const [name, votes, count] of top) assert.ok(name && votes > 0 && votes < 64 && (votes & ~answered) === 0 && count >= 0, `${id} ${name}`);
-    for (let i = 1; i < top.length; i++) assert.ok(bits(top[i - 1][1]) >= bits(top[i][1]), `${id} 순서`);
+test('페이지마다 제 제목·설명·주소·공유 그림이 있고 겹치지 않는다', () => {
+  assert.ok(pages.length > 1000, `페이지 ${pages.length}`);
+  const seen = { title: new Set(), description: new Set(), canonical: new Set() };
+  for (const [f, h] of pages) {
+    const v = { title: pick1(h, /<title>([^<]{10,})<\/title>/), description: pick1(h, /name="description" content="([^"]{30,})"/), canonical: pick1(h, /rel="canonical" href="(https?:[^"]+\/)"/) };
+    for (const k in v) { assert.ok(v[k], `${f} ${k}`); assert.ok(!seen[k].has(v[k]), `${f} ${k} 겹침: ${v[k]}`); seen[k].add(v[k]); }
+    const og = pick1(h, /og:image" content="https?:\/\/[^/]+(?:\/sixpick)?\/([^"]+)"/);
+    assert.ok(og && fs.existsSync(`dist/${og}`), `${f} 공유 그림 ${og}`);
+    assert.doesNotMatch(h, /__[A-Z0-9]+__|undefined|NaN|noindex/, f);
   }
-  for (let ai = 0; ai < 6; ai++) assert.ok(all.filter((x) => x.v[1] >> ai & 1).length > all.length / 2, `AI ${ai}의 답이 너무 적음`);
+  const map = fs.readFileSync('dist/sitemap.xml', 'utf8');
+  for (const u of seen.canonical) assert.ok(map.includes(`<loc>${u}</loc>`), `사이트맵에 없음 ${u}`);
 });
 
-test('원본 답과 같은 표인지: 질문 하나를 손으로 다시 센다', () => {
-  const [region, category] = ['mokpo', 'places-dining-western'];
-  const q = JSON.parse(fs.readFileSync(`data/raw/region/${category}--${region}.json`));
-  const [name, votes] = D.Q[region][category][3][0];
-  const again = new Set(q.responses.filter((r) => r.entities.some((e) => e[1] === name)).map((r) => r.model_id));
-  assert.equal(bits(votes), again.size, name);
+test('결과가 첫 HTML에 있고 GenRank.com 질문 링크와 측정 주가 붙는다', () => {
+  for (const [f, h] of pages) {
+    const out = h.slice(h.indexOf('id="out"'), h.indexOf('id="where"'));
+    assert.match(out, /에서 만나요<\/h2>/, f);
+    const stops = out.match(/<h3>/g).length;
+    assert.equal(out.match(/https:\/\/www\.genrank\.com\/ko-kr\/q\/places-[a-z-]+--[a-z-]+"/g)?.length, stops, `${f} 근거 링크`);
+    assert.match(out, /\d{4}년 \d+월 \d+일 주 측정/, f);
+  }
 });
 
-test('지역 이름 사전: 전국 시·군·구와 동', () => {
-  assert.ok(D.G.length > 200 && Object.keys(D.T).length > 2500);
-  for (const [name, sido, , lon, lat] of D.G) assert.ok(sido && lon > 124 && lon < 132 && lat > 33 && lat < 39, name);
-  for (const slug in D.R) assert.ok(D.G.some((g) => g[2].includes(slug)), `${slug}에 속한 시·군·구가 없음`);
+test('안쪽 링크가 모두 열린다', () => {
+  const have = new Set(pages.map(([, h]) => new URL(pick1(h, /rel="canonical" href="([^"]+)"/)).pathname));
+  for (const [f, h] of pages) for (const [, u] of h.matchAll(/<a [^>]*href="(\/[^"]*)"/g)) assert.ok(have.has(u), `${f} → ${u}`);
+});
+
+test('원본 답과 같은 추천 수인지 질문마다 다시 센다', () => {
+  let n = 0;
+  for (const slug in A) for (const c in A[slug].q) {
+    const q = JSON.parse(fs.readFileSync(`data/raw/region/${CAT[c]}--${slug}.json`)), [name, bits] = A[slug].q[c][0];
+    const same = (x) => x.replace(/\([^)]*\)/g, '').replace(/\s+/g, '').toLowerCase();
+    const again = new Set(q.responses.filter((r) => r.entities.some((e) => same(e[1]) === same(name))).map((r) => r.model_id));
+    assert.equal(votes(bits), again.size, `${slug} ${c} ${name}`);
+    n++;
+  }
+  assert.ok(n > 230, `질문 ${n}`);
+});
+
+test('만날 동네: 가장 먼 사람의 거리가 한가운데보다 크게 늘지 않는다', () => {
+  const at = Object.values(A).map((a) => a.at);
+  for (let i = 0; i < at.length; i++) for (let j = i; j < at.length; j++) for (const kind of ['meal', 'cafe']) {
+    const p = choose(A, [at[i], at[j]], kind);
+    assert.ok(p && p.shops.every((l) => votes(l[0].bits) >= 2));
+    assert.ok(p.max <= p.middle.max + 3 + 1e-9);
+    if (p.moved) assert.ok(p.power > p.middle.power);
+  }
+  const same = choose(A, [A['seoul-gangnam'].at, A['seoul-gangnam'].at]);
+  assert.ok(km(same.at, A['seoul-gangnam'].at) <= 2);
+  assert.ok(inside(A, 'mokpo', 'meal', 'w').shops.length === 2);
+});
+
+test('출발지 사전: 좌표가 모두 우리나라 안', () => {
+  assert.ok(D.places.length > 3500, D.places.length);
+  for (const [n, sub, x, y] of D.places) assert.ok(n && sub && x > 124 && x < 132 && y > 33 && y < 39, `${n} ${sub}`);
 });
 
 test('키가 어디에도 없다', () => {
   const key = (process.env.GENRANK_API_KEY || '').trim();
-  const files = [...walk('dist'), ...walk('src'), ...walk('scripts'), ...walk('test'), 'README.md'].filter((f) => !f.endsWith('.png') && !f.endsWith('map.json'));
-  for (const f of files) {
+  for (const f of [...walk('dist'), ...walk('src'), ...walk('scripts'), ...walk('test'), 'README.md'].filter((f) => !f.endsWith('.png') && !f.endsWith('map.json'))) {
     const s = fs.readFileSync(f, 'utf8');
     if (key) assert.ok(!s.includes(key), `${f}에 GenRank 키`);
-    assert.doesNotMatch(s, /Bearer [A-Za-z0-9_-]{20,}/, f);
-    assert.doesNotMatch(s, /appkey=[0-9a-f]{32}/i, f);
+    assert.doesNotMatch(s, /Bearer [A-Za-z0-9_-]{20,}|appkey=[0-9a-f]{32}/i, f);
   }
-});
-
-test('옛 주소는 첫 화면으로', () => {
-  for (const f of ['dist/404.html', 'dist/new/index.html']) assert.match(fs.readFileSync(f, 'utf8'), /http-equiv="refresh" content="0;url=[^"]*\/"/, f);
 });
