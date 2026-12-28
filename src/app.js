@@ -33,6 +33,7 @@ let people = [{ n: '' }, { n: '' }], asked = false, course = [...USUAL];
 const label = (i) => (asked ? ['친구', '내', '친구 2', '친구 3'][i] : WHO[i]);
 const mine = () => (asked ? 1 : 0);
 
+document.documentElement.classList.add('js');
 let kept = ''; // 이 화면에서 이미 보내거나 달력에 넣은 약속의 날짜
 let last = null, noLast = false; // 지난번: {n, at} 또는 지금까지 합친 거리 {n, far, sum}
 const spotOf = (i) => (i === 'L' ? last : people[i]);
@@ -95,17 +96,22 @@ function take(i, o) {
   const next = people.findIndex((p) => !p.at);
   if (next < 0) go(); else if (i !== 'L') $(`#p${next}`).focus();
 }
-/** 같은 사람들과 만난 지난 약속이 있으면, 그때까지 저마다 온 거리를 이어서 셈한다 */
-function recall(who) {
+/** 거리 장부 읽기: 같은 사람들과 만난 약속을 오래된 순서로 모은다. base는 손으로 적거나 링크로 받은 그 이전 거리 */
+function ledger(who, skip = '') {
+  const hist = [], met = [];
   for (const m of store.get('met') ?? []) {
-    if (!m.total || m.people?.length !== who.length || m.t === when()) continue;
+    if (!m.far || m.people?.length !== who.length || m.t === skip) continue;
     const at = who.map((p) => m.people.findIndex((q) => q.n === p.n && km(q.at, p.at) < 1.5));
-    if (new Set(at).size === who.length && !at.includes(-1)) return { n: m.area, far: at.map((k) => m.total[k]), sum: m.times > 1 };
+    if (new Set(at).size < who.length || at.includes(-1)) continue;
+    const mine = (f) => at.map((k) => f[k]);
+    hist.unshift({ n: m.area, far: mine(m.far) }); met.push({ ...m, far: mine(m.far) });
+    if (m.base) { hist.unshift({ n: m.base.n, far: mine(m.base.far) }); break; }
   }
-  return null;
+  return hist.length ? { n: hist.at(-1).n, far: who.map((_, i) => hist.reduce((x, h) => x + h.far[i], 0)), hist, sum: hist.length > 1, auto: true, met } : null;
 }
+const recall = (who) => ledger(who, when());
 /** 지난번 칸을 저마다 온 거리로 바꾼다 */
-const travelled = (l, who) => l && { n: l.n, sum: l.sum, times: l.times, far: l.far ?? who.map((p) => km(p.at, l.at)) };
+const travelled = (l, who) => l && { ...l, far: l.far ?? who.map((p) => km(p.at, l.at)) };
 async function here() {
   say('내 위치를 확인하고 있어요');
   try {
@@ -225,7 +231,7 @@ const when = () => $('#when').value;
 const link = (invite) => {
   const q = new URLSearchParams(), all = now?.people ?? people, order = asked && all.length > 1 ? [all[1], all[0], ...all.slice(2)] : all;
   for (const p of invite ? [people[mine()]] : order) q.append('p', `${p.n}~${p.at.join('~')}`);
-  const back = now?.back && (last?.far ? now.back : null);
+  const back = last?.far ? now?.back : null;
   if (!invite && back) q.set('o', [...(asked && back.far.length > 1 ? [back.far[1], back.far[0], ...back.far.slice(2)] : back.far).map((d) => d.toFixed(1)), back.sum ? 1 : 0, back.n].join('~'));
   else if (last?.at) q.set('l', `${last.n}~${last.at.join('~')}`);
   q.set('k', (now && !invite ? now.items.map((x) => x.code) : course).join(','));
@@ -252,13 +258,20 @@ const keep = () => {
   const { stops, people: who, pick, back } = now, same = (m) => m.t === when() && m.people?.map((p) => p.n).sort().join() === who.map((p) => p.n).sort().join();
   const met = (store.get('met') ?? []).filter((m) => m.url !== link() && !same(m));
   kept = when();
-  store.set('met', [{ area: pick.name, shops: stops.map((s) => s.name), t: when(), url: link(), people: who.map(({ n, at }) => ({ n, at })), total: pick.far.map((d, i) => +(d + (back?.far[i] ?? 0)).toFixed(1)), times: back ? 2 : 1 }, ...met].slice(0, 20));
+  const base = back && !back.auto ? { n: back.n, far: back.far.map((d) => +d.toFixed(1)) } : null;
+  store.set('met', [{ area: pick.name, shops: stops.map((s) => s.name), t: when(), url: link(), people: who.map(({ n, at }) => ({ n, at })), far: pick.far.map((d) => +d.toFixed(1)), base }, ...met].slice(0, 30));
   past();
 };
+/** 거리 장부 보여 주기: 함께 만난 사람들마다 누가 얼마나 더 왔는지, 다음 약속 잡기, 안 만난 약속 빼기 */
+let books = [];
 function past() {
-  const met = store.get('met') ?? [];
-  $('#past').hidden = !met.length;
-  $('#past ul').innerHTML = met.slice(0, 5).map((m) => `<li><a href="${esc(m.url)}">${esc(m.area)} <span>${esc(m.shops.join(' → '))}</span></a></li>`).join('');
+  books = [];
+  for (const m of store.get('met') ?? []) if (m.far && !books.some((b) => b.key === m.people.map((p) => p.n).sort().join())) books.push({ key: m.people.map((p) => p.n).sort().join(), who: m.people, ...ledger(m.people) });
+  $('#past').hidden = !books.length;
+  $('#past').innerHTML = `<h2>거리 장부</h2>${books.slice(0, 3).map((b, k) => {
+    const top = Math.max(...b.far), gap = top - Math.min(...b.far), day = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
+    return `<div class="book"><p><b>${b.who.map((p) => esc(p.n)).join(' · ')}</b> ${b.hist.length}번. ${gap <= 3 ? '지금 비겼어요.' : `${esc(b.who[b.far.indexOf(top)].n)} 쪽이 <b>${kmText(gap)}</b> 더 왔어요.`}</p><button type="button" data-next="${k}">다음 약속 잡기</button><details><summary>만난 곳 ${b.met.length}번 보기</summary><ul>${b.met.map((m) => `<li><a href="${esc(m.url)}">${m.t ? day(m.t) : ''} ${esc(m.area)} <span>${m.far.map((d) => Math.round(d)).join(' · ')}km</span></a><button type="button" data-undo="${esc(m.url)}">안 만났어요</button></li>`).join('')}</ul></details></div>`;
+  }).join('')}`;
 }
 function calendar() {
   const stops = now.stops, t = new Date(when()), z = (d) => d.toISOString().replace(/[-:]|\.\d+/g, ''), safe = (s) => s.replace(/[\\;,]/g, '\\$&');
@@ -270,6 +283,12 @@ function calendar() {
 
 // ---- 두 가게 사이 걷는 길 (오픈스트리트맵 공개 길 찾기). 가게 위치만 보내고 출발지는 보내지 않는다 ----
 const roads = new Map();
+/** 받은 길은 큰길까지만 온다. 가장 가까운 자리에서 가게까지 이어 준다 */
+function touch(path, spots) {
+  const out = [spots[0], ...path, spots.at(-1)];
+  for (const s of spots.slice(1, -1)) { let k = 0; out.forEach((p, i) => { if (km(p, s) < km(out[k], s)) k = i; }); out.splice(k + 1, 0, s, out[k]); }
+  return out;
+}
 function road(spots) {
   const key = spots.map((p) => p.map((v) => v.toFixed(5)).join()).join(';');
   if (!roads.has(key)) roads.set(key, (async () => {
@@ -278,7 +297,7 @@ function road(spots) {
       const r = await fetch(`https://routing.openstreetmap.de/routed-foot/route/v1/foot/${key}?overview=full&geometries=geojson`, { signal: stop.signal, referrerPolicy: 'origin' });
       const way = r.ok && (await r.json()).routes?.[0], legs = way?.legs.map((l) => l.distance / 1000);
       // 지도에 없는 골목 때문에 터무니없이 도는 길은 쓰지 않는다
-      return legs?.length === spots.length - 1 && legs.every((d, i) => d <= km(spots[i], spots[i + 1]) * 3 + 0.4) ? { legs, path: [spots[0], ...way.geometry.coordinates, spots.at(-1)] } : null;
+      return legs?.length === spots.length - 1 && legs.every((d, i) => d <= km(spots[i], spots[i + 1]) * 3 + 0.4) ? { legs, path: touch(way.geometry.coordinates, spots) } : null;
     } catch { roads.delete(key); return null; } finally { clearTimeout(t); }
   })());
   return roads.get(key);
@@ -354,8 +373,8 @@ async function paint(stops) {
 
 // ---- 시작 ----
 let wideKind = false, wideFood = false;
-const unfold = { food: false, when: false, own: false };
-/** 코스 고르기: 누른 순서가 들르는 순서. 밥 종류, 날짜, 직접 적기는 누를 때만 펼친다 */
+const unfold = { todo: false, when: false };
+/** 코스 고르기: 누른 순서가 들르는 순서. 할 일과 날짜는 누를 때만 펼친다 */
 function chips() {
   const at = (k) => course.findIndex((c) => c.split('.')[0] === k), meal = at('meal') >= 0;
   const food = course.find((c) => c.startsWith('meal'))?.split('.')[1] ?? '';
@@ -363,15 +382,27 @@ function chips() {
   const chip = (attr, name, i) => `<button type="button" ${attr} aria-pressed="${i >= 0}">${i >= 0 ? `<b>${i + 1}</b>` : ''}${esc(name)}</button>`;
   $('#kind').innerHTML = Object.entries(ITEMS).filter(([k], i) => i < 7 || wideKind || at(k) >= 0).map(([k, x]) => chip(`data-kind="${k}"`, x.n, at(k))).join('')
     + course.map((c, i) => (c.startsWith('t~') ? chip(`data-own="${i}"`, item(c).n, i) : '')).join('')
-    + `${more('kind', wideKind)}<button type="button" class="else" data-fold="own" aria-expanded="${unfold.own}">직접 적기</button>`;
+    + more('kind', wideKind);
   const t = when() ? new Date(when()) : null;
   const day = t ? `${t.getMonth() + 1}/${t.getDate()} ${'일월화수목금토'[t.getDay()]} ${t.getHours()}:${String(t.getMinutes()).padStart(2, '0')}` : '정하기';
-  $('#folds').innerHTML = (meal ? `<button type="button" data-fold="food" aria-expanded="${unfold.food}">밥 종류 <b>${FOODS[food]?.n ?? '아무거나'}</b></button>` : '')
-    + `<button type="button" data-fold="when" aria-expanded="${unfold.when}">언제 <b>${day}</b></button>`;
-  $('#own-row').hidden = !unfold.own;
+  $('#folds').innerHTML = `<button type="button" data-fold="todo" aria-expanded="${unfold.todo}">할 일 <b>${course.length > 2 ? `${esc(item(course[0]).n)} 등 ${course.length}곳` : course.map((c) => esc(item(c).n)).join(' → ')}</b></button><button type="button" data-fold="when" aria-expanded="${unfold.when}">언제 <b>${day}</b></button>`;
+  $('#todo').hidden = !unfold.todo;
   $('#when-row').hidden = !unfold.when;
-  $('#food').hidden = !meal || !unfold.food;
+  $('#food').hidden = !meal;
   $('#food').innerHTML = `${Object.entries(FOODS).filter(([k], i) => i < 6 || wideFood || k === food).map(([k, x]) => `<button type="button" data-food="${k}" aria-pressed="${k === food}">${x.n}</button>`).join('')}${more('food', wideFood)}`;
+}
+/** 장부에서 다음 약속 잡기: 같은 사람들을 채우고, 지난 약속보다 뒤인 토요일로 */
+function again(book) {
+  const me = store.get('start')?.n, who = book.who.map((p) => ({ ...p }));
+  asked = false; kept = ''; last = null; noLast = false;
+  people = who.sort((a, b) => (b.n === me) - (a.n === me));
+  const late = Math.max(...book.met.map((m) => +new Date(m.t) || 0));
+  let d = new Date(saturday());
+  while (+d <= late) d = new Date(+d + 7 * 864e5);
+  const two = (v) => String(v).padStart(2, '0');
+  $('#when').value = `${d.getFullYear()}-${two(d.getMonth() + 1)}-${two(d.getDate())}T18:30`;
+  $('#hi').hidden = true;
+  chips(); rows(); go();
 }
 /** 코스를 바꾸면, 이미 나온 약속도 새로 짠다 */
 function recourse(next) {
@@ -441,7 +472,10 @@ document.addEventListener('click', async (e) => {
     const r = await send(link(true), `우리 어디서 만날까? 나는 ${people[mine()].n}에서 출발해. 네 출발지만 넣어 줘!`);
     return say(r === 'copy' ? '초대 주소를 복사했어요. 카톡에 붙여 넣으면 친구가 자기 출발지를 넣을 수 있어요.' : r ? '친구가 출발지를 넣으면 약속이 정해져요.' : '');
   }
-  if (b.dataset.fold) { const f = b.dataset.fold; unfold[f] = !unfold[f]; chips(); return (unfold[f] && f !== 'food' ? $(`#${f}`) : $(`[data-fold=${f}]`)).focus(); }
+  if (b.dataset.fold) { const f = b.dataset.fold; unfold[f] = !unfold[f]; chips(); return $(`[data-fold=${f}]`).focus(); }
+  if ('all6' in b.dataset) { document.querySelectorAll('.late').forEach((l) => l.classList.remove('late')); return b.remove(); }
+  if (b.dataset.undo) { store.set('met', (store.get('met') ?? []).filter((m) => m.url !== b.dataset.undo)); kept = ''; if (last?.auto) last = null; return past(); }
+  if (b.dataset.next) return again(books[+b.dataset.next]);
   if (b.dataset.wide) { if (b.dataset.wide === 'kind') wideKind = !wideKind; else wideFood = !wideFood; chips(); return $(`[data-wide=${b.dataset.wide}]`).focus(); }
   if (b.id === 'add') return addOwn();
   if (b.dataset.own) return recourse(course.filter((_, i) => i !== +b.dataset.own));
@@ -449,10 +483,10 @@ document.addEventListener('click', async (e) => {
   if ('food' in b.dataset) return recourse(course.map((c) => (c.startsWith('meal') ? `meal${b.dataset.food && `.${b.dataset.food}`}` : c)));
   if (b.dataset.view) { view = b.dataset.view; return paint(now.stops); }
   if (b.dataset.act === 'next') { const at = now; at.k = (at.k + 1) % turns(); const stops = await fill(at.list[at.k % at.list.length], at.items, at.pick, at.k); if (now === at) { at.stops = stops; draw(); } return; }
-  if (b.dataset.act === 'cal') { calendar(); keep(); $('#done').textContent = '달력 파일을 만들었어요. 이번에 온 거리를 기억했다가 다음 약속에서 이어서 셈할게요.'; }
+  if (b.dataset.act === 'cal') { calendar(); keep(); $('#done').textContent = '달력 파일을 만들었어요. 이번 거리를 장부에 적었어요. 다음 약속은 여기서 이어서 셈할게요.'; }
   if (b.dataset.act === 'send') {
     const stops = now.stops, r = await send(link(), `${now.pick.name}에서 만나자! ${stops.map((s) => s.name).join(' → ')}`);
-    if (r) { keep(); $('#done').textContent = `${r === 'copy' ? '약속을 복사했어요. 카톡에 붙여 넣으세요. ' : ''}이번에 온 거리를 기억했다가 다음 약속에서 이어서 셈할게요.`; }
+    if (r) { keep(); $('#done').textContent = `${r === 'copy' ? '약속을 복사했어요. 카톡에 붙여 넣으세요. ' : ''}이번 거리를 장부에 적었어요. 다음 약속은 여기서 이어서 셈할게요.`; }
   }
 });
 open();

@@ -71,11 +71,18 @@ form { margin-top: 18px; }
 .invite { width: 100%; }
 .msg { margin: 4px 0 0; font-weight: 700; }
 .msg:empty { display: none; }
-.past { margin-top: 18px; }
-.past h2 { font-size: 19px; }
+.past { margin-top: 16px; padding: 12px 14px 4px; background: #fff; border: 2px solid var(--ink); }
+.past h2 { font-size: 21px; }
 .past ul, .pairs ul { list-style: none; margin: 6px 0 0; padding: 0; }
-.past a { display: block; padding: 10px 0; min-height: 44px; border-bottom: 1px solid var(--rule); font-weight: 700; text-decoration: none; }
-.past span { font-weight: 400; color: var(--sub); }
+.book { padding: 8px 0; }
+.book + .book { border-top: 1px solid var(--rule); }
+.book p { margin: 0 0 8px; }
+.book > button { width: 100%; min-height: 46px; border: 0; border-radius: 6px; background: var(--ink); color: #fff; }
+.book summary { min-height: 44px; padding: 10px 0; font-size: 15px; cursor: pointer; }
+.book li { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--rule); }
+.book li a { flex: 1; padding: 10px 0; min-height: 44px; font-weight: 700; text-decoration: none; }
+.book li span { font-weight: 400; color: var(--sub); }
+.book li button { min-height: 44px; padding: 0; border: 0; background: none; font-size: 14px; font-weight: 400; text-decoration: underline; text-underline-offset: 4px; }
 
 /* 약속 쪽지 */
 .result { display: grid; gap: 16px; }
@@ -95,12 +102,11 @@ form { margin-top: 18px; }
 .way i { position: absolute; z-index: 1; left: var(--x); top: 0; width: 36px; height: 46px; margin-left: -18px; }
 .tally { margin-top: 14px; }
 .tally ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.tally li p { display: flex; align-items: baseline; gap: 8px; margin: 0 0 4px; }
-.tally li p span { flex: 1; font-size: 14px; color: var(--sub); }
-.bar { display: flex; height: 20px; }
-.bar i { background: var(--ink); }
-.bar i:last-child { border-radius: 0 10px 10px 0; }
-.bar .old { background: repeating-linear-gradient(135deg, #a9b1bc 0 4px, #dfe5ea 4px 8px); border: 2px solid var(--ink); border-right: 0; }
+.tally li p { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 0 4px; }
+.bar { display: flex; height: 30px; border-radius: 0 8px 8px 0; overflow: hidden; }
+.bar i { padding: 0 0 0 7px; overflow: hidden; white-space: nowrap; font: 700 14px/30px var(--body); }
+.bar .old { background: #c6ced7; border-right: 2px solid #fff; }
+.bar .new { background: var(--ink); color: #fff; }
 .even { margin: 12px 0 0; font: 400 21px/1.3 var(--big); }
 .versus { width: 100%; margin-top: 12px; border-collapse: collapse; }
 .versus caption { padding-bottom: 4px; text-align: left; font-size: 13px; color: var(--sub); }
@@ -154,18 +160,23 @@ form { margin-top: 18px; }
 .fact h2 { font-size: clamp(28px, 8vw, 40px); }
 .fact p { margin: 12px 0 0; max-width: 34em; }
 .fact .week { padding: 0; border: 0; }
-.crowd { width: 100%; max-width: 34em; margin-top: 16px; border-collapse: collapse; }
-.crowd th, .crowd td { padding: 6px 8px 6px 0; border-top: 1px solid var(--rule); text-align: left; vertical-align: middle; font-size: 15px; font-weight: 400; }
-.crowd thead th { border: 0; font-size: 13px; color: var(--sub); }
-.crowd tbody th { font-weight: 700; white-space: nowrap; }
-.crowd a { display: inline-flex; align-items: center; min-height: 44px; text-underline-offset: 4px; }
+html.js .late { display: none; }
+.all6 { list-style: none; margin: 8px 0 0; padding: 0; }
+.all6 li { display: flex; gap: 12px; border-top: 1px solid var(--rule); }
+.all6 a { display: flex; flex-wrap: wrap; align-content: center; align-items: baseline; gap: 0 8px; flex: 1; min-height: 48px; padding: 6px 0; text-decoration: none; }
+.all6 span { font-size: 14px; color: var(--sub); }
+.all6 .why6 { flex: 0 0 44px; justify-content: flex-end; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
+.more6 { width: 100%; min-height: 46px; margin-top: 8px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; }
 .fact h3 { margin: 26px 0 0; font: 400 22px/1.3 var(--big); }
 figure { margin: 0; }
 figcaption { font-size: 13px; color: var(--sub); }
 .chart { width: 100%; height: auto; }
-.chart > circle { fill: #8d96a3; }
-.chart > path { fill: none; stroke: var(--ink); stroke-linecap: round; opacity: 0.8; }
-.chart text { font: 700 19px var(--body); paint-order: stroke; stroke: var(--desk); stroke-width: 5px; fill: var(--ink); }
+.fact figure { margin: 20px 0 0; }
+.fact .refs { display: flex; gap: 18px; margin: 0; }
+.refs a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 700; text-underline-offset: 4px; }
+.chart rect { fill: #a9b3bf; }
+.chart .hit { fill: var(--ink); }
+.chart text { font: 700 20px var(--body); fill: var(--ink); }
 .pairs a { display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 50px; border-bottom: 1px solid var(--rule); font-weight: 700; text-decoration: none; }
 .pairs a:hover { border-color: var(--ink); }
 .pairs span { font-weight: 400; color: var(--sub); }
@@ -198,7 +209,7 @@ figcaption { font-size: 13px; color: var(--sub); }
   .gap { margin-left: 45px; }
   .acts, .week, .mapnote { padding-left: 24px; padding-right: 24px; }
   .fact .week { padding: 0; }
-  .fact { grid-template-columns: 1fr 1fr; gap: 60px; align-items: center; margin-top: 28px; padding-top: 36px; }
+  .fact { grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; margin-top: 28px; padding-top: 36px; }
   .pairs { margin-top: 24px; }
   .pairs ul { display: grid; grid-template-columns: 1fr 1fr; gap: 0 60px; }
 }

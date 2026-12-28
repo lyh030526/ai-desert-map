@@ -156,13 +156,14 @@ export function reason(pick, starts = [], last = null) {
   return `<p class="why">${text} ${to}</p>${versus}`;
 }
 
-/** 거리 셈: 지난번까지 온 거리와 이번 거리를 사람마다 이어 붙인 막대 */
+/** 거리 장부: 만난 곳마다 한 칸씩, 사람마다 이어 붙인 막대. 검은 칸이 이번 약속 */
 function tally(starts, pick, last) {
-  const both = pick.far.map((d, i) => d + last.far[i]), top = Math.max(...both, 1), low = Math.min(...both), gap = top - low;
-  const w = (d) => `${((d / top) * 100).toFixed(1)}%`, till = last.sum ? '지금까지' : '지난번', n = (d) => Math.round(d);
-  const first = Math.max(...last.far) - Math.min(...last.far);
-  return `<div class="tally"><ul>${starts.map((s, i) => `<li><p><b>${esc(s.n)}</b> <span>${till} ${n(last.far[i])} + 이번 ${n(pick.far[i])}</span> <b>${n(last.far[i]) + n(pick.far[i])}km</b></p><div class="bar" aria-hidden="true"><i class="old" style="width:${w(last.far[i])}"></i><i style="width:${w(pick.far[i])}"></i></div></li>`).join('')}</ul>
-<p class="even">${gap <= 3 ? '합치면 비겼어요.' : `${gap < first ? `${kmText(first)}였던 차이가 ${kmText(gap)}로 줄었어요.` : `${esc(starts[both.indexOf(top)].n)} 쪽이 ${kmText(gap)} 더 온 셈이에요.`} 다음엔 ${esc(starts[both.indexOf(top)].n)} 쪽으로 당길게요.`}</p><p class="straight">거리는 직선으로 쟀어요.</p></div>`;
+  const both = pick.far.map((d, i) => d + last.far[i]), top = Math.max(...both, 1), gap = top - Math.min(...both);
+  const all = last.hist ?? [{ n: last.n, far: last.far }], old = all.length > 4 ? [{ n: '그전', far: starts.map((_, i) => all.slice(0, -3).reduce((x, h) => x + h.far[i], 0)) }, ...all.slice(-3)] : all;
+  const till = last.sum ? '지금까지' : '지난번', n = (d) => Math.round(d), first = Math.max(...last.far) - Math.min(...last.far);
+  const cell = (h, i, cls) => { const w = (h.far[i] / top) * 100; return `<i class="${cls}" style="width:${w.toFixed(1)}%">${w > 24 ? `${esc(h.n)} ` : ''}${w > 9 ? n(h.far[i]) : ''}</i>`; };
+  return `<div class="tally"><ul>${starts.map((s, i) => `<li><p><b>${esc(s.n)}</b> <span class="sr">${till} ${n(last.far[i])} + 이번 ${n(pick.far[i])}</span> <b>${n(last.far[i]) + n(pick.far[i])}km</b></p><div class="bar" aria-hidden="true">${old.map((h) => cell(h, i, 'old')).join('')}${cell({ n: pick.name, far: pick.far }, i, 'new')}</div></li>`).join('')}</ul>
+<p class="even">${gap <= 3 ? '합치면 비겼어요.' : `${gap < first ? `${kmText(first)}였던 차이가 ${kmText(gap)}로 줄었어요.` : `${esc(starts[both.indexOf(top)].n)} 쪽이 ${kmText(gap)} 더 온 셈이에요.`} 다음엔 ${esc(starts[both.indexOf(top)].n)} 쪽으로 당길게요.`}</p><p class="straight">회색은 지난 약속, 검정은 이번 약속. 거리는 직선으로 쟀어요.</p></div>`;
 }
 
 /** 여섯 칸 핀: 추천한 AI의 칸만 색을 칠한다 */

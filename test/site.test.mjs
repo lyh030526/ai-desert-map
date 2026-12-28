@@ -37,7 +37,7 @@ test('결과가 첫 HTML에 있고 GenRank.com 질문 링크와 측정 주가 �
 
 test('안쪽 링크가 모두 열린다', () => {
   const have = new Set(pages.map(([, h]) => new URL(pick1(h, /rel="canonical" href="([^"]+)"/)).pathname));
-  for (const [f, h] of pages) for (const [, u] of h.matchAll(/<a [^>]*href="(\/[^"]*)"/g)) assert.ok(have.has(u.split('?')[0]), `${f} → ${u}`);
+  for (const [f, h] of pages) for (const [, u] of h.matchAll(/<a [^>]*href="(\/[^"]*)"/g)) assert.ok(have.has(new URL(u, 'http://x').pathname), `${f} → ${u}`);
 });
 
 test('원본 답과 같은 추천 수인지 질문마다 다시 센다', () => {
