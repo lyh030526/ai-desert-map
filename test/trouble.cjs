@@ -92,9 +92,13 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
           const seen = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden'; };
           const small = [...document.querySelectorAll('button,input,summary,main a')].filter((e) => seen(e) && !e.closest('.foot,.week,.pin') && e.closest('.box')?.getBoundingClientRect().height !== 0 && e.getBoundingClientRect().height < 44).map((e) => e.textContent.slice(0, 12));
           const font = Math.min(...[...document.querySelectorAll('main *')].filter((e) => seen(e) && !e.closest('svg') && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())).map((e) => parseFloat(getComputedStyle(e).fontSize)));
-          return { over: document.documentElement.scrollWidth - innerWidth, small, font };
+          // 끝까지 내렸을 때 큰 덩어리끼리 겹치지 않는지
+          scrollTo(0, document.body.scrollHeight);
+          const box = [...document.querySelectorAll('main > *')].map((e) => [e.className || e.tagName, e.getBoundingClientRect()]).filter(([, r]) => r.height);
+          const cross = box.flatMap(([n, a], i) => box.slice(i + 1).filter(([, b]) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1).map(([m]) => `${n}×${m}`));
+          return { cross, over: document.documentElement.scrollWidth - innerWidth, small, font };
         });
-        ok(`폭 ${width} ${url}: 넘침 0, 누르는 곳 44px, 글자 13px 이상`, m.over <= 0 && !m.small.length && m.font >= 13, JSON.stringify(m));
+        ok(`폭 ${width} ${url}: 겹침 0, 넘침 0, 누르는 곳 44px, 글자 13px 이상`, !m.cross.length && m.over <= 0 && !m.small.length && m.font >= 13, JSON.stringify(m));
         await p.context().close();
       }
     }),

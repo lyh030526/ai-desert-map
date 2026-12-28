@@ -152,10 +152,10 @@ function chart() {
 }
 
 // 첫 화면
-const demoStarts = ['gg-suwon', 'seoul-nowon'].map((k) => ({ n: `${areas[k].n}역`, at: areas[k].at }));
+const demoStarts = [{ n: '수원역', at: [127.0, 37.266] }, { n: '노원역', at: [127.061, 37.655] }];
 const demo = choose(areas, demoStarts.map((s) => s.at));
 const [first, second] = popular, gangnam = meetAt['seoul-gangnam']?.length ?? 0;
-const shown = ['gg-suwon--seoul-nowon', 'gg-ilsan--gg-bundang', 'seoul-gangnam--seoul-mapo', 'incheon-songdo--seoul-gwangjin'].map((id) => pairs.find((p) => id === `${p.a}--${p.b}` || id === `${p.b}--${p.a}`)).filter(Boolean);
+const shown = ['gg-bucheon--seoul-nowon', 'gg-ilsan--gg-bundang', 'seoul-gangnam--seoul-mapo', 'incheon-songdo--seoul-gwangjin'].map((id) => pairs.find((p) => id === `${p.a}--${p.b}` || id === `${p.b}--${p.a}`)).filter(Boolean);
 page({
   path: '',
   title: 'SixPick: 우리 어디서 만나? 가운데 동네와 밥집·카페까지',

@@ -137,7 +137,6 @@ form { margin-top: 18px; }
   main { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 20px 60px; padding: 24px 32px 48px; align-items: start; }
   header, .fact, .pairs, .list, .foot { grid-column: 1 / -1; }
   .result { grid-column: 2; }
-  .ask { position: sticky; top: 20px; }
   .win { padding: 22px 24px 20px; }
   .stop { padding: 18px 24px; }
   .gap { margin-left: 45px; }
