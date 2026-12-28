@@ -37,7 +37,7 @@ test('계산 결과가 말이 된다', () => {
 });
 
 test('모든 페이지: 제목·설명·주소·공유 그림·두 출처·측정 주', () => {
-  assert.ok(pages.length > 250, `${pages.length}쪽`);
+  assert.ok(pages.length > 150, `${pages.length}쪽`);
   const titles = new Set(), descs = new Set();
   for (const p of pages) {
     const h = fs.readFileSync(p, 'utf8');
@@ -49,14 +49,26 @@ test('모든 페이지: 제목·설명·주소·공유 그림·두 출처·측�
   }
 });
 
-test('첫 화면: 바로 쓰는 입력, 지도, 동네 밖으로 보내는 길, 업종 목록, GenRank 링크', () => {
+test('첫 화면: 가게 자리 계산기 하나 (업종·자리·간판 → 주민 수)', () => {
   const h = fs.readFileSync('dist/index.html', 'utf8');
-  assert.match(h, /<h1>/); assert.match(h, /AI 추천 사막/);
-  assert.match(h, /<img src="[^"]*(map|flow)-gym(-d)?\.png"[^>]*alt="[^"]+"/);
-  assert.match(h, /<form class="ck hk"/); assert.match(h, /class="[^"]*locate/); assert.match(h, /class="far"/); assert.ok((h.match(/href="[^"]*\/g\/[a-z]+\/"/g) ?? []).length >= 6);
-  assert.match(h, /href="https:\/\/www\.genrank\.com\/ko-kr"/);
+  assert.match(h, /<h1>여기에 가게를 내면/); assert.match(h, /AI 추천 사막/);
+  assert.match(h, /<select id="tg"/); assert.match(h, /id="tq"/); assert.match(h, /class="pill locate"/); assert.match(h, /class="t-brands"/);
+  assert.match(h, /<canvas[^>]*aria-label="[^"]+"/); assert.match(h, /AI가 이 가게로 보내 줄 주민 <b>약 [\d,]+명<\/b>/);
+  assert.match(h, /내 이름\(개인 가게\)/); assert.match(h, /class="spots"/);
+  assert.match(h, /사장님/); assert.match(h, /창업 준비자/); assert.match(h, /브랜드 담당자/);
+  assert.match(h, /href="https:\/\/www\.genrank\.com\/ko-kr"/); assert.match(h, /행정안전부 행정동 주민등록 인구/);
   const gp = fs.readFileSync('dist/g/gym/index.html', 'utf8');
   assert.match(gp, /href="https:\/\/www\.genrank\.com\/ko-kr\/e\//); assert.match(gp, /href="https:\/\/www\.genrank\.com\/ko-kr\/c\//);
+});
+
+test('좋은 자리 계산: 순서와 브라우저 계산기 자료', () => {
+  for (const g of R.groups) {
+    assert.ok(g.spots?.length >= 5, `${g.key} 자리 ${g.spots?.length}`);
+    for (let i = 1; i < g.spots.length; i++) assert.ok(g.spots[i - 1].pop >= g.spots[i].pop, `${g.key} 순서`);
+    const sim = JSON.parse(fs.readFileSync(`dist/data/sim/${g.key}.json`, 'utf8'));
+    assert.ok(sim.length > 1000 && sim[0].length === 11, `${g.key} 계산 자료`);
+  }
+  const gi = fs.readFileSync('dist/g/index.html', 'utf8'); assert.equal((gi.match(/<li><a href="[^"]*\/g\/[a-z]+\/"/g) ?? []).length, R.groups.length);
 });
 
 test('키가 어디에도 없다', () => {
@@ -74,45 +86,10 @@ test('흔한 AI 디자인을 쓰지 않는다', () => {
   assert.doesNotMatch(fs.readFileSync('dist/index.html', 'utf8'), /\p{Extended_Pictographic}/u);
 });
 
-test('창업 빈자리와 브랜드 화면: 누가 무엇을 할지 이어진다', () => {
-  const o = fs.readFileSync('dist/open/hair/index.html', 'utf8');
-  assert.match(o, /가장 가까운 AI 추천 매장/); assert.match(o, /href="[^"]*\/check\/\?d=\d+&amp;g=hair"/);
-  for (const g of R.groups) for (const x of g.open) assert.ok(x.near == null || x.near >= 2, `${g.key} 빈자리는 2km 넘게`);
+test('브랜드 화면: 매장이 없는 지역에서 계산기로 이어진다', () => {
   const bs = walk('dist/b').filter((f) => f.endsWith('index.html'));
   assert.ok(bs.length >= 30, `브랜드 화면 ${bs.length}쪽`);
   const b = fs.readFileSync(bs[0], 'utf8'); assert.match(b, /매장이 없는 지역/); assert.match(b, /href="https:\/\/www\.genrank\.com\/ko-kr\/e\//);
-  const h = fs.readFileSync('dist/index.html', 'utf8'); assert.match(h, /사장님/); assert.match(h, /창업 준비자/); assert.match(h, /브랜드 담당자/);
-});
-
-test('더 읽을거리: 변동·큰 브랜드·질문·비교 화면과 인구 출처', () => {
-  for (const p of ['week', 'gap', 'q', 'compare']) {
-    const h = fs.readFileSync(`dist/${p}/index.html`, 'utf8');
-    assert.match(h, /출처: GenRank\.com/, p); assert.match(h, /공공데이터포털/, p);
-  }
-  assert.match(fs.readFileSync('dist/index.html', 'utf8'), /행정안전부 행정동 주민등록 인구/);
-  assert.match(fs.readFileSync('dist/gap/index.html', 'utf8'), /매장은 많은데 AI 1~10위 밖/);
-  const qs = walk('dist/q').filter((f) => f.endsWith('index.html'));
-  assert.ok(qs.length >= 5, `질문 화면 ${qs.length}쪽`);
-  assert.match(fs.readFileSync(qs.find((f) => f.includes('/gym/')), 'utf8'), /href="https:\/\/www\.genrank\.com\/ko-kr\/q\//);
-  for (const g of R.groups) { assert.ok(g.change && Number.isInteger(g.change.newDesert), g.key); if (g.allPop) assert.ok(g.desertPop <= g.allPop, g.key); }
-});
-
-test('AI별 답·홈페이지·나이대·시도·주간 기록·대결·퀴즈 화면', () => {
-  for (const p of ['age', 'sido', 'trend', 'vs', 'quiz']) {
-    const h = fs.readFileSync(`dist/${p}/index.html`, 'utf8');
-    assert.match(h, /출처: GenRank\.com/, p); assert.match(h, /<h1>/, p);
-  }
-  assert.ok(R.sido.length >= 16 && R.sido.every((s) => s.per10k > 0), '시·도 16곳 이상');
-  assert.ok(R.history.length >= 2 && R.history.every((h) => /^\d{4}-\d{2}-\d{2}$/.test(h.week)), '주간 기록');
-  for (const g of R.groups) if (g.age) assert.ok(g.age.young[0] <= g.age.young[1] && g.age.old[0] <= g.age.old[1], g.key);
-  const B = JSON.parse(fs.readFileSync('dist/data/brands.json', 'utf8'));
-  for (const b of B.brands) assert.equal(Object.values(b.sgg).reduce((a, n) => a + n, 0), b.stores, `${b.name} 시·군·구 합 = 매장 수`);
-  const quiz = fs.readFileSync('dist/quiz/index.html', 'utf8');
-  for (const m of quiz.matchAll(/data-a="([^"]+)"[\s\S]*?<div class="qo">([\s\S]*?)<\/div>/g)) assert.ok(m[2].includes(`>${m[1]}<`), `퀴즈 정답이 보기에 있음: ${m[1]}`);
-});
-
-test('시·군·구 표: 모든 시·군·구가 한 줄씩, 지역 화면으로 이어짐', () => {
-  const h = fs.readFileSync('dist/list/index.html', 'utf8'), d = JSON.parse(fs.readFileSync('data/result.json', 'utf8'));
-  assert.equal((h.match(/<tr data-sido=/g) ?? []).length, d.sgg.length);
-  assert.match(h, /href="[^"]*\/r\/\d+\/"/); assert.match(h, /data-k="p"/);
+  assert.match(b, /href="[^"]*\/\?g=[a-z]+&amp;sgg=\d+&amp;b=/);
+  const nf = fs.readFileSync('dist/404.html', 'utf8'); assert.match(nf, /location\.replace/);
 });

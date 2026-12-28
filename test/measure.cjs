@@ -7,7 +7,7 @@ const types = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '
 const srv = http.createServer((q, r) => { let p = decodeURIComponent(q.url.split('?')[0]); if (BASE && p.startsWith(BASE + '/')) p = p.slice(BASE.length); if (p.endsWith('/')) p += 'index.html'; const f = path.join(ROOT, p); if (!f.startsWith(ROOT) || !fs.existsSync(f)) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': types[path.extname(f)] ?? 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(PORT);
 const U = `http://localhost:${PORT}${BASE}`;
 const dong = JSON.parse(fs.readFileSync('dist/data/places.json')).find((p) => p[0] === '역삼1동');
-const PAGES = [['첫 화면', '/'], ['업종(헬스장)', '/g/gym/'], ['지역(강남구)', '/r/11680/'], ['사장님 확인 결과', `/check/?d=${dong[3]}&g=gym&n=%EB%B0%94%EB%A5%B8%ED%97%AC%EC%8A%A4`]];
+const PAGES = [['첫 화면 계산기', '/'], ['계산기(역삼1동 미용실)', `/?g=hair&d=${dong[3]}`], ['업종별 좋은 자리', '/g/'], ['헬스장 좋은 자리', '/g/gym/'], ['지역 질문(진주)', '/local/jinju/']];
 const WIDTHS = [320, 390, 768, 1280];
 (async () => {
   const b = await chromium.launch(), rows = []; let minTap = [99, ''], minFont = [99, ''], minCon = [99, ''];

@@ -130,6 +130,24 @@ if (POP) {
     g.hubs = [...hub.values()].sort((a, b) => b.pop - a.pop).slice(0, 10).map((h) => ({ ...h, maxKm: +h.maxKm.toFixed(1) }));
     const hs = [...hub.values()].sort((a, b) => b.pop - a.pop); let acc = 0, k50 = 0; for (const h of hs) { acc += h.pop; k50++; if (acc >= g.livePop / 2) break; }
     g.half = k50; // 주민 절반을 받는 매장 수
+    // 가게 내기 좋은 자리: 동 중심점에 AI 1~10위 간판 매장을 하나 낸다고 보고, 반경 SR km 안에서
+    // 지금 AI가 보내는 매장보다 이 자리가 가까워지는 동의 주민을 더한다 (브라우저 계산기와 같은 셈)
+    const SR = 3, cell = 0.05, bucket = new Map(), kk = (a, b) => `${Math.floor(a / cell)},${Math.floor(b / cell)}`;
+    const pts = live.filter((d) => d.n).map((d) => Object.assign(Object.create(d), { lon: d.x / d.n, lat: d.y / d.n }));
+    for (const d of pts) { const k = kk(d.lon, d.lat); if (!bucket.has(k)) bucket.set(k, []); bucket.get(k).push(d); }
+    const km = (a, b) => { const c = Math.cos(((a.lat + b.lat) / 2) * Math.PI / 180); return Math.hypot((a.lon - b.lon) * c * 111.32, (a.lat - b.lat) * 110.57); };
+    const spots = [];
+    for (const s of pts) {
+      if ((s.g[g.key].total ?? 0) < 1) continue; // 그 업종 가게가 있는 동네에만 (상권이 있는 곳)
+      let pop = 0, n = 0, before = 0; const bx = Math.floor(s.lon / cell), by = Math.floor(s.lat / cell);
+      for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const d of bucket.get(`${bx + i},${by + j}`) ?? []) {
+        const k = km(s, d), near = d.g[g.key].near; if (k <= SR && (near == null || k < near - 0.05)) { pop += d.pop; n++; before += d.pop * (near ?? 0); }
+      }
+      if (pop) spots.push({ code: s.code, sgg: s.sgg, name: s.name, lon: +s.lon.toFixed(5), lat: +s.lat.toFixed(5), pop, dongs: n, before: +(before / pop).toFixed(1), total: s.g[g.key].total, to: s.g[g.key].to });
+    }
+    spots.sort((a, b) => b.pop - a.pop);
+    // 같은 동네 근처가 줄줄이 나오지 않게: 앞에 고른 자리와 3km 넘게 떨어진 곳만
+    g.spots = []; for (const s of spots) { if (g.spots.every((t) => km(s, t) > SR)) g.spots.push(s); if (g.spots.length >= 10) break; }
     g.crowd = ds.filter((d) => d.g[g.key].ai === 0 && d.g[g.key].total >= MIN).sort((a, b) => b.pop - a.pop).slice(0, 10).map((d) => ({ code: d.code, sgg: d.sgg, name: d.name, pop: d.pop, total: d.g[g.key].total, near: d.g[g.key].near }));
   }
 }
