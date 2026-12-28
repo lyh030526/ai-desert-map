@@ -190,7 +190,7 @@ export const ckForm = (d, home = false) => `<form class="ck${home ? ' hk' : ''}"
 ${home ? '<button type="button" class="cta locate">내 위치로 바로 보기 →</button><p class="or">또는 동네 이름으로</p>' : ''}
 <label for="cq">동네 (시·군·구나 동 이름)</label><input id="cq" name="q" type="search" autocomplete="off" placeholder="예: 역삼1동, 거창읍" required>
 <ul class="hits" hidden></ul>
-<label for="cn">내 가게 이름 (선택)</label><input id="cn" name="n" autocomplete="off" placeholder="예: 바른헬스">
+<label for="cn">찾고 싶은 가게 이름 적기 (선택)</label><input id="cn" name="n" autocomplete="off" placeholder="예: 바른헬스, 스타벅스">
 <button type="submit" class="cta${home ? ' ghost' : ''}">확인하기</button>
 ${home ? '' : '<button type="button" class="cta ghost locate">내 위치로 동네 찾기</button>'}
 </form>`;
@@ -212,12 +212,12 @@ ${grAll(d)}</main>`;
 // AI가 이 동네 손님을 보내는 길: 동네 → 가장 가까운 AI 추천 매장
 const norm2 = (t) => String(t).replace(/\s+/g, '').toLowerCase();
 export const kakaoTo = (to) => `https://map.kakao.com/link/to/${encodeURIComponent(to[0])},${to[4]},${to[3]}`;
+const ro2 = (w) => { const c = String(w).trim().slice(-1).charCodeAt(0), j = c >= 0xac00 && c <= 0xd7a3 ? (c - 0xac00) % 28 : 0; return j && j !== 8 ? '으로' : '로'; };
 function routeBox(place, x, g, c, toPlace, top) {
   const to = c.to, dn = place.split(' ').at(-1);
   if (!to) return `<section class="route"><h3>AI가 이 동네 손님을 보내는 곳</h3><p class="rsay">근처에 AI 추천 ${esc(g.word)} 매장이 없어요.</p></section>`;
   const b = g.brands.find((y) => y.slug === to[1]), here = to[2] === x.code;
-  return `<section class="route" aria-labelledby="rth"><h3 id="rth">AI가 이 동네 손님을 보내는 곳</h3>
-<p class="rq">${esc(dn)}에서 AI에게 "${esc(g.ask)}"라고 물으면</p>
+  return `<section class="route" aria-labelledby="rth"><h3 id="rth">지도로 보면</h3>
 <div class="rline${here ? ' in' : ''}"><p class="rme"><b>${esc(dn)}</b>${esc(g.word)} ${num(c.total)}곳</p><p class="rln" aria-hidden="true"><i></i></p><p class="rkm"><b>${c.near}km</b>${here ? '동네 안' : '동네 밖으로'}</p><p class="rto"><b>${esc(to[0])}</b>${b && norm2(to[0]).startsWith(norm2(b.name)) ? '' : `${esc(b?.name ?? to[1])} · `}${b ? `AI ${b.rank}위` : ''}${toPlace ? ` · ${esc(toPlace)}` : ''}</p></div>
 <p class="rsay">${here ? `AI가 꼽는 ${esc(g.word)}가 동네 안에 있어요. 손님은 동네에 남지만, 그 손님을 받는 건 AI 1~${top}위 간판이에요.` : `이 동네 ${esc(g.word)} ${num(c.total)}곳을 두고, AI는 손님을 <b>${c.near}km 밖</b> ${esc(toPlace || '다른 동네')}로 보내요.`} <a href="${esc(kakaoTo(to))}" rel="noopener">카카오맵에서 그 길 보기</a></p></section>`;
 }
@@ -235,14 +235,12 @@ export function checkResult({ place, x, g, mine, top, week, toPlace = '' }) {
     : ['전국과 비슷', 'AI가 꼽는 매장이 전국 평균만큼 있어요.'];
   const maxN = Math.max(1, ...aiList.map(([, n]) => n));
   return `<div class="res">
-<div class="rtop"><p class="eye">AI 진단서 · ${esc(weekText(week))}</p>
-<h2>${esc(place)} ${esc(g.word)}</h2>
-<p class="grade${c.ai === 0 ? ' zero' : ''}"><b>${grade[0]}</b><span>${grade[1]}</span></p>
-<p class="rsum">${esc(g.word)} <b>${num(c.total)}곳</b> 중 AI가 꼽는 매장은 <b>${num(c.ai)}곳(${pct(sh)})</b>. 전국 평균은 ${pct(nat)}예요.</p></div>
+<div class="rtop"><p class="eye">AI 진단 · ${esc(weekText(week))}</p>
+<p class="rq2">${esc(place)}에서 AI에게<br>"${esc(g.ask)}"라고 물으면</p>
+<h2>${!c.to ? `근처에 AI가 꼽는 ${esc(g.word)}가 없어요` : c.to[2] === x.code ? `AI는 동네 안 <em>${esc(c.to[0])}</em>${esc(ro2(c.to[0]))} 보내요` : `AI는 동네 ${esc(g.word)} ${num(c.total)}곳 대신<br><em>${c.near}km 밖</em> ${esc(c.to[0])}${esc(ro2(c.to[0]))} 보내요`}</h2>
+<p class="rsum2">이 동네 ${esc(g.word)} ${num(c.total)}곳 중 AI가 이름을 부르는 곳은 <b>${num(c.ai)}곳</b>이에요. <span class="grade${c.ai === 0 ? ' zero' : ''}"><b>${grade[0]}</b></span></p></div>
 ${routeBox(place, x, g, c, toPlace, top)}
-${split(sh, `${num(c.ai)}곳`, 'AI가 추천하는 매장', `${num(c.total - c.ai)}곳`, 'AI 답변에 안 나오는 가게')}
-${x.pop && g.per10k != null ? `<p class="popl">주민 <b>${num(x.pop)}명</b> · 1만 명당 AI 추천 ${esc(g.word)} <b>${(c.ai / x.pop * 1e4).toFixed(1)}곳</b> (전국 ${g.per10k}곳)</p>` : ''}
-${c.ai === 0 ? `<p class="big ds">가장 가까운 AI 추천 ${esc(g.word)}${c.near != null ? `까지 <b>${c.near}km</b>` : '는 멀리 있어요'}.</p>` : `<h3>AI가 이 동네에서 추천하는 곳</h3><ol class="comp">${aiList.map(([s2, n]) => `<li><span class="rk">${names[s2].rank}위</span><span class="nm">${ext(gEntity(s2), esc(names[s2].name))}</span><span class="n">${n}곳</span><span class="sb" aria-hidden="true"><i style="width:${n / maxN * 100}%"></i></span></li>`).join('')}</ol>`}
+${c.ai === 0 ? '' : `<h3>AI가 이 동네에서 추천하는 곳</h3><ol class="comp">${aiList.map(([s2, n]) => `<li><span class="rk">${names[s2].rank}위</span><span class="nm">${ext(gEntity(s2), esc(names[s2].name))}</span><span class="n">${n}곳</span><span class="sb" aria-hidden="true"><i style="width:${n / maxN * 100}%"></i></span></li>`).join('')}</ol>`}
 ${mine ? (mine.b ? `<p class="mine yes"><b>${esc(mine.name)}</b>: GenRank.com ${esc(g.catName)} 순위 <b>${mine.b.gRank}위</b> ${esc(mine.b.name)}와 이름이 맞아요. ${mine.b.rank <= top ? 'AI가 먼저 추천하는 브랜드예요.' : `1~${top}위 밖이라 AI 답변 앞쪽엔 잘 안 나와요.`} ${ext(gEntity(mine.b.slug), 'GenRank.com에서 AI 답변 보기')}</p>` : `<p class="mine no"><b>${esc(mine.name)}</b>: GenRank.com ${esc(g.catName)} 순위 100위 안에 없어요. AI에게 "${esc(g.ask)}"라고 물으면 이 이름은 나오지 않을 가능성이 커요. ${ext(gCategory(g.cat), `AI가 대신 꼽는 ${esc(g.word)} 순위 보기`)}</p>`) : ''}
 <section class="sim" aria-labelledby="simh"><h3 id="simh">여기에 이 간판을 단다면</h3><p class="sub">간판(브랜드)을 고르면, 이 동네에 가게를 냈을 때 AI가 보내는 길이 어떻게 바뀌는지 계산해요.</p>
 <div class="simb" role="group" aria-label="간판 고르기">${g.brands.filter((b) => b.rank <= top).slice(0, 6).map((b) => `<button type="button" class="chip" data-b="${esc(b.slug)}">${esc(b.name)} <small>AI ${b.rank}위</small></button>`).join('')}<button type="button" class="chip" data-b="">내 이름(AI 순위 밖)</button></div>

@@ -39,7 +39,7 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
   t = await p.textContent('.check .out'); ok('위치 거부', /허용하지 않았어요/.test(t), t);
   // 8. 내 위치 허용 → 가장 가까운 동
   p = await page({ geolocation: { longitude: d1[4], latitude: d1[5] }, permissions: ['geolocation'] }); await p.goto(`${U}/check/`); await p.click('.locate'); await p.waitForSelector('.res', { timeout: 8000 });
-  t = await p.textContent('.res h2'); ok('내 위치로 찾기', t.includes('역삼1동'), t);
+  t = await p.textContent('.res .rtop'); ok('내 위치로 찾기', t.includes('역삼1동'), t);
   // 9. 카카오 지도 키 없음 → 지도 칸 숨김, 나머지는 그대로
   ok('키 없으면 지도 숨김', await p.$eval('.kwrap', (e) => e.hidden), 'hidden');
   // 10. 카카오 지도 (가짜 SDK) → 가게 핀
