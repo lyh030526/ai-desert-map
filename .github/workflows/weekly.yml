@@ -1,4 +1,4 @@
-# 매일 GenRank.com 새 측정 주를 확인하고, 바뀌었으면 AI 순위를 받아 다시 계산해 GitHub Pages에 올린다.
+# 매일 GenRank.com 새 측정 주를 확인하고, 바뀌었으면 AI 여섯 곳의 답을 받아 GitHub Pages에 올린다.
 name: weekly
 on:
   schedule: [{ cron: '17 1 * * *' }] # 매일 10시 17분(KST)
@@ -14,20 +14,13 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 20 }
       # GenRank는 하루 한 번 예약 실행(또는 직접 실행)에서만 부른다. 코드를 올릴 때는 저장된 데이터로 만든다
-      - name: GenRank.com AI 순위 받기 (키는 저장소 비밀값에만)
-        if: github.event_name != 'push'
-        env: { GENRANK_API_KEY: '${{ secrets.GENRANK_API_KEY }}' }
-        timeout-minutes: 25
-        continue-on-error: true
-        run: node scripts/fetch.mjs --budget 40
-      - name: GenRank.com 지역 답변 받기 (오래된 지역부터 나눠서)
+      # 하루 두 번만 물어 새 측정 주가 나왔는지 보고, 나왔을 때만 전부 받는다
+      - name: GenRank.com 지역 질문 답 받기 (키는 저장소 비밀값에만)
         if: github.event_name != 'push'
         env: { GENRANK_API_KEY: '${{ secrets.GENRANK_API_KEY }}' }
         timeout-minutes: 15
         continue-on-error: true
-        run: node scripts/fetch-region.mjs --budget 60
-      - name: 상가정보와 맞춰 계산
-        run: node scripts/match.mjs && node scripts/region.mjs
+        run: node scripts/fetch.mjs --budget 700
       - name: 사이트 만들기
         env:
           SITE_URL: 'https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}'
@@ -36,19 +29,14 @@ jobs:
       - name: 검사
         env: { GENRANK_API_KEY: '${{ secrets.GENRANK_API_KEY }}' }
         run: npm test
-      - name: 안 되는 상황 브라우저 검사
+      - name: 브라우저 검사 (안 되는 상황, 폭 320~1280)
         run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium && node test/trouble.cjs
-      - name: 공유 그림과 휴대폰 측정 (그 주 숫자로)
-        env:
-          SITE_URL: 'https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}'
-          KAKAO_JS_KEY: '${{ secrets.KAKAO_JS_KEY }}'
-        run: node scripts/og.mjs && node scripts/build.mjs && node test/measure.cjs
       - name: 새 데이터 저장
         if: github.event_name != 'pull_request'
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add data/raw data/result.json data/region.json data/history.json public/og docs/phone.md
-          git diff --cached --quiet || (git commit -m "AI 순위 갱신 $(date -u +%F)" && git pull --rebase origin main && git push)
+          git add data/raw
+          git diff --cached --quiet || (git commit -m "AI 답 갱신 $(date -u +%F)" && git pull --rebase origin main && git push)
       - uses: actions/upload-pages-artifact@v3
         with: { path: dist }
   deploy:

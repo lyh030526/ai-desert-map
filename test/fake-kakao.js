@@ -1,13 +1,24 @@
-// 테스트용 가짜 카카오맵 SDK: 진짜 키 없이 지도 위 길·점·누르기를 확인한다
-(() => { const L = []; let clickF = null;
-window.kakao = { maps: {
-  load: (f) => setTimeout(f, 10),
-  LatLng: function (a, b) { this.a = a; this.b = b; this.getLat = () => a; this.getLng = () => b; },
-  Map: function (el) { el.style.position = 'relative'; el.dataset.fake = '1'; this.el = el; this.setBounds = () => {}; this.relayout = () => {}; this.setZoomable = () => {}; this.addControl = () => {};
-    el.addEventListener('click', (e) => { if (!clickF) return; const r = el.getBoundingClientRect(), c = window.__kc ?? [127.03, 37.5]; clickF({ latLng: new kakao.maps.LatLng(c[1] + (0.5 - (e.clientY - r.top) / r.height) * 0.1, c[0] + ((e.clientX - r.left) / r.width - 0.5) * 0.1) }); }); },
-  ZoomControl: function () {}, ControlPosition: { RIGHT: 1 },
-  event: { addListener: (m, ev, f) => { if (ev === 'click') clickF = f; } },
-  Circle: function () { this.setMap = () => {}; this.getBounds = () => ({}); },
-  Polyline: function () { this.setMap = (m) => { if (m) L.push(this); else L.splice(L.indexOf(this), 1); window.__kl = L.length; }; this.setPath = () => {}; },
-  CustomOverlay: function (o) { this.setMap = (m) => { if (m) m.el.append(o.content); else o.content.remove(); }; },
-} }; })();
+// 검사용 가짜 카카오맵: 진짜 키와 바깥 서버 없이 지도 핀과 '내 위치'를 확인한다
+// window.__near = [경도, 위도] 둘레에 찾는 이름 그대로의 가게가 있다고 답한다
+(() => {
+  let n = 0;
+  const maps = {
+    load: (f) => setTimeout(f, 10),
+    LatLng: function (lat, lng) { Object.assign(this, { lat, lng }); },
+    LatLngBounds: function () { this.extend = () => {}; },
+    Map: function (el) { this.el = el; this.relayout = this.setBounds = this.setCenter = this.setLevel = () => {}; },
+    event: { addListener: () => {} },
+    CustomOverlay: function (o) {
+      this.setMap = (m) => { if (!m) return o.content.remove(); o.content.style.cssText = `position:absolute;left:${60 + (n % 4) * 60}px;top:${70 + (n++ % 4) * 40}px`; m.el.style.position = 'relative'; m.el.append(o.content); };
+    },
+    services: {
+      Places: function () {
+        this.keywordSearch = (name, done) => setTimeout(() => {
+          const [x, y] = window.__near ?? [126.92, 37.55];
+          done([{ place_name: name, category_name: '음식점 카페 미용 네일 스포츠 학원 스터디 세차 세탁', x: x + (name.length % 7) * 0.002, y, place_url: `http://place.map.kakao.com/${name.length}`, road_address_name: '검사로 1' }], 'OK');
+        }, 5);
+      },
+    },
+  };
+  window.kakao = { maps };
+})();

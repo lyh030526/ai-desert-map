@@ -3,11 +3,11 @@
 //   node scripts/stores.mjs <CSV 폴더>
 // 원본: https://www.data.go.kr/data/15083033/fileData.do (공공누리 제1유형, 출처 표시)
 import fs from 'node:fs'; import path from 'node:path'; import readline from 'node:readline'; import zlib from 'node:zlib';
-import { GROUPS } from '../src/groups.mjs';
+import { SECTORS } from './sectors.mjs';
 
 const dir = process.argv[2];
 if (!dir) { console.error('사용법: node scripts/stores.mjs <상가정보 CSV 폴더>'); process.exit(1); }
-const want = new Map(GROUPS.flatMap((g) => g.subs.map((s) => [s, g.key])));
+const want = new Map(SECTORS.flatMap((g) => g.subs.map((s) => [s, g.key])));
 
 // 큰따옴표로 감싼 CSV 한 줄 (필드 안 쉼표 허용)
 function split(line) {
