@@ -221,6 +221,14 @@ form { margin-top: 18px; }
 .said { list-style: none; margin: 10px 0 0; padding: 0; }
 .said li { display: grid; grid-template-columns: 26px 104px 1fr; gap: 8px; align-items: center; min-height: 46px; padding: 6px 0; border-top: 1px solid var(--rule); }
 .fact:has(.split) { display: block; }
+.rare { list-style: none; margin: 14px 0 0; padding: 0; }
+.rare li { padding: 0 0 12px; }
+.rare p { margin: 0 0 4px; }
+.rare span { font-size: 14px; color: var(--sub); }
+.rare .bar { display: flex; align-items: center; gap: 8px; height: 26px; }
+.rare .bar i { height: 100%; }
+.ledger > summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
+.move { min-height: 44px; padding: 0; border: 0; background: none; font-size: 15px; font-weight: 400; text-decoration: underline; text-underline-offset: 4px; }
 .split { margin-top: 14px; columns: 300px; column-gap: 28px; }
 .split details { break-inside: avoid; border-top: 2px solid var(--ink); }
 .split summary { min-height: 48px; padding: 12px 0; font-weight: 700; cursor: pointer; }

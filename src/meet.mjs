@@ -259,7 +259,13 @@ export const dayText = (t) => { const d = new Date(t); return `${d.getMonth() + 
  * starts [{n}], last = {n:지난번 만난 곳, far:[저마다 온 거리], sum:여러 번 합친 값인지}, pick = choose() 결과, stops = 들를 가게 [{name,bits,cat,slug,url?,addr?,at?}], when = '2027-01-09T18:30' 또는 ''
  */
 /** 이 동네에서 각자 AI에게 물었다면: 여섯 AI의 첫 가게가 몇 집으로 갈리는지. area.f = { 업종: [서로 다른 첫 가게, 답한 AI] } */
-export function apart(areas, stops) {
+export function apart(areas, stops, starts = [], pick = null, last = null) {
+  const cafe = stops.find((x) => x.cat === 'k' && x.bits);
+  if (starts.length === 2 && cafe && pick) { // 이 두 사람이 AI가 더 많이 꼽은 카페를 찾아가면 거리 빚이 어떻게 되는지
+    const n = votes(cafe.bits), owe = (far) => Math.abs(far[0] + (last?.far[0] ?? 0) - far[1] - (last?.far[1] ?? 0)), here = owe(pick.far);
+    const [to] = Object.values(areas).filter((a) => !a.sido && votes(a.q.k?.[0]?.[1] ?? 0) > n).map((a) => ({ n: a.n, shop: a.q.k[0], far: starts.map((s) => km(s.at, a.at)) })).sort((a, b) => Math.max(...a.far) - Math.max(...b.far));
+    if (to && owe(to.far) >= here + 2) return `<p class="apart">AI ${votes(to.shop[1])}곳이 꼽은 카페를 찾아 ${esc(to.n)}까지 가면 빚이 <b>${kmText(owe(to.far))}</b>. ${esc(pick.name)}에서는 AI ${n}곳이 꼽은 카페에 가고 빚은 <b>${kmText(here)}</b>예요.</p>`;
+  }
   const [s] = stops.filter((x) => x.bits && areas[x.slug]?.f?.[x.cat]?.[0] > 1).sort((x, y) => areas[y.slug].f[y.cat][0] - areas[x.slug].f[x.cat][0]);
   if (!s) return '';
   const [d, n] = areas[s.slug].f[s.cat];

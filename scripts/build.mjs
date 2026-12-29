@@ -161,7 +161,7 @@ function page({ path, title, description, og = 'og.png', talk = '', h1, lead, ou
   write(`${decodeURI(path)}index.html`, html);
 }
 const firsts = (pick) => pick.shops.map((l) => ({ ...l[0] }));
-const card = (starts, pick, more) => note({ starts, pick, plan: more?.last ? ahead(areas, starts.map((x) => x.at), USUAL, pick, more.last.far) : null, then: more?.last ? null : repay(areas, starts.map((x) => x.at), USUAL, pick), stops: firsts(pick), split: apart(areas, firsts(pick)), week, area: pick.name, ...more });
+const card = (starts, pick, more) => note({ starts, pick, plan: more?.last ? ahead(areas, starts.map((x) => x.at), USUAL, pick, more.last.far) : null, then: more?.last ? null : repay(areas, starts.map((x) => x.at), USUAL, pick), stops: firsts(pick), split: apart(areas, firsts(pick), starts, pick, more?.last), week, area: pick.name, ...more });
 const shopText = (pick) => firsts(pick).map((s) => `${CAT_NAME[s.cat]} ${s.name}(AI ${bits(s.bits)}곳 추천)`).join(', ');
 const ogOf = (slug) => (fs.existsSync(`public/og/${slug}.png`) ? `og/${slug}.png` : 'og.png');
 
@@ -214,6 +214,12 @@ const split6 = ['seoul-jongno', ...allDiffer].find((k) => allDiffer.includes(k))
 const firstAi = mean(Object.values(firstOf).flatMap((f) => f.shops.map((x) => f.votes[x[2]]))).toFixed(1), joinedAi = mean(Object.values(firstOf).map((f) => Math.max(...Object.values(f.votes)))).toFixed(1);
 const tenBar = (d, cls) => `<div class="bar" aria-hidden="true"><i class="${cls}" style="width:${Math.max(1.5, (d / tenShown[0].plain) * 78).toFixed(1)}%"></i><b>${Math.round(d)}km</b></div>`;
 
+// AI 여럿이 꼽은 카페가 있는 동네에서만 만난다면: 기준을 올릴수록 그런 동네가 드물어지고 두 사람이 온 거리의 차이가 커진다
+const rare = [0, 3, 4, 5, 6].map((n) => {
+  const at = n ? withCafe.filter((k) => cafeAi(k) >= n) : metro;
+  return { n, at, owe: at.length ? mean(pairs.map(({ a, b }) => { const [x, y] = [areas[a].at, areas[b].at], to = areas[at.map((k) => [Math.max(km(x, areas[k].at), km(y, areas[k].at)), k]).sort((p, q) => p[0] - q[0])[0][1]].at; return Math.abs(km(x, to) - km(y, to)); })) : 0 };
+}).filter((r) => r.at.length);
+
 // 첫 화면
 const demoStarts = [{ n: '노원역', at: [127.063, 37.656] }, { n: '부천역', at: [126.783, 37.484] }]; // 나, 친구
 const lastAt = { n: '영등포', at: areas['seoul-yeongdeungpo'].at }, demoLast = { n: lastAt.n, far: demoStarts.map((s) => km(s.at, lastAt.at)) };
@@ -234,11 +240,11 @@ page({
   lead: '이번엔 덜 온 친구가 더 오게, 만날 곳을 정해요.',
   out: `${card(demoStarts, demo, { head: `예시: 지난번 ${lastAt.n}, ${demoStarts[+(demoLast.far[1] > demoLast.far[0])].n}이 ${kmText(spread(demoLast.far))} 더 옴`, last: demoLast })}<div class="try" id="try"><a href="${base}/?${esc(new URLSearchParams([...demoStarts.map((x) => ['p', `${x.n}~${x.at.join('~')}`]), ['l', `${lastAt.n}~${lastAt.at.join('~')}`]]))}">이 예시로 해 보기</a><p><b>지난번만 바꿔 보기</b></p><p class="swapto">${lasts.map(([n, to, url]) => `<a href="${url}">${n} <b>${to}</b></a>`).join('')}</p><p>보낸 약속은 두 사람의 거리 장부에 쌓여요. 다음에 열면 누가 갚을 차례인지 먼저 보여요.</p></div>`,
   data: { starts: demoStarts, last: lastAt, demo: true },
-  extra: `<section class="fact"><div><h2>각자 AI에게 물으면<br>${100 - samePct}%는 다른 집</h2>
-<p>친구는 GPT에게, 나는 네이버에게 "카페 추천해 줘"라고 물으면 첫 가게가 같을까요? 전국 ${Object.keys(firstOf).length}개 지역에서 AI를 둘씩 짝지어 ${asked.length.toLocaleString('ko')}번 견주니, 같은 집은 <b>${samePct}%</b>뿐이었어요.</p>
-<p>그래서 SixPick은 여섯 AI의 답을 합쳐서 정해요. AI 하나의 첫 가게는 평균 ${firstAi}곳이, 합쳐서 고른 가게는 ${joinedAi}곳이 추천했어요.</p></div>
-<div><h3>${firstOf[split6].place}에서 AI마다 맨 처음 부른 카페</h3><ul class="said">${firstOf[split6].shops.map(([ai, n]) => `<li>${pin(1 << ai)}<span>${AI_NAME[ai]}</span> <b>${esc(n)}</b></li>`).join('')}</ul>
-<p class="week"><a href="${proof('k', split6)}" target="_blank" rel="noopener">GenRank.com 근거</a> ${weekText(week)} 측정</p><p class="ways"><a class="six" href="${base}/first/">${Object.keys(firstOf).length}개 지역 근거 모두 보기</a> <a class="six" href="${base}/list/">빚을 갚아도 추천은 거의 그대로</a> <a class="six" href="${base}/six/">여섯 AI가 모두 꼽은 가게</a></p></div></section>`,
+  extra: `<section class="fact"><div><h2>AI가 입 모은 카페일수록<br>한 사람이 더 가요</h2>
+<p>여러 AI가 함께 꼽은 카페는 드물어요. 그런 집만 찾아다니면 가운데에서 만나기 어려워요. 수도권 ${metro.length}개 동네를 둘씩 ${pairs.length}번 짝지어, 만날 때마다 생기는 거리 빚을 쟀어요.</p>
+<p>그래서 SixPick은 추천과 거리를 함께 재고, 남은 빚은 다음 약속에서 갚게 해요.</p></div>
+<div><ul class="rare">${rare.map((r) => `<li><p><b>${r.n ? (r.n === 6 ? '여섯 곳이 모두 꼽은 카페' : `AI ${r.n}곳 이상이 꼽은 카페`) : '아무 데나 가운데'}</b> <span>${r.n ? (r.at.length === 1 ? `${areas[r.at[0]].n} 한 곳` : `${r.at.length}개 동네`) : `${metro.length}개 동네`}</span></p><div class="bar"><i class="${r === rare.at(-1) ? 'new' : 'old'}" style="width:${((r.owe / rare.at(-1).owe) * 74).toFixed(1)}%"></i><b>${r.owe.toFixed(1)}km</b></div></li>`).join('')}</ul>
+<p class="week"><a href="${proof('k', rare.at(-1).at[0])}" target="_blank" rel="noopener">GenRank.com 근거</a> ${weekText(week)} 측정, 직선거리</p><p class="ways"><a class="six" href="${base}/first/">각자 AI에게 물으면 ${100 - samePct}%는 다른 집</a> <a class="six" href="${base}/list/">빚을 갚아도 추천은 거의 그대로</a> <a class="six" href="${base}/six/">여섯 AI가 모두 꼽은 가게</a></p></div></section>`,
 });
 
 // 93%의 근거: 지역마다 AI들이 맨 처음 부른 카페를 모두 싣는다. 같은 집끼리 묶어 갈린 집이 많은 순서로
@@ -374,4 +380,5 @@ if (/^[0-9a-f]{32}$/i.test(kakao)) fs.writeFileSync('dist/data/map.json', JSON.s
 fs.writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`);
 fs.writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${site}/${u}</loc><lastmod>${week}</lastmod></url>`).join('\n')}</urlset>\n`);
 fs.writeFileSync('dist/.nojekyll', '');
+console.log(`카페 기준마다 약속 한 번의 빚: ${rare.map((r) => `${r.n}+ ${r.at.length}곳 ${r.owe.toFixed(1)}km`).join(', ')}`);
 console.log(`dist/ 페이지 ${urls.length}개 (짝 ${pairs.length}, 질문 ${questions.length}), 지역 ${Object.keys(areas).length}곳, 쓴 질문 ${used}/${allQuestions}, ${week} 주 | ${popular.slice(0, 5).map(([k, l]) => `${areas[k].n} ${l.length}`).join(', ')} | 거리만 잴 때와 다른 짝 ${moved} | 모두 꼽은 ${everyone.length}/${listed.size}, ${byVotes.join(' ')} | 가게 ${shopCount} | 옆 동네까지 견주면 느는 짝 ${steps.length}, ${kmText(stepKm)}, ${stepFrom.toFixed(1)} → ${stepTo.toFixed(1)} | 열 번 ${tenPlain.toFixed(1)} → ${tenPaid.toFixed(1)}km, 10km 넘는 짝 ${uneven} | 가게당 AI ${aiPlain} → ${aiPaid}, 오는 거리 ${tripPlain} → ${tripPaid} | 두 AI의 첫 카페가 같음 ${samePct}% (${asked.filter(Boolean).length}/${asked.length}), 첫 가게 ${firstAi} → 합치면 ${joinedAi}, 여섯 다 다른 지역 ${allDiffer.length}/${Object.keys(firstOf).length} | 두 번 만날 때 차이 ${plainGap.toFixed(1)} → ${paidGap.toFixed(1)}km | 예시 ${demo.name}`);
