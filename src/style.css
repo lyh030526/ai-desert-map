@@ -14,6 +14,7 @@ h1 em { font-style: normal; color: var(--seal); }
 .iou .no { font-weight: 700; color: var(--sub); }
 .iou h1 { margin: 2px 0 6px; line-height: 1.1; }
 .iou .seal { position: absolute; right: 18px; top: 16px; margin: 0; }
+.iou:has(.pay) .seal { width: 58px; height: 58px; font-size: 17px; right: 12px; top: 12px; }
 .iou .pay { position: relative; width: 100%; min-height: 48px; margin-top: 10px; border: 2px solid var(--ink); background: #fff; }
 .lead { margin: 12px 0 0; color: var(--sub); max-width: 27em; }
 .hi { margin: 16px 0 0; padding: 14px 16px; background: var(--ink); color: #fff; border-radius: 6px; }
