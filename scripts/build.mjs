@@ -2,7 +2,7 @@
 //   SITE_URL=https://lyh030526.github.io/sixpick node scripts/build.mjs
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
-import { AI as AI_NAME, CAT, CAT_NAME, NAMED, USUAL, ahead, repay, field, seal, choose, inside, note, km, votes as bits, proof, pin, esc, josa, kmText, weekText } from '../src/meet.mjs';
+import { AI as AI_NAME, CAT, CAT_NAME, NAMED, USUAL, ahead, apart, repay, field, seal, choose, inside, note, km, votes as bits, proof, pin, esc, josa, kmText, weekText } from '../src/meet.mjs';
 
 const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const site = (process.env.SITE_URL || 'http://localhost:4173').replace(/\/$/, '');
@@ -78,6 +78,10 @@ for (const file of fs.readdirSync('data/raw/region')) {
   used++;
   const city = region.level === 'sido' ? region : byId[region.parent_id];
   const area = (areas[slug] ??= { n: place, s: SHORT[city?.name_ko] ?? '', sido: region.level === 'sido', q: {} });
+  { // 이 동네 이 업종을 각자 AI에게 물었다면 첫 가게가 몇 집으로 갈리는지
+    const first = q.responses.filter((r) => aiOf(r.model_id) >= 0 && r.entities.length).map((r) => sameName([...r.entities].sort((x, y) => x[2] - y[2])[0][1]));
+    (area.f ??= {})[letter[category]] = [new Set(first).size, first.length];
+  }
   total[slug + letter[category]] = ranked.length;
   if (!area.sido) for (const s of ranked) {
     const key = `${slug} ${sameName(s.name)}`, had = listed.get(key);
@@ -157,7 +161,7 @@ function page({ path, title, description, og = 'og.png', talk = '', h1, lead, ou
   write(`${decodeURI(path)}index.html`, html);
 }
 const firsts = (pick) => pick.shops.map((l) => ({ ...l[0] }));
-const card = (starts, pick, more) => note({ starts, pick, plan: more?.last ? ahead(areas, starts.map((x) => x.at), USUAL, pick, more.last.far) : null, then: more?.last ? null : repay(areas, starts.map((x) => x.at), USUAL, pick), stops: firsts(pick), week, area: pick.name, ...more });
+const card = (starts, pick, more) => note({ starts, pick, plan: more?.last ? ahead(areas, starts.map((x) => x.at), USUAL, pick, more.last.far) : null, then: more?.last ? null : repay(areas, starts.map((x) => x.at), USUAL, pick), stops: firsts(pick), split: apart(areas, firsts(pick)), week, area: pick.name, ...more });
 const shopText = (pick) => firsts(pick).map((s) => `${CAT_NAME[s.cat]} ${s.name}(AI ${bits(s.bits)}곳 추천)`).join(', ');
 const ogOf = (slug) => (fs.existsSync(`public/og/${slug}.png`) ? `og/${slug}.png` : 'og.png');
 
@@ -211,7 +215,7 @@ const firstAi = mean(Object.values(firstOf).flatMap((f) => f.shops.map((x) => f.
 const tenBar = (d, cls) => `<div class="bar" aria-hidden="true"><i class="${cls}" style="width:${Math.max(1.5, (d / tenShown[0].plain) * 78).toFixed(1)}%"></i><b>${Math.round(d)}km</b></div>`;
 
 // 첫 화면
-const demoStarts = [{ n: '부천역', at: [126.783, 37.484] }, { n: '노원역', at: [127.063, 37.656] }];
+const demoStarts = [{ n: '노원역', at: [127.063, 37.656] }, { n: '부천역', at: [126.783, 37.484] }]; // 나, 친구
 const lastAt = { n: '영등포', at: areas['seoul-yeongdeungpo'].at }, demoLast = { n: lastAt.n, far: demoStarts.map((s) => km(s.at, lastAt.at)) };
 const owed = Math.round(spread(demoLast.far)); // 첫 화면 제목의 빚은 아래 예시에서 잰 값
 const demo = choose(areas, demoStarts.map((s) => s.at), USUAL, demoLast.far);

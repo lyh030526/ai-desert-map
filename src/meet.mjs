@@ -220,7 +220,7 @@ function tally(starts, pick, last) {
   const cell = (h, i, cls) => { const w = (h.far[i] / top) * 100; return `<i class="${cls}" style="width:${w.toFixed(1)}%">${w > 24 ? `${esc(h.n)} ` : ''}${w > 9 ? n(h.far[i]) : ''}</i>`; };
   const two = starts.length === 2, names = starts.map((s) => s.n), owe = two && debt(names, both), was = two && debt(names, last.far);
   return `<div class="tally"><ul>${starts.map((s, i) => `<li><p><b>${esc(s.n)}</b> <span class="sr">${till} ${n(last.far[i])} + 이번 ${n(pick.far[i])}</span> <b>${n(last.far[i]) + n(pick.far[i])}km</b></p><div class="bar" aria-hidden="true">${old.map((h) => cell(h, i, 'old')).join('')}${cell({ n: pick.name, far: pick.far }, i, 'new')}</div></li>`).join('')}</ul>
-${two && (gap <= 3 ? first >= 1 && gap < first : gap >= 1) ? seal(gap <= 3) : ''}<p class="even">${two ? (gap <= 3 ? (first >= 1 && gap < first ? `${kmText(first)}, 다 갚았어요.` : '서로 빚이 없어요.') : gap < first && owe.from === was.from ? `${kmText(first)} 빚이 ${kmText(gap)}로 줄었어요. 다음에 마저 갚아요.` : `${owe.who} ${kmText(gap)} 빚졌어요. 다음에 갚아요.`) : gap <= 3 ? '합치면 비겼어요.' : `${gap < first ? `${kmText(first)}였던 차이가 ${kmText(gap)}로 줄었어요.` : `${esc(starts[both.indexOf(top)].n)} 쪽이 ${kmText(gap)} 더 온 셈이에요.`} 다음엔 ${esc(starts[both.indexOf(top)].n)} 쪽으로 당길게요.`}</p>${plainly(starts, pick, last)}<p class="straight">직선으로 잰 거리</p></div>`;
+${two && (gap <= 3 ? first >= 1 && gap < first : gap >= 1) ? seal(gap <= 3) : ''}<p class="even">${two ? (gap <= 3 ? (first >= 1 && gap < first ? `${kmText(first)}, 다 갚았어요.` : '서로 빚이 없어요.') : gap < first && owe.from === was.from ? `${kmText(first)} 빚이 ${kmText(gap)}로 줄었어요. 다음에 마저 갚아요.` : `${owe.who} ${kmText(gap)} 빚졌어요. 다음에 갚아요.`) : gap <= 3 ? '합치면 비겼어요.' : `${gap < first ? `${kmText(first)}였던 차이가 ${kmText(gap)}로 줄었어요.` : `${esc(starts[both.indexOf(top)].n)} 쪽이 ${kmText(gap)} 더 온 셈이에요.`} 다음엔 ${esc(starts[both.indexOf(top)].n)} 쪽으로 당길게요.`}</p>${plainly(starts, pick, last)}<p class="straight">직선으로 잰 거리예요. 3km 안이면 갚은 걸로 쳐요.</p></div>`;
 }
 
 /** 여섯 칸 핀: 추천한 AI의 칸만 색을 칠한다 */
@@ -247,7 +247,7 @@ function opening(starts, pick, then) {
   const now = gap < 1 ? (two ? '빚 없이 시작해요.' : '이번엔 똑같이 와요.') : two ? `${owe.who} ${kmText(gap)} 빚져요.` : `이번엔 ${more}${josa(name, '이', '가')} ${kmText(gap)} 더 와요.`;
   const next = then ? `다음에 <b>${esc(then.name)}</b>에서 만나면 ${then.gap <= 3 ? (gap < 1 ? '그대로 빚이 없어요.' : two ? '다 갚아요.' : '비겨요.') : `${two ? '빚' : '차이'}${two ? '이' : '가'} ${kmText(then.gap)}로 줄어요.`}` : gap < 1 ? '' : `다음엔 ${more} 쪽으로 당길게요.`;
   return `<div class="tally first"><ul>${starts.map((s, i) => `<li><p><b>${esc(s.n)}</b> <span class="sr">이번 ${n(pick.far[i])}${then ? ` + 다음 ${n(then.far[i])}` : ''}</span> <b>${n(pick.far[i])}km</b></p><div class="bar" aria-hidden="true">${cell(pick.name, pick.far[i], 'new')}${then ? cell(then.name, then.far[i], 'soon') : ''}</div></li>`).join('')}</ul>
-${two && gap >= 1 ? seal(false) : ''}<p class="even">${now}</p>${next ? `<p class="then">${next}</p>` : ''}<p class="straight">직선으로 잰 거리</p></div>`;
+${two && gap >= 1 ? seal(false) : ''}<p class="even">${now}</p>${next ? `<p class="then">${next}</p>` : ''}<p class="straight">직선으로 잰 거리예요. 3km 안이면 갚은 걸로 쳐요.</p></div>`;
 }
 
 const clock = (t, add) => { if (!t) return ''; const d = new Date(new Date(t).getTime() + add * 60000); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -258,7 +258,14 @@ export const dayText = (t) => { const d = new Date(t); return `${d.getMonth() + 
  * then = repay() 결과(첫 약속일 때 다음에 비길 동네).
  * starts [{n}], last = {n:지난번 만난 곳, far:[저마다 온 거리], sum:여러 번 합친 값인지}, pick = choose() 결과, stops = 들를 가게 [{name,bits,cat,slug,url?,addr?,at?}], when = '2027-01-09T18:30' 또는 ''
  */
-export function note({ starts, pick, stops, when = '', week, head = '', why = '', area, last = null, plan = null, then = null }) {
+/** 이 동네에서 각자 AI에게 물었다면: 여섯 AI의 첫 가게가 몇 집으로 갈리는지. area.f = { 업종: [서로 다른 첫 가게, 답한 AI] } */
+export function apart(areas, stops) {
+  const [s] = stops.filter((x) => x.bits && areas[x.slug]?.f?.[x.cat]?.[0] > 1).sort((x, y) => areas[y.slug].f[y.cat][0] - areas[x.slug].f[x.cat][0]);
+  if (!s) return '';
+  const [d, n] = areas[s.slug].f[s.cat];
+  return `<p class="apart">${esc(areas[s.slug].n)} ${CAT_NAME[s.cat]}, 각자 AI에게 물었다면 첫 가게가 <b>${d === n ? `${n}곳 다 달라요.` : `${d}집으로 갈려요.`}</b> SixPick은 AI ${votes(s.bits)}곳이 함께 추천한 ${esc(s.name)}${josa(s.name, '으로', '로')} 정했어요.</p>`;
+}
+export function note({ starts, pick, stops, when = '', week, head = '', why = '', area, last = null, plan = null, then = null, split = '' }) {
   let clockAt = 0;
   const items = stops.map((s, i) => {
     const before = stops[i - 1], gap = before?.at && s.at ? km(before.at, s.at) : null, at = clockAt;
@@ -270,5 +277,5 @@ export function note({ starts, pick, stops, when = '', week, head = '', why = ''
   }).join('');
   return `<p class="bh">${head || (when ? `${dayText(when)} 약속` : '약속 쪽지')}</p>
 <div class="win"><h2>${esc(pick.name)}에서 만나요</h2>${last ? tally(starts, pick, last) : opening(starts, pick, then)}${why || pick.kept ? `<p class="why">${why || '지난 약속 때 말한 다음 동네예요.'}</p>` : pick.moved || starts.length > 1 ? `<details class="because"${!last && Math.max(...pick.far) > 0.68 * Math.max(...starts.flatMap((a) => starts.map((b) => km(a.at, b.at)))) ? ' open' : ''}><summary>왜 ${esc(pick.name)}${josa(pick.name, '이에요', '예요')}?</summary>${reason(pick, starts, last)}</details>` : reason(pick, starts, last)}</div>
-<ol class="stops">${items}</ol>${last && plan && plan.gap <= Math.max(3, plan.still - 1) ? planned(pick, plan) : ''}<p class="week">AI 추천: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정</p>`;
+<ol class="stops">${items}</ol>${last && plan && plan.gap <= Math.max(3, plan.still - 1) ? planned(pick, plan) : ''}${split}<p class="week">AI 추천: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정</p>`;
 }
