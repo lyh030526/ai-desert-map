@@ -228,6 +228,7 @@ form { margin-top: 18px; }
 .cost.three :is(td, thead th):last-child { padding-right: 8px; }
 .cost.three tbody th { padding-left: 8px; }
 .apart a { display: flex; align-items: center; min-height: 44px; margin-bottom: -10px; font-weight: 700; text-underline-offset: 4px; }
+.back .result { display: none !important; }
 .ledger > summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
 .move { min-height: 44px; padding: 0; border: 0; background: none; font-size: 15px; font-weight: 400; text-decoration: underline; text-underline-offset: 4px; }
 .split { margin-top: 14px; columns: 300px; column-gap: 28px; }

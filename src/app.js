@@ -279,6 +279,7 @@ const link = (invite) => {
   return `${location.origin}${base}/?${q}`;
 };
 function draw() {
+  document.body.classList.remove('back');
   const { pick, stops, area, week } = now;
   fold(false);
   $('#out').innerHTML = `${note({ starts: now.people, pick, stops, when: now.quiet === 'demo' ? '' : when(), head: now.quiet === 'demo' ? $('#out .bh').textContent : '', week, area: area.n, last: now.back, plan: now.plan, then: now.then, split: apart(now.areas, stops, now.people, pick, now.back) })}${now.quiet === 'demo' ? $('#try')?.outerHTML ?? '' : `<div class="sendbar"><p class="done" id="done" role="status"></p><button type="button" class="main" data-act="send">친구에게 보내기</button></div><div class="acts"><button type="button" data-act="pic">거리 차용증</button><button type="button" data-act="cal">달력에 넣기</button>${turns() > 1 ? '<button type="button" data-act="next">다른 가게로</button>' : ''}</div><div class="snap" id="snap"></div>`}`;
@@ -358,6 +359,7 @@ function past() {
   books = [];
   for (const m of store.get('met') ?? []) if (m.far && !books.some((b) => b.key === m.people.map((p) => p.n).sort().join())) books.push({ key: m.people.map((p) => p.n).sort().join(), who: m.people, ...ledger(m.people) });
   $('#past').hidden = !books.length;
+  document.body.classList.toggle('back', !!books.length && (!now || now.quiet === 'demo')); // 장부가 있는 사람에게는 예시를 숨긴다
   mine1();
   $('#past').innerHTML = `<details class="ledger"${now ? ' open' : ''}><summary><b>거리 장부</b> ${books.length === 1 ? `${books[0].hist.length}번 만남` : `친구 ${books.length}팀`}</summary>${books.slice(0, 3).map((b, k) => {
     const top = Math.max(...b.far), gap = top - Math.min(...b.far), day = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
@@ -555,7 +557,7 @@ function open() {
   // 짝 페이지는 그 두 곳으로 채우고, 첫 화면은 예시 약속에 지도만 붙인다
   const page = JSON.parse($('#page').textContent);
   if (!page.starts || asked) return;
-  if (page.demo) return go(null, 'demo', page.starts, page.last);
+  if (page.demo) return books.length ? undefined : go(null, 'demo', page.starts, page.last);
   people = page.starts;
   rows();
   go(null, 'page');
