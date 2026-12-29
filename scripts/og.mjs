@@ -21,10 +21,15 @@ const shot = async (file, h, p) => {
   await page.waitForTimeout(60);
   await page.screenshot({ path: `public/${file}.png` });
 };
-await shot('og', '너 나한테 10km 빚졌어', '거리를 갚는 약속');
-await page.waitForTimeout(800);
-await shot('og', '너 나한테 10km 빚졌어', '덜 온 친구가 더 오는 약속 장소');
+// 첫 화면의 공유 그림은 거리 차용증 한 장
+const home = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+await home.setContent(`<!DOCTYPE html><meta charset="utf-8"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Black+Han+Sans&family=Noto+Sans+KR:wght@700&display=swap"><style>*{margin:0;box-sizing:border-box}body{width:1200px;height:630px;padding:44px;background:#dfe5ea;color:#16181d;font:700 36px/1.4 'Noto Sans KR'}
+div{position:relative;height:542px;padding:46px 60px;background:#fff;border:7px solid #16181d}div::before{content:'';position:absolute;inset:11px;border:3px solid #16181d}h1{font:400 142px/1.12 'Black Han Sans';margin:14px 0 26px}em{font-style:normal;color:#d3261c}
+i{position:absolute;right:64px;top:58px;width:200px;height:200px;border:12px solid;border-radius:50%;display:grid;place-content:center;font:400 66px/1 'Black Han Sans';transform:rotate(-11deg)}b{position:absolute;right:64px;bottom:44px;font:400 48px/1 'Black Han Sans'}</style><div><p>거리 차용증</p><h1>너 나한테<br><em>10km</em> 빚졌어</h1><p>갚는 방법: 다음엔 더 오기</p><i>외상</i><b>SixPick</b></div>`, { waitUntil: 'networkidle' });
+await home.evaluate(() => document.fonts.ready);
+await home.screenshot({ path: 'public/og.png' });
 for (const [c, h] of [['n', '네일 받고 만나요'], ['h', '머리 하고 만나요'], ['g', '운동하고 만나요'], ['s', '같이 공부해요']]) await shot(`og/cat-${c}`, h, '동네마다 AI 여섯 곳이 많이 추천한 곳');
+await page.waitForTimeout(800);
 await shot('og/six', '여섯 AI가 모두 꼽은 가게', '12,000곳 넘는 추천 가게 중에서');
 await shot('og/list', '너와 나, 어디서 만나?', '수도권 두 동네 990쌍의 만날 곳');
 if (process.argv[2] === 'main') { await browser.close(); process.exit(); }

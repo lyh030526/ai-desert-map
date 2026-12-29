@@ -157,7 +157,7 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
       for (const url of ['/', '/?p=분당~127.11~37.38&p=도봉~127.04~37.66', '/six/', '/meet/gg-bundang--gg-ilsan/', '/q/places-cafes--jinju/', '/list/']) {
         const p = await open({ map: 'fake', url, todo: false, viewport: { width, height: 800 } });
         if (!/\/(q|six|list)\//.test(url)) await p.waitForSelector('.pin.start');
-        if (width === 390 && url === '/') { const top = await p.evaluate(() => Math.round(document.querySelector('#out').getBoundingClientRect().top + scrollY)); ok('휴대폰 첫 화면(844px)에서 약속이 보이기 시작', top < 690, `${top}px`); const even = await p.evaluate(() => Math.round(document.querySelector('.even').getBoundingClientRect().bottom + scrollY)); ok('휴대폰 첫 화면(844px)에서 거리 셈까지 보임', even < 844, `${even}px`); }
+        if (width === 390 && url === '/') { const top = await p.evaluate(() => Math.round(document.querySelector('#out').getBoundingClientRect().top + scrollY)); ok('휴대폰 첫 화면(844px)에서 약속이 보이기 시작', top < 690, `${top}px`); const even = await p.evaluate(() => Math.round(document.querySelector('.tally ul').getBoundingClientRect().bottom + scrollY)); ok('휴대폰 첫 화면(844px)에서 두 사람의 거리 막대까지 보임', even < 844, `${even}px`); }
         if (!/\/(six|list)\//.test(url)) for (const f of ['todo', 'when']) if (await p.isVisible('#tune')) await p.click(`[data-fold=${f}]`);
         const m = await p.evaluate(() => {
           const seen = (e) => { const r = e.getBoundingClientRect(); return r.width > 1 && r.height > 1 && getComputedStyle(e).visibility !== 'hidden'; };
