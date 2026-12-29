@@ -1,5 +1,5 @@
 // 화면 조작: 출발지 고르기, 카카오 지도, 친구에게 보내기, 달력, 지난 약속
-import { past4, dayText, ITEMS, FOODS, USUAL, item, aiShops, ahead, repay, promised, field, choose, note, km, kmText, gapText, votes, pin, esc, josa } from './meet.mjs';
+import { past4, dayText, ITEMS, FOODS, USUAL, item, aiShops, ahead, repay, promised, field, debt, choose, note, km, kmText, gapText, votes, pin, esc, josa } from './meet.mjs';
 
 const $ = (s) => document.querySelector(s);
 const base = document.documentElement.dataset.base;
@@ -281,7 +281,7 @@ const link = (invite) => {
 function draw() {
   const { pick, stops, area, week } = now;
   fold(false);
-  $('#out').innerHTML = `${note({ starts: now.people, pick, stops, when: now.quiet === 'demo' ? '' : when(), head: now.quiet === 'demo' ? $('#out .bh').textContent : '', week, area: area.n, last: now.back, plan: now.plan, then: now.then })}${now.quiet === 'demo' ? $('#try')?.outerHTML ?? '' : `<div class="sendbar"><p class="done" id="done" role="status"></p><button type="button" class="main" data-act="send">친구에게 보내기</button></div><div class="acts"><button type="button" data-act="pic">거리 그림</button><button type="button" data-act="cal">달력에 넣기</button>${turns() > 1 ? '<button type="button" data-act="next">다른 가게로</button>' : ''}</div><div class="snap" id="snap"></div>`}`;
+  $('#out').innerHTML = `${note({ starts: now.people, pick, stops, when: now.quiet === 'demo' ? '' : when(), head: now.quiet === 'demo' ? $('#out .bh').textContent : '', week, area: area.n, last: now.back, plan: now.plan, then: now.then })}${now.quiet === 'demo' ? $('#try')?.outerHTML ?? '' : `<div class="sendbar"><p class="done" id="done" role="status"></p><button type="button" class="main" data-act="send">친구에게 보내기</button></div><div class="acts"><button type="button" data-act="pic">거리 차용증</button><button type="button" data-act="cal">달력에 넣기</button>${turns() > 1 ? '<button type="button" data-act="next">다른 가게로</button>' : ''}</div><div class="snap" id="snap"></div>`}`;
   if (!now.quiet) fold(true);
   if (!now.quiet) history.replaceState(null, '', link());
   if (!calm && !now.quiet) $('#out').animate([{ transform: 'translateY(14px)', opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-out' });
@@ -298,13 +298,16 @@ async function send(url, text) {
 async function picture(title, who, hist, box) {
   const W = 1080, H = 460 + who.length * 170 + 170, c = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = c.getContext('2d');
   const sum = who.map((_, i) => hist.reduce((x, h) => x + h.far[i], 0)), top = Math.max(...sum, 1), gap = top - Math.min(...sum), n = (d) => Math.round(d);
-  const end = gap <= 3 ? '우리 지금 비겼어' : `${who[sum.indexOf(top)].n}, ${kmText(gap)} 더 왔어`, all = title + end + 'SixPick' + who.map((p) => p.n).join('') + hist.map((h) => h.n).join('');
+  const two = who.length === 2, owe = two && debt(who.map((p) => p.n), sum), even = gap < 1 || (gap <= 3 && hist.length > 1); // 화면의 셈과 같은 기준
+  const end = two ? (even ? '서로 빚 없음' : `${kmText(gap)} 빚졌음`) : even ? '우리 지금 비겼어' : `${who[sum.indexOf(top)].n}, ${kmText(gap)} 더 왔어`;
+  if (two) title = even ? `거리 완납증 · ${title}` : `거리 차용증 · ${owe.from}${josa(owe.from, '은', '는')} ${owe.to}에게`;
+  const all = title + end + 'SixPick' + who.map((p) => p.n).join('') + hist.map((h) => h.n).join('');
   await Promise.all(["90px 'Black Han Sans'", "700 40px 'Noto Sans KR'"].map((f) => document.fonts.load(f, all).catch(() => {})));
   const text = (t, x, y, font, color = '#16181d', right = false, max = 900) => { g.font = font; g.fillStyle = color; g.textAlign = right ? 'right' : 'left'; g.fillText(t, x, y, max); };
   g.fillStyle = '#dfe5ea'; g.fillRect(0, 0, W, H);
   g.fillStyle = '#fff'; g.fillRect(50, 50, W - 100, H - 170); g.lineWidth = 6; g.strokeStyle = '#16181d'; g.strokeRect(50, 50, W - 100, H - 170);
   text(title, 100, 150, "700 42px 'Noto Sans KR'", '#565c66', false, 880);
-  text(end, 100, 270, "96px 'Black Han Sans'", '#16181d', false, 880);
+  text(end, 100, 270, "96px 'Black Han Sans'", '#16181d', false, two ? 660 : 880);
   who.forEach((p, i) => {
     const y = 370 + i * 170;
     text(p.n, 100, y, "700 42px 'Noto Sans KR'"); text(`${n(sum[i])}km`, W - 100, y, "700 42px 'Noto Sans KR'", '#16181d', true);
@@ -317,7 +320,12 @@ async function picture(title, who, hist, box) {
       x += w;
     });
   });
-  text('이번엔 누가 덜 올까?', 100, H - 170, "700 38px 'Noto Sans KR'", '#565c66');
+  // 도장
+  if (two) {
+    g.save(); g.translate(W - 190, 235); g.rotate(-0.2); g.strokeStyle = g.fillStyle = even ? '#d3261c' : '#16181d'; g.lineWidth = 9; g.beginPath(); g.arc(0, 0, 88, 0, 7); g.stroke();
+    g.textAlign = 'center'; g.font = "54px 'Black Han Sans'"; if (even) { g.fillText('다', 0, -6); g.fillText('갚음', 0, 48); } else g.fillText('외상', 0, 19); g.restore();
+  }
+  text(two ? (even ? '다음 약속도 가운데에서' : '갚는 방법: 다음엔 더 오기') : '이번엔 누가 덜 올까?', 100, H - 170, "700 38px 'Noto Sans KR'", '#565c66');
   text('SixPick', 54, H - 45, "50px 'Black Han Sans'"); text(document.querySelector('link[rel=canonical]').href.replace(/^https?:\/\//, '').split('/').slice(0, 2).join('/'), W - 54, H - 48, "700 32px 'Noto Sans KR'", '#565c66', true);
   const blob = await new Promise((r) => c.toBlob(r, 'image/png')), file = new File([blob], 'sixpick.png', { type: 'image/png' }), url = URL.createObjectURL(blob);
   box.innerHTML = `<img class="card" src="${url}" width="${W}" height="${H}" alt="${esc(`${title}. ${end}. ${who.map((p, i) => `${p.n} ${n(sum[i])}km`).join(', ')}`)}">`;
@@ -342,7 +350,7 @@ function past() {
   $('#past').hidden = !books.length;
   $('#past').innerHTML = `<h2>거리 장부</h2>${books.slice(0, 3).map((b, k) => {
     const top = Math.max(...b.far), gap = top - Math.min(...b.far), day = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
-    return `<div class="book"><p><b>${b.who.map((p) => esc(p.n)).join(' · ')}</b> ${b.hist.length}번. ${gap <= 3 ? '지금 비겼어요.' : `${esc(b.who[b.far.indexOf(top)].n)} 쪽이 <b>${kmText(gap)}</b> 더 왔어요.`}</p><div class="two"><button type="button" class="main" data-next="${k}">다음 약속 잡기</button><button type="button" data-pic="${k}">그림 보내기</button></div><div class="shot"></div><details><summary>만난 곳 ${b.met.length}번 보기</summary><ul>${b.met.map((m) => `<li><a href="${esc(m.url)}">${m.t ? day(m.t) : ''} ${esc(m.area)} <span>${m.far.map((d) => Math.round(d)).join(' · ')}km</span></a><button type="button" data-undo="${esc(m.url)}">안 만났어요</button></li>`).join('')}</ul></details></div>`;
+    return `<div class="book"><p><b>${b.who.map((p) => esc(p.n)).join(' · ')}</b> ${b.hist.length}번. ${gap < 1 || (gap <= 3 && b.hist.length > 1) ? '지금 서로 빚이 없어요.' : b.who.length === 2 ? `${debt(b.who.map((p) => p.n), b.far).who} <b>${kmText(gap)}</b> 빚졌어요.` : `${esc(b.who[b.far.indexOf(top)].n)} 쪽이 <b>${kmText(gap)}</b> 더 왔어요.`}</p><div class="two"><button type="button" class="main" data-next="${k}">다음 약속 잡기</button><button type="button" data-pic="${k}">차용증 보내기</button></div><div class="shot"></div><details><summary>만난 곳 ${b.met.length}번 보기</summary><ul>${b.met.map((m) => `<li><a href="${esc(m.url)}">${m.t ? day(m.t) : ''} ${esc(m.area)} <span>${m.far.map((d) => Math.round(d)).join(' · ')}km</span></a><button type="button" data-undo="${esc(m.url)}">안 만났어요</button></li>`).join('')}</ul></details></div>`;
   }).join('')}`;
 }
 function calendar() {

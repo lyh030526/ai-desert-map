@@ -56,7 +56,7 @@ test('첫 약속마다 다음에 비길 곳이 이번과 다르고, 막대의 �
     assert.notEqual(then[1], h.match(/<h2>(.+?)에서 만나요<\/h2>/)[1], f);
     const both = [...h.matchAll(/이번 (\d+) \+ 다음 (\d+)/g)].map((m) => +m[1] + +m[2]), first = [...h.matchAll(/이번 (\d+) \+ 다음/g)].map((m) => +m[1]);
     const gap = Math.abs(both[0] - both[1]);
-    if (/비겨요/.test(then[2])) assert.ok(gap <= 5, `${f} ${both}`); else assert.ok(gap <= Math.abs(first[0] - first[1]) + 2, `${f} ${both}`); // 반올림한 숫자 네 개라 2km까지 어긋난다
+    if (/갚아요|빚이 없어요/.test(then[2])) assert.ok(gap <= 5, `${f} ${both}`); else assert.ok(gap <= Math.abs(first[0] - first[1]) + 2, `${f} ${both}`); // 반올림한 숫자 네 개라 2km까지 어긋난다
   }
   assert.ok(seen > 700, `${seen}쪽`);
 });

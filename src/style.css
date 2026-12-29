@@ -7,6 +7,7 @@ h2 { font: 400 26px/1.25 var(--big); margin: 0; }
 .name { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font: 400 24px/1 var(--big); text-decoration: none; }
 .hand { width: 28px; height: 36px; }
 h1 { font: 400 clamp(38px, 11.5vw, 64px)/1.14 var(--big); margin: 0; }
+h1 em { font-style: normal; color: var(--seal); }
 .lead { margin: 12px 0 0; color: var(--sub); max-width: 27em; }
 .hi { margin: 16px 0 0; padding: 14px 16px; background: var(--ink); color: #fff; border-radius: 6px; }
 
@@ -104,7 +105,9 @@ form { margin-top: 18px; }
 .bar .new { background: var(--ink); color: #fff; }
 .bar .soon { border: 2px dashed #7d8692; border-left: 0; border-radius: 0 10px 10px 0; line-height: 42px; color: var(--sub); }
 .even { margin: 16px 0 0; font: 400 clamp(21px, 6.2vw, 32px)/1.25 var(--big); text-wrap: balance; }
-.then { margin: 4px 0 0; font-size: 17px; }
+.seal { float: right; display: grid; place-content: center; width: 76px; height: 76px; margin: 12px 0 0 10px; border: 4px solid; border-radius: 50%; font: 400 23px/1.02 var(--big); text-align: center; transform: rotate(-11deg); }
+.seal.paid { color: var(--seal); }
+.then { margin: 4px 0 0; }
 .because summary { min-height: 44px; padding: 10px 0 0; font-weight: 700; cursor: pointer; }
 .because .why { margin-top: 4px; }
 .else { margin: 4px 0 0; }
@@ -128,6 +131,10 @@ form { margin-top: 18px; }
 .what time { color: var(--ink); }
 .stop h3 { margin: 0 0 2px; font: 400 25px/1.25 var(--big); }
 .by { font-size: 15px; }
+.by summary { display: flex; align-items: center; min-height: 44px; font-weight: 700; cursor: pointer; }
+.by summary::after { content: ''; width: 7px; height: 7px; margin: -4px 0 0 9px; border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
+.by summary::-webkit-details-marker { display: none; }
+.by[open] summary::after { transform: rotate(225deg); margin-top: 4px; }
 .addr { font-size: 14px; color: var(--sub); }
 .links { display: flex; flex-wrap: wrap; gap: 0 18px; }
 .links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 700; text-underline-offset: 4px; }
@@ -138,7 +145,7 @@ form { margin-top: 18px; }
 .acts { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 14px; }
 .snap:not(:empty) { padding: 0 16px 14px; font-size: 15px; font-weight: 700; }
 .ballot .past { margin: 0; border: 0; border-top: 2px solid var(--ink); }
-.acts button { flex: 1; min-height: 50px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; white-space: nowrap; }
+.acts button { flex: 1 1 auto; min-height: 50px; padding: 0 6px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; white-space: nowrap; }
 .sendbar .done { margin: 0; padding: 0 0 8px; font-size: 15px; font-weight: 700; }
 .done:empty { display: none !important; }
 
@@ -178,6 +185,13 @@ form { margin-top: 18px; }
 .at span { margin-right: 8px; }
 .ways { display: flex; flex-wrap: wrap; gap: 0 20px; }
 .fact .at { margin: 0; font-size: 14px; color: var(--sub); }
+.fact .cap { margin: 0 0 6px; font: 700 16px/1.4 var(--body); }
+.agree { list-style: none; margin: 0; padding: 0; }
+.agree li { display: grid; grid-template-columns: 34px 1fr; gap: 12px; padding: 8px 0; border-top: 1px solid var(--rule); }
+.agree i { font-style: normal; }
+.agree i svg { display: block; width: 34px; height: 43px; }
+.agree p { margin: 0; display: flex; flex-wrap: wrap; gap: 0 14px; }
+.agree a { display: inline-flex; align-items: center; min-height: 44px; min-width: 32px; font-weight: 700; text-underline-offset: 4px; }
 .swap { width: 100%; max-width: 34em; margin-top: 12px; border-collapse: collapse; }
 .swap th { padding: 6px 0; text-align: left; font-size: 13px; font-weight: 400; color: var(--sub); }
 .swap td { padding: 2px 0; border-top: 1px solid var(--rule); }

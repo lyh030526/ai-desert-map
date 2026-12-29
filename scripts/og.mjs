@@ -21,9 +21,9 @@ const shot = async (file, h, p) => {
   await page.waitForTimeout(60);
   await page.screenshot({ path: `public/${file}.png` });
 };
-await shot('og', '이번엔 네가 덜 와', '우리 어디서 만나?');
+await shot('og', '너 나한테 10km 빚졌어', '거리를 갚는 약속');
 await page.waitForTimeout(800);
-await shot('og', '이번엔 네가 덜 와', '지난번에 온 거리까지 셈하는 약속 장소');
+await shot('og', '너 나한테 10km 빚졌어', '덜 온 친구가 더 오는 약속 장소');
 for (const [c, h] of [['n', '네일 받고 만나요'], ['h', '머리 하고 만나요'], ['g', '운동하고 만나요'], ['s', '같이 공부해요']]) await shot(`og/cat-${c}`, h, '동네마다 AI 여섯 곳이 많이 추천한 곳');
 await shot('og/six', '여섯 AI가 모두 꼽은 가게', '12,000곳 넘는 추천 가게 중에서');
 await shot('og/list', '너와 나, 어디서 만나?', '수도권 두 동네 990쌍의 만날 곳');
