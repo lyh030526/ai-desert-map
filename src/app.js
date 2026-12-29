@@ -3,10 +3,12 @@ import { past4, dayText, ITEMS, FOODS, USUAL, item, aiShops, ahead, choose, note
 
 const $ = (s) => document.querySelector(s);
 const base = document.documentElement.dataset.base;
-const get = (file) => fetch(`${base}/data/${file}`).then((r) => { if (!r.ok) throw Error(file); return r.json(); });
+const get = (file) => fetch(`${base}/data/${file}`, { signal: AbortSignal.timeout?.(15000) }).then((r) => { if (!r.ok) throw Error(file); return r.json(); });
 const store = { get(k) { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* 저장이 막힌 브라우저 */ } } };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const say = (t) => { $('#msg').textContent = t; };
+/** 찾는 중(busy)·느림(slow)·결과 없음(none)·자료 오류(down)·지도 오류(map) 안내. 문구는 page.html의 #says에 있다 */
+const tell = (state) => say($(`#says [data-state=${state}]`).textContent);
 
 // ---- 자료: 처음 필요할 때 한 번만 받는다 ----
 let dataP;
@@ -197,9 +199,17 @@ async function fill(row, items, pick, turn, wish) {
 }
 
 let now = null, run = 0; // now = {pick, list, k, area, week}
+let slow = 0;
 async function go(wish, quiet, who = people, prev = null) {
+  if (quiet) return decide(wish, quiet, who, prev);
+  clearTimeout(slow);
+  tell('busy');
+  const timer = slow = setTimeout(() => tell('slow'), 4000);
+  try { return await decide(wish, quiet, who, prev); } finally { clearTimeout(timer); }
+}
+async function decide(wish, quiet, who, prev) {
   const my = ++run;
-  try { await load(); } catch { return say('자료를 불러오지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.'); }
+  try { await load(); } catch { return tell('down'); }
   // 고르지 않고 적기만 한 출발지도 버튼 한 번에 모두 찾는다
   for (const [i, p] of who.entries()) {
     if (p.at) continue;
@@ -226,10 +236,9 @@ async function go(wish, quiet, who = people, prev = null) {
   }
   const back = travelled(quiet ? prev : last, ready);
   $('#go').setAttribute('aria-busy', 'true');
-  if (!quiet) say('가운데 동네와 걸어갈 만한 가게를 찾고 있어요');
   try {
     const { areas, week } = await load(), pick = choose(areas, ready.map((p) => p.at), quiet ? USUAL : course, back?.far);
-    if (!pick) return say('이 조건으로 만날 곳을 찾지 못했어요. 다른 것을 골라 보세요.');
+    if (!pick) return tell('none');
     const area = areas[pick.slug], items = (quiet ? USUAL : course).map(item), list = await courses(pick.slug, area, items);
     if (my !== run) return;
     if (wish?.length) { const w = list.findIndex((c) => c.every((s, i) => !s || s.name === wish[i])); if (w > 0) list.unshift(...list.splice(w, 1)); }
@@ -240,7 +249,7 @@ async function go(wish, quiet, who = people, prev = null) {
     draw();
     if (!quiet && innerWidth < 900) $('#out').scrollIntoView({ behavior: calm ? 'auto' : 'smooth' });
   } catch {
-    say('자료를 불러오지 못했어요. 인터넷을 확인하고 다시 눌러 주세요.');
+    tell('down');
   } finally { if (my === run) $('#go').removeAttribute('aria-busy'); }
 }
 const when = () => $('#when').value;
@@ -257,7 +266,7 @@ const link = (invite) => {
 };
 function draw() {
   const { pick, stops, area, week } = now;
-  $('#out').innerHTML = `${note({ starts: now.people, pick, stops, when: now.quiet === 'demo' ? '' : when(), head: now.quiet === 'demo' ? $('#out .bh').textContent : '', week, area: area.n, last: now.back, plan: now.plan })}${now.quiet === 'demo' ? '' : `<div class="acts"><button type="button" class="main" data-act="send">친구에게 보내기</button><button type="button" data-act="pic">거리 그림</button><button type="button" data-act="cal">달력에 넣기</button>${turns() > 1 ? '<button type="button" data-act="next">다른 가게로</button>' : ''}</div><p class="done" id="done" role="status"></p>`}`;
+  $('#out').innerHTML = `${note({ starts: now.people, pick, stops, when: now.quiet === 'demo' ? '' : when(), head: now.quiet === 'demo' ? $('#out .bh').textContent : '', week, area: area.n, last: now.back, plan: now.plan })}${now.quiet === 'demo' ? $('#try')?.outerHTML ?? '' : `<div class="acts"><button type="button" class="main" data-act="send">친구에게 보내기</button><button type="button" data-act="pic">거리 그림</button><button type="button" data-act="cal">달력에 넣기</button>${turns() > 1 ? '<button type="button" data-act="next">다른 가게로</button>' : ''}</div><p class="done" id="done" role="status"></p>`}`;
   if (!now.quiet) history.replaceState(null, '', link());
   if (!calm && !now.quiet) $('#out').animate([{ transform: 'translateY(14px)', opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-out' });
   paint(stops);
@@ -386,7 +395,7 @@ async function walkway(K, stops) {
 const measured = (stops, way) => { if (way && now.stops === stops) document.querySelectorAll('#out .gap').forEach((g, i) => { g.textContent = gapText(0, way.legs[i]); }); };
 async function paint(stops) {
   let K;
-  try { K = await kakao(); } catch { if (!now.quiet && !$('#msg').textContent) say('지도를 열지 못했어요. 정한 약속은 그대로 볼 수 있어요.'); return; }
+  try { K = await kakao(); } catch { if (!now.quiet && !$('#msg').textContent) tell('map'); return; }
   if (!stops.some((s) => s.at)) view = 'way';
   $('#where').hidden = false;
   const LL = (p) => new K.LatLng(p[1], p[0]), B = new K.LatLngBounds();
