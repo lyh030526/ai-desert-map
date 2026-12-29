@@ -76,6 +76,10 @@ form { margin-top: 18px; }
 .try { padding: 14px 18px 16px; border-top: 1px solid var(--rule); }
 .try a { display: flex; align-items: center; justify-content: center; min-height: 48px; border: 2px solid var(--ink); border-radius: 6px; font-weight: 700; text-decoration: none; }
 .try p { margin: 10px 0 0; font-size: 15px; }
+.try .swapto { display: flex; margin-top: 6px; border-block: 1px solid var(--rule); }
+.try .swapto a { flex: 1; flex-direction: column; justify-content: center; align-items: flex-start; min-height: 60px; padding: 6px 0 6px 10px; border: 0; border-left: 1px solid var(--rule); border-radius: 0; font-size: 14px; font-weight: 400; }
+.try .swapto a:first-child { padding-left: 0; border-left: 0; }
+.swapto b { font: 400 20px/1.2 var(--big); }
 .past { margin-top: 16px; padding: 12px 14px 4px; background: #fff; border: 2px solid var(--ink); }
 .past h2 { font-size: 21px; }
 .past ul, .pairs ul { list-style: none; margin: 6px 0 0; padding: 0; }
@@ -210,6 +214,13 @@ form { margin-top: 18px; }
 .all6 span { font-size: 14px; color: var(--sub); }
 .all6 li .why6 { flex: 0 0 44px; justify-content: flex-end; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
 .six { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-underline-offset: 4px; }
+.cost { width: 100%; max-width: 34em; margin-top: 16px; border-collapse: collapse; text-align: right; }
+.cost th { font-weight: 400; font-size: 14px; color: var(--sub); }
+.cost tbody th { text-align: left; font-size: 15px; color: var(--ink); }
+.cost :is(td, thead th) { padding-left: 14px; }
+.cost tbody :is(th, td) { padding-block: 11px; border-top: 1px solid var(--rule); }
+.cost tbody td { font: 400 20px/1.2 var(--big); white-space: nowrap; color: var(--sub); }
+.cost tbody b { font-weight: 400; color: var(--ink); }
 .fact h3 { margin: 26px 0 0; font: 400 22px/1.3 var(--big); }
 figure { margin: 0; }
 figcaption { font-size: 13px; color: var(--sub); }
