@@ -206,13 +206,13 @@ page({
   description: '지난번에 더 멀리 온 친구가 이번엔 덜 오게, 지금까지 온 거리를 셈해서 만날 동네를 정해 줘요. AI 여섯 곳이 많이 추천한 밥집과 카페, 걸어 다닐 코스까지 한 장으로 보내세요.',
   h1: `너 나한테<br><em>${owed}km</em> 빚졌어`,
   iou: `${demoStarts[+(demoLast.far[1] < demoLast.far[0])].n}은 ${demoStarts[+(demoLast.far[1] > demoLast.far[0])].n}에게. 이번엔 ${demo.name}에서 갚아요.`,
-  lead: '덜 온 친구가 더 오는 약속 장소를 정해요.',
+  lead: '이번엔 덜 온 친구가 더 오게, 만날 곳을 정해요.',
   out: `${card(demoStarts, demo, { head: `예시: 지난번 ${lastAt.n}, ${demoStarts[+(demoLast.far[1] > demoLast.far[0])].n}이 ${kmText(spread(demoLast.far))} 더 옴`, last: demoLast })}<div class="try" id="try"><a href="${base}/?${esc(new URLSearchParams([...demoStarts.map((x) => ['p', `${x.n}~${x.at.join('~')}`]), ['l', `${lastAt.n}~${lastAt.at.join('~')}`]]))}">이 예시로 해 보기</a><p><b>거리 장부 예시</b> ${demoStarts.map((x) => x.n).join(' · ')} 2번. 지금 서로 빚이 없어요.</p><p>약속을 보내면 두 사람의 장부에 이렇게 적혀요. 다음에 열면 누가 갚을 차례인지 먼저 보여요.</p></div>`,
   data: { starts: demoStarts, last: lastAt, demo: true },
   extra: `<section class="fact"><div>${cafe6.length && !seoulTop6 ? `<h2>여섯 AI가 다 꼽은 카페<br>서울엔 없어요</h2>
 <p>"카페 추천해 줘"라고 동네마다 여섯 AI에게 똑같이 물었어요. 서울 ${seoulCafe.length}개 동네는 1위 카페도 많아야 AI <b>${seoulBest}곳</b>이 불렀어요. ${cafe6.map((k) => areas[k].n).slice(0, 4).join(', ')}에는 여섯 곳이 다 부른 카페가 있어요.</p>` : `<h2>여섯 AI가 다 꼽은 카페<br>${allCafe.length}개 동네 중 ${cafe6.length}곳</h2>
 <p>"카페 추천해 줘"라고 동네마다 여섯 AI에게 똑같이 물었어요. 대부분은 AI마다 다른 카페를 불렀어요.</p>`}
-<p>AI 하나에게만 물으면 갈 곳이 AI마다 달라져요. 그래서 핀에 추천한 AI 수만큼 칸을 칠해요.</p>
+<p>AI 하나에게만 물으면 갈 곳이 AI마다 달라져요. 그래서 핀에 추천한 AI 수만큼 칸을 칠하고, 두 곳 이하면 의견이 갈린다고 알려 드려요.</p>
 <p class="ways"><a class="six" href="${base}/six/">여섯 AI가 모두 꼽은 가게</a> <a class="six" href="${base}/list/">늘 가운데면 열 번에 ${Math.round(tenPlain)}km 빚</a></p></div><div><ul class="all6">${[...cafe6.slice(0, 4), ...seoulLow].map((k) => `<li><a href="${proof('k', k)}" target="_blank" rel="noopener"><i>${pin(areas[k].q.k[0][1])}</i><b>${areas[k].n}</b> <span>${esc(areas[k].q.k[0][0])}, AI ${cafeAi(k)}곳</span></a></li>`).join('')}</ul>
 <p class="week">누르면 GenRank.com 근거로 가요. <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정, 전국 ${allCafe.length}개 동네의 1위 카페를 모두 셌어요.</p></div></section>`,
 });

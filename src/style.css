@@ -54,7 +54,7 @@ form { margin-top: 18px; }
 .chips button[aria-pressed='true'] { background: var(--ink); color: #fff; }
 .chips button b { display: inline-grid; place-items: center; width: 22px; height: 22px; margin: 0 7px 0 -4px; border-radius: 50%; background: #fff; color: var(--ink); font-size: 14px; font-weight: 900; }
 .chips .else { border-color: transparent; background: none; padding: 0 3px; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
-.small { margin: 2px 0 14px; padding-left: 12px; border-left: 3px solid var(--ink); }
+.small { margin: 2px 0 14px; }
 .small button { font-size: 15px; font-weight: 400; }
 .small button[aria-pressed='true'] { font-weight: 700; }
 .own .box { border-width: 1.5px; }
