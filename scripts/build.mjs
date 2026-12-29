@@ -2,7 +2,7 @@
 //   SITE_URL=https://lyh030526.github.io/sixpick node scripts/build.mjs
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
-import { CAT, CAT_NAME, NAMED, USUAL, ahead, choose, inside, note, km, votes as bits, proof, pin, esc, josa, kmText, weekText } from '../src/meet.mjs';
+import { CAT, CAT_NAME, NAMED, USUAL, ahead, repay, choose, inside, note, km, votes as bits, proof, pin, esc, josa, kmText, weekText } from '../src/meet.mjs';
 
 const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
 const site = (process.env.SITE_URL || 'http://localhost:4173').replace(/\/$/, '');
@@ -149,7 +149,7 @@ function page({ path, title, description, og = 'og.png', talk = '', h1, lead, ou
   write(`${decodeURI(path)}index.html`, html);
 }
 const firsts = (pick) => pick.shops.map((l) => ({ ...l[0] }));
-const card = (starts, pick, more) => note({ starts, pick, plan: ahead(areas, starts.map((x) => x.at), USUAL, pick, more?.last?.far), stops: firsts(pick), week, area: pick.name, ...more });
+const card = (starts, pick, more) => note({ starts, pick, plan: more?.last ? ahead(areas, starts.map((x) => x.at), USUAL, pick, more.last.far) : null, then: more?.last ? null : repay(areas, starts.map((x) => x.at), USUAL, pick), stops: firsts(pick), week, area: pick.name, ...more });
 const shopText = (pick) => firsts(pick).map((s) => `${CAT_NAME[s.cat]} ${s.name}(AI ${bits(s.bits)}곳 추천)`).join(', ');
 const ogOf = (slug) => (fs.existsSync(`public/og/${slug}.png`) ? `og/${slug}.png` : 'og.png');
 

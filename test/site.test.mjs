@@ -47,10 +47,18 @@ test('별칭은 도시 가운데가 아니라 제 위치를 가리킨다', () =>
   for (const [n, city] of [['노형동', 'jeju'], ['사상', 'busan'], ['유성', 'daejeon'], ['계양', 'incheon']]) assert.ok(km(at(n), A[city].at) > 3, n);
 });
 
-test('앞으로 두 번 더 만날 곳은 서로 다르고, 싣는 것은 비기거나 차이가 준다', () => {
+test('첫 약속마다 다음에 비길 곳이 이번과 다르고, 막대의 숫자와 말이 맞다', () => {
   let seen = 0;
-  for (const [f, h] of pages) for (const [, plan] of h.matchAll(/<div class="plan">([\s\S]*?)<\/div>/g)) { seen++; assert.ok(f.includes('/meet/') || f === 'dist/index.html', `${f}: 출발지가 없는데 계획이 있다`); assert.equal(new Set([...plan.matchAll(/<\/span>([^<]+)<\/li>/g)].map((x) => x[1])).size, 3, f); }
-  assert.ok(seen > 300, `${seen}쪽`);
+  for (const [f, h] of pages.filter(([f]) => f.includes('/meet/'))) {
+    const then = h.match(/<p class="then">다음에 <b>([^<]+)<\/b>에서 만나면 (.+?)<\/p>/);
+    if (!then) continue;
+    seen++;
+    assert.notEqual(then[1], h.match(/<h2>(.+?)에서 만나요<\/h2>/)[1], f);
+    const both = [...h.matchAll(/이번 (\d+) \+ 다음 (\d+)/g)].map((m) => +m[1] + +m[2]), first = [...h.matchAll(/이번 (\d+) \+ 다음/g)].map((m) => +m[1]);
+    const gap = Math.abs(both[0] - both[1]);
+    if (/비겨요/.test(then[2])) assert.ok(gap <= 5, `${f} ${both}`); else assert.ok(gap <= Math.abs(first[0] - first[1]) + 2, `${f} ${both}`); // 반올림한 숫자 네 개라 2km까지 어긋난다
+  }
+  assert.ok(seen > 700, `${seen}쪽`);
 });
 
 test('안쪽 링크가 모두 열린다', () => {

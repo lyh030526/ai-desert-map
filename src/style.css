@@ -38,7 +38,7 @@ form { margin-top: 18px; }
 .folds button b { margin-left: 4px; }
 .folds button::after { content: ''; display: inline-block; width: 7px; height: 7px; margin: 0 0 3px 9px; border: solid var(--ink); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .folds button[aria-expanded='true']::after { transform: rotate(225deg); margin-bottom: -1px; }
-.more, .invite { min-height: 44px; padding: 0; border: 0; background: none; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+.more { min-height: 44px; padding: 0; border: 0; background: none; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
 .ask-what { margin: 6px 0 8px; font-size: 15px; font-weight: 700; }
 .ask-what span { margin-left: 6px; font-weight: 400; color: var(--sub); }
 .sr { position: absolute !important; width: 1px; height: 1px; margin: 0 !important; overflow: hidden; clip-path: inset(50%); }
@@ -55,8 +55,15 @@ form { margin-top: 18px; }
 .go { width: 100%; min-height: 58px; border: 0; border-radius: 6px; background: var(--ink); color: #fff; font-size: 19px; }
 .go:hover { background: #30343d; }
 .go[aria-busy='true'] { opacity: 0.65; }
-.goes { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
-.goes .invite { padding: 0 14px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; font-size: 14px; line-height: 1.3; text-decoration: none; }
+.ask.done > :is(.talk, h1, .lead, .hi, form) { display: none; }
+.trip { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 2px solid var(--ink); }
+.trip p { margin: 0; padding: 8px 0; }
+.trip span { margin-left: 4px; color: var(--sub); }
+.trip button { flex: none; min-height: 44px; padding: 0; border: 0; background: none; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+.tune .folds { margin: 4px 0 0; }
+.tune > :not(.folds) { margin-top: 6px; }
+#more::after { display: none; }
+#more { font-weight: 700; }
 .msg { margin: 4px 0 0; font-weight: 700; }
 .msg:empty { display: none; }
 .try { padding: 14px 18px 16px; border-top: 1px solid var(--rule); }
@@ -72,7 +79,7 @@ form { margin-top: 18px; }
 .two button { flex: 1; min-height: 46px; padding: 0 10px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; }
 .two .main { flex: 1.6; background: var(--ink); color: #fff; }
 .card { display: block; width: 100%; max-width: 420px; height: auto; margin-top: 10px; }
-.done p { margin: 0; }
+.snap p { margin: 0; }
 .book summary { min-height: 44px; padding: 10px 0; font-size: 15px; cursor: pointer; }
 .book li { display: flex; align-items: center; justify-content: space-between; gap: 10px; border-top: 1px solid var(--rule); }
 .book li a { flex: 1; padding: 10px 0; min-height: 44px; font-weight: 700; text-decoration: none; }
@@ -88,21 +95,16 @@ form { margin-top: 18px; }
 .win h2 { font-size: clamp(31px, 9vw, 50px); line-height: 1.16; }
 .why { margin: 12px 0 0; }
 .straight { margin: 2px 0 0; font-size: 13px; color: var(--sub); }
-.from { margin: 12px 0 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 4px 18px; }
-.way { position: relative; display: flex; justify-content: space-between; margin-top: 16px; padding-top: 56px; line-height: 1.35; }
-.way::before { content: ''; position: absolute; left: 6px; right: 6px; top: 42px; height: 6px; background: var(--ink); }
-.way::after { content: ''; position: absolute; inset: 37px 0 auto; height: 16px; background: radial-gradient(circle at 8px 8px, #fff 4px, var(--ink) 4.5px 8px, transparent 8.5px), radial-gradient(circle at calc(100% - 8px) 8px, #fff 4px, var(--ink) 4.5px 8px, transparent 8.5px); }
-.way b { display: block; }
-.way .b { text-align: right; }
-.way i { position: absolute; z-index: 1; left: var(--x); top: 0; width: 36px; height: 46px; margin-left: -18px; }
 .tally { margin-top: 14px; }
 .tally ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
-.tally li p { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 0 4px; }
-.bar { display: flex; height: 30px; border-radius: 0 8px 8px 0; overflow: hidden; }
-.bar i { padding: 0 0 0 7px; overflow: hidden; white-space: nowrap; font: 700 14px/30px var(--body); }
+.tally li p { font-size: 17px; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin: 0 0 4px; }
+.bar { display: flex; height: 46px; border-radius: 0 10px 10px 0; overflow: hidden; }
+.bar i { padding: 0 0 0 9px; overflow: hidden; white-space: nowrap; font: 700 16px/46px var(--body); }
 .bar .old { background: #c6ced7; border-right: 2px solid #fff; }
 .bar .new { background: var(--ink); color: #fff; }
-.even { margin: 12px 0 0; font: 400 21px/1.3 var(--big); }
+.bar .soon { border: 2px dashed #7d8692; border-left: 0; border-radius: 0 10px 10px 0; line-height: 42px; color: var(--sub); }
+.even { margin: 16px 0 0; font: 400 clamp(21px, 6.2vw, 32px)/1.25 var(--big); text-wrap: balance; }
+.then { margin: 4px 0 0; font-size: 17px; }
 .because summary { min-height: 44px; padding: 10px 0 0; font-weight: 700; cursor: pointer; }
 .because .why { margin-top: 4px; }
 .else { margin: 4px 0 0; }
@@ -118,7 +120,7 @@ form { margin-top: 18px; }
 .ai i { display: inline-block; width: 10px; height: 10px; margin-right: 4px; border-radius: 3px; }
 .stops { list-style: none; margin: 0; padding: 0; }
 .stop { display: grid; grid-template-columns: 44px 1fr; gap: 12px; padding: 16px; }
-.stop > i, .pin i, .way i { font-style: normal; }
+.stop > i, .pin i { font-style: normal; }
 .stop > i svg { width: 44px; height: 56px; display: block; }
 .stop p { margin: 0; }
 .stop + .stop { border-top: 1px solid var(--rule); }
@@ -131,11 +133,14 @@ form { margin-top: 18px; }
 .links a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 700; text-underline-offset: 4px; }
 .gap { margin-left: 37px; padding: 5px 0 5px 32px; border-left: 3px dashed var(--ink); font-size: 15px; font-weight: 700; }
 .week { margin: 0; padding: 9px 16px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--sub); }
-.acts { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 16px; border-top: 2px solid var(--ink); }
+.sendbar { position: sticky; z-index: 20; bottom: 0; padding: 10px 16px max(10px, env(safe-area-inset-bottom)); background: #fff; border-top: 2px solid var(--ink); }
+.sendbar button { width: 100%; min-height: 56px; border: 0; border-radius: 6px; background: var(--ink); color: #fff; font-size: 18px; }
+.acts { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 16px 14px; }
+.snap:not(:empty) { padding: 0 16px 14px; font-size: 15px; font-weight: 700; }
+.ballot .past { margin: 0; border: 0; border-top: 2px solid var(--ink); }
 .acts button { flex: 1; min-height: 50px; padding: 0 12px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; white-space: nowrap; }
-.acts .main { flex: 1 0 100%; background: var(--ink); color: #fff; font-size: 18px; min-height: 56px; }
-.done { margin: 0; padding: 0 16px 14px; font-size: 15px; font-weight: 700; }
-.done:empty { display: none; }
+.sendbar .done { margin: 0; padding: 0 0 8px; font-size: 15px; font-weight: 700; }
+.done:empty { display: none !important; }
 
 /* 지도 */
 .where { background: #fff; border: 2px solid var(--ink); }
@@ -168,7 +173,7 @@ form { margin-top: 18px; }
 .fact .ten h3 { margin: 0; font: 700 16px var(--body); }
 .ten a { display: inline-flex; align-items: center; min-height: 44px; margin-right: 12px; text-underline-offset: 4px; }
 .ten .bar { height: 20px; margin-bottom: 3px; align-items: center; border-radius: 0; }
-.ten .bar i { height: 100%; padding: 0; border: 0; border-radius: 0 4px 4px 0; }
+.ten .bar i { height: 100%; line-height: 20px; padding: 0; border: 0; border-radius: 0 4px 4px 0; }
 .ten .bar b { margin-left: 8px; font-size: 14px; line-height: 20px; }
 .at span { margin-right: 8px; }
 .ways { display: flex; flex-wrap: wrap; gap: 0 20px; }
@@ -236,7 +241,7 @@ figcaption { font-size: 13px; color: var(--sub); }
   .stop { padding: 18px 24px; }
   .plan, .try { padding: 18px 24px; }
   .gap { margin-left: 45px; }
-  .acts, .week, .mapnote { padding-left: 24px; padding-right: 24px; }
+  .acts, .sendbar, .week, .mapnote { padding-left: 24px; padding-right: 24px; }
   .fact .week { padding: 0; }
   .fact { grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; margin-top: 28px; padding-top: 36px; }
   .pairs { margin-top: 24px; }
