@@ -215,6 +215,10 @@ form { margin-top: 18px; }
 .all6 li .why6 { flex: 0 0 44px; justify-content: flex-end; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
 .six { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-underline-offset: 4px; }
 .all25 summary { min-height: 44px; padding: 10px 0; font-weight: 700; cursor: pointer; }
+.said { list-style: none; margin: 10px 0 0; padding: 0; }
+.said li { display: grid; grid-template-columns: 26px 104px 1fr; gap: 8px; align-items: center; min-height: 46px; padding: 6px 0; border-top: 1px solid var(--rule); }
+.said svg { width: 22px; height: 28px; }
+.said span { font-size: 14px; color: var(--sub); }
 .cost { width: 100%; max-width: 34em; margin-top: 16px; border-collapse: collapse; text-align: right; }
 .cost th { font-weight: 400; font-size: 14px; color: var(--sub); }
 .cost tbody th { text-align: left; font-size: 15px; color: var(--ink); }
