@@ -263,13 +263,13 @@ export function apart(areas, stops, starts = [], pick = null, last = null) {
   const cafe = stops.find((x) => x.cat === 'k' && x.bits);
   if (starts.length === 2 && cafe && pick) { // 이 두 사람이 AI가 더 많이 꼽은 카페를 찾아가면 거리 빚이 어떻게 되는지
     const n = votes(cafe.bits), owe = (far) => Math.abs(far[0] + (last?.far[0] ?? 0) - far[1] - (last?.far[1] ?? 0)), here = owe(pick.far);
-    const [to] = Object.values(areas).filter((a) => !a.sido && votes(a.q.k?.[0]?.[1] ?? 0) > n).map((a) => ({ n: a.n, shop: a.q.k[0], far: starts.map((s) => km(s.at, a.at)) })).sort((a, b) => Math.max(...a.far) - Math.max(...b.far));
-    if (to && owe(to.far) >= here + 2) return `<p class="apart">AI ${votes(to.shop[1])}곳이 꼽은 카페를 찾아 ${esc(to.n)}까지 가면 빚이 <b>${kmText(owe(to.far))}</b>. ${esc(pick.name)}에서는 AI ${n}곳이 꼽은 카페에 가고 빚은 <b>${kmText(here)}</b>예요.</p>`;
+    const [to] = Object.entries(areas).filter(([, a]) => !a.sido && votes(a.q.k?.[0]?.[1] ?? 0) > n).map(([slug, a]) => ({ slug, n: a.n, shop: a.q.k[0], far: starts.map((s) => km(s.at, a.at)) })).sort((a, b) => Math.max(...a.far) - Math.max(...b.far));
+    if (to && owe(to.far) >= here + 2) return `<p class="apart">AI ${votes(to.shop[1])}곳이 꼽은 카페를 찾아 ${esc(to.n)}까지 가면 빚이 <b>${kmText(owe(to.far))}</b>. ${esc(pick.name)}에서는 AI ${n}곳이 꼽은 카페에 가고 ${here <= 3 ? (last ? '빚을 <b>다 갚아요.</b>' : '빚이 <b>거의 없어요.</b>') : `빚은 <b>${kmText(here)}</b>예요.`} <a href="${proof('k', to.slug)}" target="_blank" rel="noopener">${esc(to.n)} 카페 GenRank.com 근거</a></p>`;
   }
   const [s] = stops.filter((x) => x.bits && areas[x.slug]?.f?.[x.cat]?.[0] > 1).sort((x, y) => areas[y.slug].f[y.cat][0] - areas[x.slug].f[x.cat][0]);
   if (!s) return '';
   const [d, n] = areas[s.slug].f[s.cat];
-  return `<p class="apart">${esc(areas[s.slug].n)} ${CAT_NAME[s.cat]}, 각자 AI에게 물었다면 첫 가게가 <b>${d === n ? `${n}곳 다 달라요.` : `${d}집으로 갈려요.`}</b> SixPick은 AI ${votes(s.bits)}곳이 함께 추천한 ${esc(s.name)}${josa(s.name, '으로', '로')} 정했어요.</p>`;
+  return `<p class="apart">${esc(areas[s.slug].n)} ${CAT_NAME[s.cat]}, 각자 AI에게 물었다면 첫 가게가 <b>${d === n ? `${n}곳 다 달라요.` : `${d}집으로 갈려요.`}</b> SixPick은 AI ${votes(s.bits)}곳이 함께 추천한 ${esc(s.name)}${josa(s.name, '으로', '로')} 정했어요. <a href="${proof(s.cat, s.slug)}" target="_blank" rel="noopener">${esc(areas[s.slug].n)} ${CAT_NAME[s.cat]} GenRank.com 근거</a></p>`;
 }
 export function note({ starts, pick, stops, when = '', week, head = '', why = '', area, last = null, plan = null, then = null, split = '' }) {
   let clockAt = 0;
