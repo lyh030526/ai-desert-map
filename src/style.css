@@ -214,6 +214,7 @@ form { margin-top: 18px; }
 .all6 span { font-size: 14px; color: var(--sub); }
 .all6 li .why6 { flex: 0 0 44px; justify-content: flex-end; font-size: 14px; text-decoration: underline; text-underline-offset: 4px; }
 .six { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; text-underline-offset: 4px; }
+.all25 summary { min-height: 44px; padding: 10px 0; font-weight: 700; cursor: pointer; }
 .cost { width: 100%; max-width: 34em; margin-top: 16px; border-collapse: collapse; text-align: right; }
 .cost th { font-weight: 400; font-size: 14px; color: var(--sub); }
 .cost tbody th { text-align: left; font-size: 15px; color: var(--ink); }
