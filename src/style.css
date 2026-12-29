@@ -191,12 +191,6 @@ form { margin-top: 18px; }
 .at span { margin-right: 8px; }
 .ways { display: flex; flex-wrap: wrap; gap: 0 20px; }
 .fact .at { margin: 0; font-size: 14px; color: var(--sub); }
-.swap { width: 100%; max-width: 34em; margin-top: 12px; border-collapse: collapse; }
-.swap th { padding: 6px 0; text-align: left; font-size: 13px; font-weight: 400; color: var(--sub); }
-.swap td { padding: 2px 0; border-top: 1px solid var(--rule); }
-.swap td:last-child { text-align: right; }
-.swap svg { flex: none; width: 30px; height: 38px; }
-.swap a { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; text-underline-offset: 4px; }
 .start a { display: inline-flex; align-items: center; min-height: 52px; padding: 0 22px; border-radius: 4px; background: var(--ink); color: #fff; font-weight: 700; text-decoration: none; }
 .plan { padding: 16px 18px; border-top: 1px solid var(--rule); }
 .plan h3 { margin: 0; font: 700 16px/1.4 var(--body); }
