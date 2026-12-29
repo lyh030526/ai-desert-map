@@ -62,7 +62,7 @@ GENRANK_API_KEY=발급받은_키 node scripts/fetch.mjs
 
 [test/trouble.cjs](test/trouble.cjs)가 이 상황을 실제 브라우저로 만들어 확인하고(GenRank.com 장애 제외), 폭 320·390·768·1280에서 가로 넘침과 누르는 곳 크기(44px 이상)도 잽니다. 문구는 첫 HTML([src/page.html](src/page.html)의 `#says`)에 들어 있습니다.
 
-**공개 상태:** 모든 페이지가 로그인 없이 열리고, `noindex`가 없으며, [robots.txt](https://lyh030526.github.io/sixpick/robots.txt)는 전부 허용합니다. 결과 글은 첫 HTML에 들어 있습니다(`npm test`가 검사).
+**공개 상태:** 모든 페이지가 로그인 없이 열리고, `noindex`가 없으며, 검색 로봇을 막는 robots.txt도 없습니다. 결과 글은 첫 HTML에 들어 있습니다(`npm test`가 검사).
 
 ## 휴대폰 화면
 
