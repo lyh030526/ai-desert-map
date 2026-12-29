@@ -68,6 +68,8 @@ export const kmText = (d) => (d < 1 ? `${Math.max(10, Math.round(d * 100) * 10)}
 export const walk = (d) => Math.max(1, Math.round(((d * 1.3) / 4) * 60));
 /** 두 가게 사이 걷기. road = 길을 따라 잰 거리(km), 모르면 직선거리로 어림한다 */
 export const gapText = (straight, road) => (road == null ? `걸어서 약 ${walk(straight)}분 (직선 ${kmText(straight)})` : `걸어서 약 ${Math.max(1, Math.round((road / 4) * 60))}분 (길로 ${kmText(road)})`);
+/** 입력칸 하나. 첫 HTML과 화면 코드가 함께 쓴다 */
+export const field = (i, name, value, hint, side = '') => `<div class="row"><label for="p${i}">${name}</label>${side}<div class="box"><input id="p${i}" data-i="${i}" value="${esc(value)}" placeholder="${hint}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="s${i}" enterkeyhint="done"></div><ul class="sug" id="s${i}" role="listbox" hidden></ul></div>`;
 /** 받침에 맞는 조사 ('로'는 ㄹ받침 뒤에도) */
 export const josa = (w, a, b) => { const end = (w.charCodeAt(w.length - 1) - 0xac00) % 28; return end > 0 && !(b === '로' && end === 8) ? a : b; };
 export const weekText = (w) => { const [y, m, d] = w.split('-').map(Number); return `${y}년 ${m}월 ${d}일 주`; };
@@ -168,6 +170,13 @@ export function repay(areas, starts, codes, pick) {
     .filter((x) => Math.max(...x.far) <= limit).sort((a, b) => cost(a) - cost(b));
   return best && (best.gap <= 3 || best.gap < gap(pick.far)) ? best : null;
 }
+/** 지난 약속 때 말한 다음 동네(slug)로 정한다. 그 동네에 들를 곳이 없으면 null */
+export function promised(areas, starts, codes, before, slug) {
+  // AI 추천이 있는 할 일로만 고르고, 없는 할 일은 카카오맵에서 찾아 채운다
+  const some = Object.hasOwn(areas, slug) ? codes.filter((c) => shopsIn(areas[slug], slug, slotsOf([c]), 2)) : [];
+  const pick = some.length && choose({ [slug]: areas[slug] }, starts, some, before), usual = pick && choose(areas, starts, codes);
+  return pick && usual && { ...pick, kept: true, wide: false, plain: usual.name, plainFar: usual.far };
+}
 const planned = (pick, plan) => `<div class="plan"><h3>앞으로 두 번 더 만난다면</h3><ol><li><span>이번</span>${esc(pick.name)}</li><li><span>다음</span>${esc(plan.next[0].name)}</li><li><span>그다음</span>${esc(plan.next[1].name)}</li></ol><p>${plan.gap <= 3 ? '세 번째엔 비겨요.' : `세 번째엔 차이가 ${kmText(plan.gap)}예요.`}${plan.still > plan.gap + 3 ? ` 계속 ${esc(plan.plain)}에서만 만나면 ${kmText(plan.still)} 차이가 나요.` : ''}</p></div>`;
 export function inside(areas, slug, codes) {
   const area = areas[slug], shops = shopsIn(area, slug, codes.map((c) => item(c).cats), 1);
@@ -251,6 +260,6 @@ export function note({ starts, pick, stops, when = '', week, head = '', why = ''
 <p class="links"><a href="${esc(link)}" target="_blank" rel="noopener">${s.url ? '평점·리뷰 보기' : '카카오맵에서 찾기'}</a>${s.bits ? `<a href="${proof(s.cat, s.slug)}" target="_blank" rel="noopener">GenRank.com 근거</a>` : ''}</p></div></li>`;
   }).join('');
   return `<p class="bh">${head || (when ? `${dayText(when)} 약속` : '약속 쪽지')}</p>
-<div class="win"><h2>${esc(pick.name)}에서 만나요</h2>${last ? tally(starts, pick, last) : opening(starts, pick, then)}${why ? `<p class="why">${why}</p>` : pick.moved || (last && pick.plain) ? `<details class="because"${!last && Math.max(...pick.far) > 0.68 * Math.max(...starts.flatMap((a) => starts.map((b) => km(a.at, b.at)))) ? ' open' : ''}><summary>왜 ${esc(pick.name)}${josa(pick.name, '이에요', '예요')}?</summary>${reason(pick, starts, last)}</details>` : reason(pick, starts, last)}</div>
+<div class="win"><h2>${esc(pick.name)}에서 만나요</h2>${last ? tally(starts, pick, last) : opening(starts, pick, then)}${why || pick.kept ? `<p class="why">${why || '지난 약속 때 말한 다음 동네예요.'}</p>` : pick.moved || (last && pick.plain) ? `<details class="because"${!last && Math.max(...pick.far) > 0.68 * Math.max(...starts.flatMap((a) => starts.map((b) => km(a.at, b.at)))) ? ' open' : ''}><summary>왜 ${esc(pick.name)}${josa(pick.name, '이에요', '예요')}?</summary>${reason(pick, starts, last)}</details>` : reason(pick, starts, last)}</div>
 <ol class="stops">${items}</ol>${last && plan && plan.gap <= Math.max(3, plan.still - 1) ? planned(pick, plan) : ''}<p class="week">AI 추천: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정</p>`;
 }

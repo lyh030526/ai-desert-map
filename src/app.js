@@ -1,5 +1,5 @@
 // 화면 조작: 출발지 고르기, 카카오 지도, 친구에게 보내기, 달력, 지난 약속
-import { past4, dayText, ITEMS, FOODS, USUAL, item, aiShops, ahead, repay, choose, note, km, kmText, gapText, votes, pin, esc, josa } from './meet.mjs';
+import { past4, dayText, ITEMS, FOODS, USUAL, item, aiShops, ahead, repay, promised, field, choose, note, km, kmText, gapText, votes, pin, esc, josa } from './meet.mjs';
 
 const $ = (s) => document.querySelector(s);
 const base = document.documentElement.dataset.base;
@@ -37,9 +37,9 @@ const mine = () => (asked ? 1 : 0);
 
 let kept = ''; // 이 화면에서 이미 보내거나 달력에 넣은 약속의 날짜
 let earlier = []; // 지난번보다 더 전에 만난 곳들 [{n, at}], 오래된 순서
+let goal = null; // 지난 약속 때 말한 다음 동네. 지난번이나 사람을 고치면 잊는다
 let last = null, noLast = false; // 지난번: {n, at} 또는 지금까지 합친 거리 {n, far, sum}
 const spotOf = (i) => (i === 'L' ? last : people[i]);
-const field = (i, name, value, hint, side = '') => `<div class="row"><label for="p${i}">${name}</label>${side}<div class="box"><input id="p${i}" data-i="${i}" value="${esc(value)}" placeholder="${hint}" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="s${i}" enterkeyhint="done"></div><ul class="sug" id="s${i}" role="listbox" hidden></ul></div>`;
 function rows() {
   $('#people').innerHTML = people.map((p, i) => field(i, `${label(i)} 출발지`, p.n, i === mine() ? '예: 노원역' : '예: 부천역',
     i === mine() ? '<button type="button" class="side" data-here>내 위치</button>' : i > 1 ? `<button type="button" class="side" data-drop="${i}">빼기</button>` : asked ? '' : '<button type="button" class="side" id="invite" aria-label="친구에게 출발지 물어보기">물어보기</button>')).join('');
@@ -78,6 +78,7 @@ async function suggest(text) {
 let typing = 0;
 async function onType(input) {
   const i = input.dataset.i, my = ++typing, list = $(`#s${i}`);
+  goal = null;
   if (i === 'L') { last = input.value.trim() ? { n: input.value } : null; noLast = !last; } else { people[i] = { n: input.value }; forget(); }
   await new Promise((ok) => setTimeout(ok, 180));
   if (my !== typing) return;
@@ -90,10 +91,11 @@ async function onType(input) {
 }
 const shut = () => document.querySelectorAll('.sug').forEach((l) => { l.hidden = true; });
 /** 사람이 바뀌면, 그 사람들끼리 합쳐 둔 거리는 더 쓰지 않는다 */
-function forget() { noLast = false; if (last?.far) { last = null; if ($('#pL')) $('#pL').value = ''; } }
+function forget() { goal = null; noLast = false; if (last?.far) { last = null; if ($('#pL')) $('#pL').value = ''; } }
 function take(i, o) {
   typing++;
   const spot = { n: o.n, at: o.at.map((v) => +v.toFixed(3)) };
+  goal = null;
   if (i === 'L') { last = spot; lastRow(); } else { people[i] = spot; forget(); }
   if (+i === mine()) store.set('start', spot);
   $(`#p${i}`).value = o.n;
@@ -243,12 +245,12 @@ async function decide(wish, quiet, who, prev) {
       last = { n: o.n, at: o.at.map((v) => +v.toFixed(3)) };
       lastRow();
     }
-    if (!last && !noLast && !earlier.length) { last = recall(ready); $('#pL').value = last?.n ?? ''; }
+    if (!last && !noLast && !earlier.length) { last = recall(ready); goal = last?.met[0].then ?? null; $('#pL').value = last?.n ?? ''; }
   }
   const back = travelled(quiet ? prev : last, ready);
   $('#go').setAttribute('aria-busy', 'true');
   try {
-    const { areas, week } = await load(), pick = choose(areas, ready.map((p) => p.at), quiet ? USUAL : course, back?.far);
+    const { areas, week } = await load(), pick = (!quiet && goal && back && promised(areas, ready.map((p) => p.at), course, back.far, goal)) || choose(areas, ready.map((p) => p.at), quiet ? USUAL : course, back?.far);
     if (!pick) return tell('none');
     const area = areas[pick.slug], items = (quiet ? USUAL : course).map(item), list = await courses(pick.slug, area, items);
     if (my !== run) return;
@@ -270,6 +272,7 @@ const link = (invite) => {
   const back = last?.far ? now?.back : null;
   if (!invite && back) q.set('o', [...(asked && back.far.length > 1 ? [back.far[1], back.far[0], ...back.far.slice(2)] : back.far).map((d) => d.toFixed(1)), back.sum ? 1 : 0, back.n].join('~'));
   else for (const s of last?.at ? [...earlier, last] : earlier) q.append('l', `${s.n}~${s.at.join('~')}`);
+  if (!invite && now?.pick.kept) q.set('g', now.pick.slug);
   q.set('k', (now && !invite ? now.items.map((x) => x.code) : course).join(','));
   if (when()) q.set('t', when());
   if (!invite && now) q.set('s', now.stops.map((s) => s.name).join('~'));
@@ -328,7 +331,7 @@ const keep = () => {
   const met = (store.get('met') ?? []).filter((m) => m.url !== link() && !same(m));
   kept = when();
   const base = back && !back.auto ? { n: back.n, far: back.far.map((d) => +d.toFixed(1)) } : null;
-  store.set('met', [{ area: pick.name, shops: stops.map((s) => s.name), t: when(), url: link(), people: who.map(({ n, at }) => ({ n, at })), far: pick.far.map((d) => +d.toFixed(1)), base }, ...met].slice(0, 30));
+  store.set('met', [{ area: pick.name, shops: stops.map((s) => s.name), t: when(), url: link(), people: who.map(({ n, at }) => ({ n, at })), far: pick.far.map((d) => +d.toFixed(1)), base, then: now.then?.slug }, ...met].slice(0, 30));
   past();
 };
 /** 거리 장부 보여 주기: 함께 만난 사람들마다 누가 얼마나 더 왔는지, 다음 약속 잡기, 안 만난 약속 빼기 */
@@ -499,6 +502,7 @@ function open() {
   if (ln && lat[0] && lat[1]) last = { n: ln.slice(0, 30), at: lat };
   const o = (q.get('o') ?? '').split('~'), far = o.slice(0, from.length).map((v) => num(v, -0.01, 5000));
   if (from.length > 1 && o.length === from.length + 2 && !far.includes(null) && o.at(-1)) last = { n: o.at(-1).slice(0, 30), far, sum: o.at(-2) === '1' };
+  goal = q.get('g');
   if (from.length) {
     asked = true;
     people = from.length > 1 ? from : [from[0], { n: '' }];
