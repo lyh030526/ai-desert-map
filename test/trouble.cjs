@@ -71,7 +71,7 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
     },
     async () => {
       const p = await open();
-      let t = await out(p); ok('열자마자 예시 약속', /예시: 지난번엔.*에서 만나요.*지난번 \d+ \+ 이번 \d+/.test(t), t);
+      let t = await out(p); ok('열자마자 예시 약속', /예시: 지난번 .*더 옴.*에서 만나요.*지난번 \d+ \+ 이번 \d+/.test(t), t);
       await p.click('#go'); t = await p.textContent('#msg'); ok('빈칸이면 무엇을 적을지 알림', /내 출발지를 적어/.test(t), t);
       await p.fill('#p0', '없는곳없는곳'); await p.click('#go'); await p.waitForFunction(() => /찾지 못했/.test(document.querySelector('#msg').textContent)); ok('모르는 출발지', true, await p.textContent('#msg'));
       await p.fill('#p0', '<img src=x onerror=alert(1)>'); await p.waitForTimeout(400); ok('이상한 글자도 안전', (await p.$('main img')) === null, '그림 없음');

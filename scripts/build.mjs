@@ -204,12 +204,12 @@ const lastAt = { n: '영등포', at: areas['seoul-yeongdeungpo'].at }, demoLast 
 const demo = choose(areas, demoStarts.map((s) => s.at), USUAL, demoLast.far);
 page({
   path: '',
-  title: 'SixPick: 우리 어디서 만나? 지난번에 온 거리까지 셈하는 약속 장소',
+  title: 'SixPick: 이번엔 네가 덜 와. 친구와 온 거리를 갚는 약속 장소',
   description: '지난번에 더 멀리 온 친구가 이번엔 덜 오게, 지금까지 온 거리를 셈해서 만날 동네를 정해 줘요. AI 여섯 곳이 많이 추천한 밥집과 카페, 걸어 다닐 코스까지 한 장으로 보내세요.',
   talk: '<p class="talk"><span class="you">또 영등포?</span><span class="me">나만 맨날 멀리 가…</span></p>',
   h1: '이번엔 네가 덜 와',
-  lead: '지난번 거리까지 셈해 만날 곳을 정해요.',
-  out: `${card(demoStarts, demo, { head: '예시: 지난번엔 영등포였다면', last: demoLast })}<div class="try" id="try"><a href="${base}/?${esc(new URLSearchParams([...demoStarts.map((x) => ['p', `${x.n}~${x.at.join('~')}`]), ['l', `${lastAt.n}~${lastAt.at.join('~')}`]]))}">이 예시로 해 보기</a><p>약속을 보내면 거리 장부에 쌓여서, 다음엔 누가 덜 올지 알려 드려요.</p></div>`,
+  lead: '지난번에 더 온 사람이 덜 오는 약속 장소.',
+  out: `${card(demoStarts, demo, { head: `예시: 지난번 ${lastAt.n}, ${demoStarts[+(demoLast.far[1] > demoLast.far[0])].n}이 ${kmText(spread(demoLast.far))} 더 옴`, last: demoLast })}<div class="try" id="try"><a href="${base}/?${esc(new URLSearchParams([...demoStarts.map((x) => ['p', `${x.n}~${x.at.join('~')}`]), ['l', `${lastAt.n}~${lastAt.at.join('~')}`]]))}">이 예시로 해 보기</a><p>약속을 보내면 거리 장부에 쌓여서, 다음엔 누가 덜 올지 알려 드려요.</p></div>`,
   data: { starts: demoStarts, last: lastAt, demo: true },
   extra: `<section class="fact"><div><h2>${kmText(stepKm)}만 더 가면<br>추천이 모여요</h2>
 <p>수도권 ${pairs.length}쌍 가운데 ${steps.length}쌍은 딱 가운데보다 2km 안쪽 옆 동네에 더 많은 AI가 꼽은 카페가 있어요. 옮기면 1위 카페를 추천한 AI가 평균 ${stepFrom.toFixed(1)}곳에서 <b>${stepTo.toFixed(1)}곳</b>으로 늘어요. 그래서 바로 옆 동네까지 견줘서 정해요.</p>
