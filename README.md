@@ -28,7 +28,7 @@
 | AI 하나의 첫 카페를 추천한 AI | 평균 2.1곳 |
 | 여섯 답을 합쳐 고른 카페를 추천한 AI | 평균 **3.7곳** |
 
-둘이 각자 AI에게 물으면 약속 장소가 정해지지 않습니다. 여섯 AI의 답을 한데 모은 GenRank.com이 아니면 셀 수 없는 사실이고, SixPick이 답을 합쳐서 정하는 까닭입니다. 약속이 나올 때마다 그 동네의 값을 결과 안에 적습니다: "을지로 카페, 각자 AI에게 물었다면 첫 가게가 6곳 다 달라요. SixPick은 AI 4곳이 함께 추천한 공간갑으로 정했어요." 비슷하게 적힌 이름을 후하게 합쳐도 7.5%입니다. 근거: [종로](https://www.genrank.com/ko-kr/q/places-cafes--seoul-jongno), [을지로](https://www.genrank.com/ko-kr/q/places-cafes--seoul-jung), [강남](https://www.genrank.com/ko-kr/q/places-cafes--seoul-gangnam)
+둘이 각자 AI에게 물으면 약속 장소가 정해지지 않습니다. 여섯 AI의 답을 한데 모은 GenRank.com이 아니면 셀 수 없는 사실이고, SixPick이 답을 합쳐서 정하는 까닭입니다. **[75개 지역 근거 모두 보기](https://lyh030526.github.io/sixpick/first/)**에 지역마다 AI별 첫 카페와 GenRank.com 질문 링크를 실었습니다. 약속이 나올 때마다 그 동네의 값을 결과 안에 적습니다: "을지로 카페, 각자 AI에게 물었다면 첫 가게가 6곳 다 달라요. SixPick은 AI 4곳이 함께 추천한 공간갑으로 정했어요." 띄어쓰기와 괄호만 다르면 같은 집으로 셌고, 이름 한쪽이 다른 쪽에 들어 있는 것까지 후하게 합쳐도 7.9%입니다. 근거: [종로](https://www.genrank.com/ko-kr/q/places-cafes--seoul-jongno), [을지로](https://www.genrank.com/ko-kr/q/places-cafes--seoul-jung), [강남](https://www.genrank.com/ko-kr/q/places-cafes--seoul-gangnam)
 
 ## 실행 방법
 
@@ -86,7 +86,7 @@ GENRANK_API_KEY=발급받은_키 node scripts/fetch.mjs
 - **덜어 낸 것:** 추천한 AI 이름, 동네를 고른 까닭, 할 일 고르기는 접어 두고 누를 때만 펼칩니다.
 - **글꼴:** 제목은 Black Han Sans, 본문은 Noto Sans KR. 가장 작은 글씨도 13px입니다.
 
-크롬에서 네 가지 폭으로 첫 화면, 약속 결과, 짝, 질문, 모은 글 등 여섯 화면씩 스물네 번 잰 값입니다([test/trouble.cjs](test/trouble.cjs), 올릴 때마다 다시 잽니다).
+크롬에서 네 가지 폭으로 첫 화면, 약속 결과, 짝, 질문, 모은 글 등 일곱 화면씩 스물여덟 번 잰 값입니다([test/trouble.cjs](test/trouble.cjs), 올릴 때마다 다시 잽니다).
 
 | 폭 320 · 390 · 768 · 1280 | 잰 값 |
 |---|---|
@@ -229,6 +229,7 @@ GENRANK_API_KEY=발급받은_키 node scripts/fetch.mjs
 | `/q/{업종}--{지역}/` 472개 | GenRank.com 질문 하나마다 그 동네에서 만나는 약속. 예: [영등포 카페](https://lyh030526.github.io/sixpick/q/places-cafes--seoul-yeongdeungpo/) |
 | `/shop/{동네}-{가게}/` 302개 | AI 네 곳 이상이 추천한 가게마다. 예: [을지로 오구반점](https://lyh030526.github.io/sixpick/shop/%EC%9D%84%EC%A7%80%EB%A1%9C-%EC%98%A4%EA%B5%AC%EB%B0%98%EC%A0%90/) |
 | `/six/` | 여섯 AI가 모두 꼽은 가게 |
+| `/first/` | 75개 지역에서 AI마다 맨 처음 부른 카페와 근거 |
 | `/list/` | 만나는 동네별 모든 짝 |
 
 ## 파일

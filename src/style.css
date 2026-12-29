@@ -220,6 +220,16 @@ form { margin-top: 18px; }
 .all25 summary { min-height: 44px; padding: 10px 0; font-weight: 700; cursor: pointer; }
 .said { list-style: none; margin: 10px 0 0; padding: 0; }
 .said li { display: grid; grid-template-columns: 26px 104px 1fr; gap: 8px; align-items: center; min-height: 46px; padding: 6px 0; border-top: 1px solid var(--rule); }
+.fact:has(.split) { display: block; }
+.split { margin-top: 14px; columns: 300px; column-gap: 28px; }
+.split details { break-inside: avoid; border-top: 2px solid var(--ink); }
+.split summary { min-height: 48px; padding: 12px 0; font-weight: 700; cursor: pointer; }
+.split summary span { font-weight: 400; font-size: 14px; color: var(--sub); }
+.split ul { list-style: none; margin: 0; padding: 0; }
+.split li { display: grid; grid-template-columns: 26px 1fr; gap: 0 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--rule); }
+.split li svg { grid-row: span 2; width: 22px; height: 28px; }
+.split li span { font-size: 13px; color: var(--sub); }
+.split details > a { display: inline-flex; align-items: center; min-height: 44px; font-size: 15px; font-weight: 700; text-underline-offset: 4px; }
 .said svg { width: 22px; height: 28px; }
 .said span { font-size: 14px; color: var(--sub); }
 .cost { width: 100%; max-width: 34em; margin-top: 16px; border-collapse: collapse; text-align: right; }

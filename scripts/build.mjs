@@ -238,7 +238,27 @@ page({
 <p>친구는 GPT에게, 나는 네이버에게 "카페 추천해 줘"라고 물으면 첫 가게가 같을까요? 전국 ${Object.keys(firstOf).length}개 지역에서 AI를 둘씩 짝지어 ${asked.length.toLocaleString('ko')}번 견주니, 같은 집은 <b>${samePct}%</b>뿐이었어요.</p>
 <p>그래서 SixPick은 여섯 AI의 답을 합쳐서 정해요. AI 하나의 첫 가게는 평균 ${firstAi}곳이, 합쳐서 고른 가게는 ${joinedAi}곳이 추천했어요.</p></div>
 <div><h3>${firstOf[split6].place}에서 AI마다 맨 처음 부른 카페</h3><ul class="said">${firstOf[split6].shops.map(([ai, n]) => `<li>${pin(1 << ai)}<span>${AI_NAME[ai]}</span> <b>${esc(n)}</b></li>`).join('')}</ul>
-<p class="week"><a href="${proof('k', split6)}" target="_blank" rel="noopener">GenRank.com 근거</a> ${weekText(week)} 측정</p><p class="ways"><a class="six" href="${base}/list/">빚을 갚아도 추천은 거의 그대로</a> <a class="six" href="${base}/six/">여섯 AI가 모두 꼽은 가게</a></p></div></section>`,
+<p class="week"><a href="${proof('k', split6)}" target="_blank" rel="noopener">GenRank.com 근거</a> ${weekText(week)} 측정</p><p class="ways"><a class="six" href="${base}/first/">${Object.keys(firstOf).length}개 지역 근거 모두 보기</a> <a class="six" href="${base}/list/">빚을 갚아도 추천은 거의 그대로</a> <a class="six" href="${base}/six/">여섯 AI가 모두 꼽은 가게</a></p></div></section>`,
+});
+
+// 93%의 근거: 지역마다 AI들이 맨 처음 부른 카페를 모두 싣는다. 같은 집끼리 묶어 갈린 집이 많은 순서로
+const homes = (k) => { const m = new Map(); for (const [ai, n, id] of firstOf[k].shops) m.set(id, { n, bits: (m.get(id)?.bits ?? 0) | (1 << ai) }); return [...m.values()].sort((a, b) => bits(b.bits) - bits(a.bits)); };
+const looseSame = Object.values(firstOf).flatMap(({ shops }) => shops.flatMap((x, i) => shops.slice(i + 1).map((y) => x[2].includes(y[2]) || y[2].includes(x[2])))); // 이름 하나가 다른 이름에 들어 있으면 같은 집으로 후하게
+const loosePct = ((looseSame.filter(Boolean).length / looseSame.length) * 100).toFixed(1), splitOrder = Object.keys(firstOf).sort((a, b) => homes(b).length - homes(a).length || firstOf[a].place.localeCompare(firstOf[b].place, 'ko'));
+page({
+  path: 'first/',
+  og: 'og/six.png',
+  title: `AI 여섯 곳이 맨 처음 부른 카페, ${splitOrder.length}개 지역 | SixPick`,
+  description: `각자 AI에게 "카페 추천해 줘"라고 물으면 ${100 - samePct}%는 다른 집이 나와요. ${splitOrder.length}개 지역에서 AI마다 맨 처음 부른 카페를 모두 적었어요. ${weekText(week)} 측정.`,
+  h1: `첫 카페가<br>${100 - samePct}% 달라요`,
+  lead: '친구와 출발지를 넣으면 만날 곳을 하나로 정해 드려요.',
+  out: '',
+  read: true,
+  extra: `<section class="fact"><div><h2>각자 AI에게 물으면<br>${100 - samePct}%는 다른 집</h2>
+<p>${splitOrder.length}개 지역에서 AI를 둘씩 짝지어 ${asked.length.toLocaleString('ko')}번 견주니 같은 집은 ${asked.filter(Boolean).length}번이었어요. 여섯 곳이 모두 다른 지역은 ${allDiffer.length}곳이에요.</p>
+<p>띄어쓰기와 괄호만 다르면 같은 집으로 셌어요. 이름 한쪽이 다른 쪽에 들어 있는 것까지 후하게 합쳐도 같은 집은 ${loosePct}%예요.</p>
+<p class="week"><a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정. 핀의 색칠된 칸이 그 집을 맨 처음 부른 AI예요.</p></div>
+<div class="split">${splitOrder.map((k, i) => `<details${i < 3 ? ' open' : ''}><summary>${esc(firstOf[k].place)} <span>${homes(k).length === 1 ? '모두 같은 집' : `${homes(k).length}집으로 갈림`}</span></summary><ul>${homes(k).map((h) => `<li>${pin(h.bits)}<b>${esc(h.n)}</b><span>${AI_NAME.filter((_, i) => (h.bits >> i) & 1).join(', ')}</span></li>`).join('')}</ul><a href="${proof('k', k)}" target="_blank" rel="noopener" aria-label="${esc(firstOf[k].place)} 카페 GenRank.com 근거">GenRank.com 근거</a></details>`).join('')}</div></section>`,
 });
 
 // 여섯 AI가 모두 꼽은 가게
