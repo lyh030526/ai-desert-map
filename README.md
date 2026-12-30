@@ -102,7 +102,7 @@ GENRANK_API_KEY=발급받은_키 node scripts/fetch.mjs
 | AI 5곳 이상이 꼽은 카페로만 | 167분 | 4.9곳 | 5.0곳 | 41분 |
 | **SixPick으로 갚으며** | **33분** | **4.8곳** | **3.9곳** | 40분 |
 
-공평하게 만나면 가게가 나빠질 것 같지만 반대였습니다. 딱 가운데에서만 만날 때보다 **빚은 절반이 안 되는데 가게를 추천한 AI는 오히려 많습니다.** 대가는 한 번에 3분입니다. 이동 시간과 여섯 AI의 추천을 함께 재야 나오는 답이고, `node scripts/build.mjs`가 매주 새 측정으로 다시 계산해 [모든 짝](https://lyh030526.github.io/sixpick/list/) 페이지에 적습니다. 사람들의 실제 이동 기록이 아니라 추천과 시간표로 돌린 계산입니다.
+공평하게 만나면 가게가 나빠질 것 같지만 반대였습니다. 딱 가운데에서만 만날 때보다 **빚은 절반이 안 되는데 가게를 추천한 AI는 오히려 많습니다.** 대가는 한 번에 2.6분(37.5분에서 40.1분)입니다. 이동 시간과 여섯 AI의 추천을 함께 재야 나오는 답이고, `node scripts/build.mjs`가 매주 새 측정으로 다시 계산해 [모든 짝](https://lyh030526.github.io/sixpick/list/) 페이지에 적습니다. 사람들의 실제 이동 기록이 아니라 추천과 시간표로 돌린 계산입니다.
 
 1위 밥집과 카페는 GenRank.com 질문 페이지에서 확인할 수 있습니다. 예: [건대 카페](https://www.genrank.com/ko-kr/q/places-cafes--seoul-gwangjin), [을지로 카페](https://www.genrank.com/ko-kr/q/places-cafes--seoul-jung). 나머지 동네는 [모든 목록](https://lyh030526.github.io/sixpick/list/)에 저마다 근거 링크가 있습니다.
 

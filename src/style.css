@@ -409,3 +409,4 @@ figcaption { font-size: 13px; color: var(--sub); }
 @media (min-width: 900px) { .solo { padding-left: 24px; padding-right: 24px; } }
 .try > .kept:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
 .each summary { display: flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.plan li a { display: flex; align-items: center; min-height: 44px; text-decoration-thickness: 1px; text-underline-offset: 5px; }

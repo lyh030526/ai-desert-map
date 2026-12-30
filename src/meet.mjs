@@ -183,7 +183,8 @@ export function promised(areas, starts, codes, before, slug) {
   const pick = some.length && choose({ [slug]: areas[slug] }, starts, some, before), usual = pick && choose(areas, starts, codes);
   return pick && usual && { ...pick, kept: true, wide: false, plain: usual.name, plainFar: usual.far };
 }
-const planned = (pick, plan) => `<div class="plan"><h3>앞으로 두 번 더 만난다면</h3><ol><li><span>이번</span>${esc(pick.name)}</li><li><span>다음</span>${esc(plan.next[0].name)}</li><li><span>그다음</span>${esc(plan.next[1].name)}</li></ol><p>${plan.gap <= EVEN ? '세 번째엔 비겨요.' : `세 번째엔 차이가 ${minText(plan.gap)}이에요.`}${plan.still > plan.gap + EVEN ? ` 계속 ${esc(plan.plain)}에서만 만나면 ${minText(plan.still)} 차이가 나요.` : ''}</p></div>`;
+const spot = (x) => (x.slug ? `<a href="${proof('k', x.slug)}" target="_blank" rel="noopener" aria-label="${esc(x.name)} 카페 GenRank.com 근거">${esc(x.name)}</a>` : esc(x.name));
+const planned = (pick, plan) => `<div class="plan"><h3>앞으로 두 번 더 만난다면</h3><ol><li><span>이번</span>${spot(pick)}</li><li><span>다음</span>${spot(plan.next[0])}</li><li><span>그다음</span>${spot(plan.next[1])}</li></ol><p>${plan.gap <= EVEN ? '세 번째엔 비겨요.' : `세 번째엔 차이가 ${minText(plan.gap)}이에요.`}${plan.still > plan.gap + EVEN ? ` 계속 ${esc(plan.plain)}에서만 만나면 ${minText(plan.still)} 차이가 나요.` : ''}</p></div>`;
 export function inside(areas, slug, codes) {
   const area = areas[slug], shops = shopsIn(area, slug, codes.map((c) => item(c).cats), 1);
   return shops && { slug, name: area.n, at: area.at, shops, far: [] };
