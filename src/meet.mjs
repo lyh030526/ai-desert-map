@@ -303,7 +303,7 @@ export function apart(areas, stops, starts = [], pick = null, last = null) {
   if (starts.length === 2 && cafe && pick) { // 이 두 사람이 AI가 더 많이 꼽은 카페를 찾아가면 빚이 어떻게 되는지
     const n = votes(cafe.bits), owe = (far) => Math.abs(far[0] + (last?.far[0] ?? 0) - far[1] - (last?.far[1] ?? 0)), here = owe(pick.far);
     const [to] = Object.entries(areas).filter(([, a]) => !a.sido && votes(a.q.k?.[0]?.[1] ?? 0) > n).map(([slug, a]) => ({ slug, n: a.n, shop: a.q.k[0], far: starts.map((s) => mins(s.at, a.at)) })).sort((a, b) => Math.max(...a.far) - Math.max(...b.far));
-    if (to && owe(to.far) >= here + 5) return `<p class="apart">AI ${votes(to.shop[1])}곳이 꼽은 카페를 찾아 ${esc(to.n)}까지 가면 빚이 <b>${minText(owe(to.far))}</b>. ${esc(pick.name)}에서는 AI ${n}곳이 꼽은 카페에 가고 ${here <= EVEN ? (last ? '빚을 <b>다 갚아요.</b>' : '빚이 <b>거의 없어요.</b>') : `빚은 <b>${minText(here)}</b>이에요.`} <a href="${proof('k', to.slug)}" target="_blank" rel="noopener">${esc(to.n)} 카페 GenRank.com 근거</a></p>`;
+    if (to && owe(to.far) >= here + 5) return `<div class="apart"><p><b>카페만 보고 가면 빚이 남아요</b></p><dl><dt>${esc(to.n)}, AI ${votes(to.shop[1])}곳이 꼽은 카페</dt><dd class="owed">빚 ${minText(owe(to.far))}</dd><dt>${esc(pick.name)}, AI ${n}곳이 꼽은 카페</dt><dd>${here <= EVEN ? (last ? '다 갚음' : '거의 없음') : `빚 ${minText(here)}`}</dd></dl><a href="${proof('k', to.slug)}" target="_blank" rel="noopener">${esc(to.n)} 카페 GenRank.com 근거</a></div>`;
   }
   const [s] = stops.filter((x) => x.bits && areas[x.slug]?.f?.[x.cat]?.[0] > 1).sort((x, y) => areas[y.slug].f[y.cat][0] - areas[x.slug].f[x.cat][0]);
   if (!s) return '';

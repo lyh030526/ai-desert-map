@@ -22,6 +22,7 @@ test('페이지마다 제 제목·설명·주소·공유 그림이 있고 겹치
     for (const k in v) { assert.ok(v[k], `${f} ${k}`); assert.ok(!seen[k].has(v[k]), `${f} ${k} 겹침: ${v[k]}`); seen[k].add(v[k]); }
     const og = pick1(h, /og:image" content="https?:\/\/[^/]+(?:\/sixpick)?\/([^"]+)"/);
     assert.ok(og && fs.existsSync(`dist/${og}`), `${f} 공유 그림 ${og}`);
+    assert.equal(og === 'og.png', f === 'index.html' || f === 'dist/index.html', `${f} 공용 그림`);
     assert.doesNotMatch(h, /__[A-Z0-9]+__|undefined|NaN|noindex/, f);
   }
   const map = fs.readFileSync('dist/sitemap.xml', 'utf8');

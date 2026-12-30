@@ -381,3 +381,7 @@ figcaption { font-size: 13px; color: var(--sub); }
 .kept em { color: var(--seal); }
 .cost.mid .on :is(th, td) { color: var(--ink); font-weight: 700; }
 .cost.mid .on td { font-weight: 400; }
+.apart dl { display: grid; grid-template-columns: 1fr auto; margin: 6px 0 0; }
+.apart :is(dt, dd) { margin: 0; padding-block: 9px; border-top: 1px solid var(--rule); }
+.apart dd { padding-left: 12px; font-weight: 700; text-align: right; }
+.apart .owed { color: var(--seal); }
