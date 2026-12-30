@@ -24,9 +24,9 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
   const browser = await chromium.launch();
   const sizes = []; // 화면마다 잰 값: docs/screens.md로 남긴다
   // map: 'fake' 가짜 지도, 'off' 지도 서버가 안 됨
-  const open = async ({ map = 'off', walk = true, url = '/', store, todo = true, ...opt } = {}) => {
+  const open = async ({ map = 'off', fonts = false, walk = true, url = '/', store, todo = true, ...opt } = {}) => {
     const c = await browser.newContext({ viewport: { width: 390, height: 844 }, ...opt });
-    await c.route((u) => u.hostname !== 'localhost', (r) => (map === 'fake' && r.request().url().includes('dapi.kakao.com') ? r.fulfill({ contentType: 'text/javascript', path: 'test/fake-kakao.js' }) : r.abort()));
+    await c.route((u) => u.hostname !== 'localhost' && !(fonts && /^fonts\./.test(u.hostname)), (r) => (map === 'fake' && r.request().url().includes('dapi.kakao.com') ? r.fulfill({ contentType: 'text/javascript', path: 'test/fake-kakao.js' }) : r.abort()));
     await c.route('**/data/map.json*', (r) => (map === 'fake' ? r.fulfill({ json: { kakao: 'fake' } }) : r.fulfill({ status: 404 })));
     // 가짜 걷는 길: 두 점 사이에 꺾이는 곳 하나를 넣는다
     if (walk) await c.route('https://routing.openstreetmap.de/**', (r) => {
@@ -211,9 +211,19 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
     }),
   ];
   await Promise.all(jobs.map((j) => j().catch((e) => ok('검사 중 멈춤', false, e.message))));
+  // 폭 390에서 위에서부터 무엇이 어떤 크기로 놓이는지
+  const order = async (url, parts) => {
+    const p = await open({ map: 'fake', fonts: true, url, todo: false }); await p.waitForSelector('.payby'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(900);
+    return p.evaluate((parts) => parts.flatMap(([name, css]) => { const e = document.querySelector(css); if (!e) return []; const r = e.getBoundingClientRect(), s = getComputedStyle(e), hex = (c) => `#${c.match(/\d+/g).slice(0, 3).map((v) => (+v).toString(16).padStart(2, '0')).join('')}`; return [`| ${name} | ${Math.round(r.top + scrollY)}px | ${Math.round(r.height)}px | ${s.fontFamily.includes('Black Han') && s.fontFamily.indexOf('Black Han') < 3 ? 'Black Han Sans' : 'Noto Sans KR'} ${Math.round(parseFloat(s.fontSize))}px | ${hex(s.color)} |`]; }).join('\n'), parts);
+  };
+  const HEAD = '| 위에서부터 | 시작 | 높이 | 글꼴 | 글씨 색 |\n|---|---|---|---|---|\n';
+  const [homeOrder, metOrder] = await Promise.all([
+    order('/', [['차용증 제목 "너 나한테 32분 빚졌어"', '.iou h1'], ['빚진 시간만 붉게', '.iou h1 em'], ['무엇을 하는 곳인지 한 문장', '.lead'], ['내 출발지, 친구 출발지 칸', '#people'], ['만날 곳 정하기 단추', '#go'], ['예시 약속의 동네 이름', '.win h2'], ['두 사람의 시간 막대', '.tally ul']]),
+    order('/?p=분당~127.11~37.38&p=도봉~127.04~37.66', [['접힌 입력 한 줄(고치기)', '#trip'], ['만날 동네', '.win h2'], ['두 사람의 시간 막대', '.tally ul'], ['누가 몇 분 빚졌는지', '.even'], ['갚는 방법 두 가지', '.payby'], ['첫 가게 이름', '.win h3']]),
+  ]);
   const NAME = { '/': '첫 화면', '/six/': '여섯 AI가 모두 꼽은 가게', '/meet/gg-bundang--gg-ilsan/': '두 동네 약속', '/q/places-cafes--jinju/': '동네 카페 약속', '/list/': '모든 목록', '/first/': 'AI마다 첫 카페', '/year/': '시간 연말정산' };
   sizes.sort((x, y) => x[0].localeCompare(y[0]) || x[1] - y[1]);
-  if (!fail) require('fs').writeFileSync('docs/screens.md', `# 화면을 브라우저로 잰 값\n\n\`node test/trouble.cjs\`가 실제 크로미움에서 화면을 열어 재고, 모두 통과했을 때만 이 파일을 씁니다. 손으로 고치지 않습니다.\n\n| 화면 | 폭 | 가로 넘침 | 겹친 덩어리 | 가장 낮은 누르는 곳 | 가장 작은 글씨 |\n|---|---|---|---|---|---|\n${sizes.map(([u, w, ...m]) => `| ${NAME[u] ?? '정해진 약속'} | ${w}px | ${m[0]}px | ${m[1]} | ${m[2]}px | ${m[3]}px |`).join('\n')}\n`);
+  if (!fail) require('fs').writeFileSync('docs/screens.md', `# 화면을 브라우저로 잰 값\n\n\`node test/trouble.cjs\`가 실제 크로미움에서 화면을 열어 재고, 모두 통과했을 때만 이 파일을 씁니다. 손으로 고치지 않습니다.\n\n| 화면 | 폭 | 가로 넘침 | 겹친 덩어리 | 가장 낮은 누르는 곳 | 가장 작은 글씨 |\n|---|---|---|---|---|---|\n${sizes.map(([u, w, ...m]) => `| ${NAME[u] ?? '정해진 약속'} | ${w}px | ${m[0]}px | ${m[1]} | ${m[2]}px | ${m[3]}px |`).join('\n')}\n\n## 폭 390 첫 화면: 한 화면(844px)에 드는 것\n\n${HEAD}${homeOrder}\n\n## 폭 390 약속 화면: 읽는 순서\n\n\"친구에게 보내기\"는 순서와 상관없이 늘 화면 맨 아래에 붙어 있습니다.\n\n${HEAD}${metOrder}\n`);
   await browser.close(); server.close();
   console.log(fail ? `${fail}개 실패` : '모두 통과');
   process.exit(fail ? 1 : 0);
