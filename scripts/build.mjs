@@ -244,16 +244,21 @@ const [mid, fame, ours] = ways, better = ours.owe < mid.owe && ours.food >= mid.
 
 // 첫 화면의 사실: 여섯 AI가 모두 꼽은 카페가 있는 수도권 동네와, 서울에서 추천이 가장 모인 곳과 가장 갈린 곳
 const metroSix = metro.filter((k) => topAi(k) === 6), nearSix = metroSix[0], seoulRank = [...seoulCafe].sort((a, b) => cafeAi(b) - cafeAi(a));
-const shownCafe = [...new Set([...metroSix.slice(0, 2), ...seoulRank.slice(0, 2), ...['seoul-jung', 'seoul-gangnam'].filter((k) => seoulCafe.includes(k)), ...seoulLow.slice(0, 2)])].slice(0, 6).sort((a, b) => cafeAi(b) - cafeAi(a));
 
 // 추천이 모인 카페를 찾아갈수록 생기는 빚: 기준을 넘는 카페가 있는 동네 중 시간으로 가장 가운데에서 만날 때 두 사람의 시간 차이
 const rare = [0, 4, 5, 6].map((v) => ({ v, list: metro.filter((k) => topAi(k) >= v) })).filter((x) => x.list.length).map((x) => ({ ...x, owe: mean(always(x.list).map((y) => y.owe / 10)) }));
+
+const homes = (k) => { const m = new Map(); for (const [ai, n, id] of firstOf[k].shops) m.set(id, { n, bits: (m.get(id)?.bits ?? 0) | (1 << ai) }); return [...m.values()].sort((a, b) => bits(b.bits) - bits(a.bits)); };
+const looseSame = Object.values(firstOf).flatMap(({ shops }) => shops.flatMap((x, i) => shops.slice(i + 1).map((y) => x[2].includes(y[2]) || y[2].includes(x[2])))); // 이름 하나가 다른 이름에 들어 있으면 같은 집으로 후하게
+const loosePct = ((looseSame.filter(Boolean).length / looseSame.length) * 100).toFixed(1), splitOrder = Object.keys(firstOf).sort((a, b) => homes(b).length - homes(a).length || firstOf[a].place.localeCompare(firstOf[b].place, 'ko'));
 
 // 첫 화면
 const demoStarts = [{ n: '노원역', at: [127.063, 37.656] }, { n: '부천역', at: [126.783, 37.484] }]; // 나, 친구
 const lastAt = { n: '영등포', at: areas['seoul-yeongdeungpo'].at }, demoLast = { n: lastAt.n, far: demoStarts.map((s) => mins(s.at, lastAt.at)) };
 const owed = minText(spread(demoLast.far)); // 첫 화면 제목의 빚은 아래 예시에서 잰 값
 const demo = choose(areas, demoStarts.map((s) => s.at), USUAL, demoLast.far);
+// 첫 화면에 펼칠 지역: 예시로 정한 동네에서 답이 다 갈렸으면 그곳, 아니면 다 갈린 다른 곳
+const shown6 = [demo.slug, split6].find((k) => allDiffer.includes(k)) ?? split6;
 // 같은 두 사람이라도 지난번에 만난 곳이 다르면 이번 동네가 달라진다
 const lasts = [null, 'seoul-yeongdeungpo', 'seoul-gwangjin'].map((k) => {
   const at = demoStarts.map((s) => s.at), to = choose(areas, at, USUAL, k && at.map((x) => mins(x, areas[k].at)));
@@ -267,20 +272,17 @@ page({
   h1: `너 나한테<br><em>${owed}</em> 빚졌어`,
   iou: `지난번 ${lastAt.n}까지 나는 ${minText(demoLast.far[0])}, 친구는 ${minText(demoLast.far[1])} 걸렸어요. 이번엔 ${demo.name}에서 갚아요.`,
   lead: '이번엔 덜 온 친구가 더 오게, 만날 곳을 정해요.',
-  out: `${card(demoStarts, demo, { head: `예시: 위의 ${owed} 빚, 이번에 갚으면`, last: demoLast })}<div class="try" id="try"><a href="${base}/?${esc(new URLSearchParams([...demoStarts.map((x) => ['p', `${x.n}~${x.at.join('~')}`]), ['l', `${lastAt.n}~${lastAt.at.join('~')}`]]))}">이 예시로 해 보기</a><p><b>지난번만 바꿔 보기</b></p><p class="swapto">${lasts.map(([n, to, url]) => `<a href="${url}">${n} <b>${to}</b></a>`).join('')}</p><p>보낸 약속은 두 사람의 시간 장부에 쌓여요. 다음에 열면 누가 갚을 차례인지 먼저 보여요.</p></div>`,
+  out: `${card(demoStarts, demo, { head: `예시: 위의 ${owed} 빚, 이번에 갚으면`, last: demoLast })}<div class="try" id="try"><a href="${base}/?${esc(new URLSearchParams([...demoStarts.map((x) => ['p', `${x.n}~${x.at.join('~')}`]), ['l', `${lastAt.n}~${lastAt.at.join('~')}`]]))}">이 예시로 해 보기</a><p><b>지난번만 바꿔 보기</b></p><p class="swapto">${lasts.map(([n, to, url]) => `<a href="${url}">${n} <b>${to}</b></a>`).join('')}</p></div>`,
   data: { starts: demoStarts, last: lastAt, demo: true },
-  extra: `<section class="fact"><div><h2>AI가 입 모은 카페는<br>드물어서 멀어요</h2>
-<p>수도권 ${pairs.length}쌍이 이런 카페가 있는 동네 중 가장 가운데에서 만난다면, 약속 한 번에 생기는 시간 빚이에요. 외진 곳이라서가 아니라 그런 동네가 몇 없어서 멀어져요.</p>
-<table class="cost rare"><thead><tr><td></td><th>있는 곳</th><th>빚</th></tr></thead><tbody>${rare.map((x) => `<tr${x.v === 5 ? ' class="on"' : ''}><th>${x.v === 6 ? '여섯 AI가 모두 꼽은 카페' : x.v ? `AI ${x.v}곳 이상이 꼽은 카페` : '아무 카페나'}</th><td>${x.list.length}개 동네</td><td>${minText(x.owe)}</td></tr>`).join('')}</tbody></table>
-<p>${seoulTop6 || !nearSix ? '' : `여섯 AI가 모두 꼽은 카페는 서울에 없고, 수도권에서 ${areas[nearSix].n}의 ${esc(areas[nearSix].q.k[0][0])}${metroSix.length > 1 ? ` 등 ${metroSix.length}곳` : ' 하나'}예요. `}그래서 SixPick은 추천과 오는 시간을 함께 재고, 남은 빚은 다음 약속에서 갚게 해요.</p></div>
-<div><ul class="all6">${shownCafe.map((k) => `<li><a href="${base}/q/places-cafes--${k}/"><i>${pin(areas[k].q.k[0][1])}</i><b>${areas[k].n}</b> <span>${esc(areas[k].q.k[0][0])}, AI ${cafeAi(k)}곳</span></a><a class="why6" href="${proof('k', k)}" target="_blank" rel="noopener" aria-label="${areas[k].n} 카페 GenRank.com 근거">근거</a></li>`).join('')}</ul>
-<p class="week">근거: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정</p><p class="ways"><a class="six" href="${base}/six/">서울 동네 모두 보기</a> <a class="six" href="${base}/first/">각자 AI에게 물으면 ${100 - samePct}%는 다른 집</a> <a class="six" href="${base}/list/">공평하면 맛집을 포기해야 할까?</a></p></div></section>`,
+  extra: `<section class="fact"><div><h2>각자 AI에게 물으면<br>${100 - samePct}%는 다른 집</h2>
+<p>${esc(firstOf[shown6].place)} 카페를 물었더니 여섯 AI가 맨 처음 부른 집이 ${new Set(firstOf[shown6].shops.map((x) => x[2])).size === 6 ? '모두 달라요' : '갈려요'}. ${splitOrder.length}개 지역에서 AI를 둘씩 견주니 같은 집은 100번에 ${samePct}번이었어요.</p>
+<p>둘이 각자 물어보면 약속이 안 잡혀요. 그래서 SixPick은 여러 AI가 함께 꼽은 집 하나로 정해요.</p>
+<p class="ways"><a class="six" href="${base}/first/">${splitOrder.length}개 지역 답 모두 보기</a></p></div>
+<div><ul class="said">${firstOf[shown6].shops.map(([ai, n]) => `<li>${pin(1 << ai)}<span>${AI_NAME[ai]}</span><b>${esc(n)}</b></li>`).join('')}</ul>
+<p class="week"><a href="${proof('k', shown6)}" target="_blank" rel="noopener">${esc(firstOf[shown6].place)} 카페 GenRank.com 근거</a> ${weekText(week)} 측정</p></div></section>`,
 });
 
 // 93%의 근거: 지역마다 AI들이 맨 처음 부른 카페를 모두 싣는다. 같은 집끼리 묶어 갈린 집이 많은 순서로
-const homes = (k) => { const m = new Map(); for (const [ai, n, id] of firstOf[k].shops) m.set(id, { n, bits: (m.get(id)?.bits ?? 0) | (1 << ai) }); return [...m.values()].sort((a, b) => bits(b.bits) - bits(a.bits)); };
-const looseSame = Object.values(firstOf).flatMap(({ shops }) => shops.flatMap((x, i) => shops.slice(i + 1).map((y) => x[2].includes(y[2]) || y[2].includes(x[2])))); // 이름 하나가 다른 이름에 들어 있으면 같은 집으로 후하게
-const loosePct = ((looseSame.filter(Boolean).length / looseSame.length) * 100).toFixed(1), splitOrder = Object.keys(firstOf).sort((a, b) => homes(b).length - homes(a).length || firstOf[a].place.localeCompare(firstOf[b].place, 'ko'));
 page({
   path: 'first/',
   og: 'og/six.png',
@@ -313,6 +315,9 @@ page({
 ${cafe6.length && !seoulTop6 ? `<h3>여섯 AI가 모두 꼽은 카페 서울엔 없어요</h3>
 <p>서울 동네 ${seoulCafe.length}곳의 1위 카페는 많아야 AI ${seoulBest}곳이 추천했어요. ${seoulLow.map((k) => areas[k].n).join(', ')}에서는 1위도 ${cafeAi(seoulLow[0])}곳뿐이에요. 여섯 곳이 모두 꼽은 카페는 전국 ${allCafe.length}개 동네 중 ${cafe6.length}곳, 모두 서울 밖에 있어요.</p>` : `<h3>여섯 AI가 모두 꼽은 카페 ${allCafe.length}개 동네 중 ${cafe6.length}곳</h3>
 <p>동네마다 1위 카페를 추천한 AI가 몇 곳인지 세었어요. 대부분은 AI마다 다른 카페를 꼽아요.</p>`}
+<h3>입 모은 카페는 드물어서 멀어요</h3>
+<p>수도권 ${pairs.length}쌍이 이런 카페가 있는 동네 중 가장 가운데에서 만난다면, 약속 한 번에 생기는 시간 빚이에요. 외진 곳이라서가 아니라 그런 동네가 몇 없어서 멀어져요.</p>
+<table class="cost rare"><thead><tr><td></td><th>있는 곳</th><th>빚</th></tr></thead><tbody>${rare.map((x) => `<tr${x.v === 5 ? ' class="on"' : ''}><th>${x.v === 6 ? '여섯 AI가 모두 꼽은 카페' : x.v ? `AI ${x.v}곳 이상이 꼽은 카페` : '아무 카페나'}</th><td>${x.list.length}개 동네</td><td>${minText(x.owe)}</td></tr>`).join('')}</tbody></table>
 <ul class="all6">${[...cafe6, ...seoulLow].slice(0, 7).map((k) => `<li><a href="${base}/q/places-cafes--${k}/"><i>${pin(areas[k].q.k[0][1])}</i><b>${areas[k].n}</b> <span>${esc(areas[k].q.k[0][0])}, AI ${cafeAi(k)}곳</span></a><a class="why6" href="${proof('k', k)}" target="_blank" rel="noopener" aria-label="${areas[k].n} 카페 GenRank.com 근거">근거</a></li>`).join('')}</ul><details class="all25"><summary>서울 ${seoulCafe.length}개 동네 모두 보기</summary><ul class="all6">${[...seoulCafe].sort((a, b) => cafeAi(b) - cafeAi(a)).map((k) => `<li><a href="${proof('k', k)}" target="_blank" rel="noopener"><b>${areas[k].n}</b> <span>${esc(areas[k].q.k[0][0])}, AI ${cafeAi(k)}곳</span></a></li>`).join('')}</ul></details></div>
 <div><ul class="all6">${everyone.map((s) => `<li><a href="${base}/${encodeURI(shopPath(s.slug, s.name))}"><b>${esc(s.name)}</b> <span>${areas[s.slug].n} ${CAT_NAME[s.cat]}</span></a><a class="why6" href="${proof(s.cat, s.slug)}" target="_blank" rel="noopener" aria-label="${esc(s.name)} GenRank.com 근거">근거</a></li>`).join('')}</ul></div></section>`,
 });

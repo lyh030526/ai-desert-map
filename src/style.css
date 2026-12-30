@@ -314,3 +314,18 @@ figcaption { font-size: 13px; color: var(--sub); }
 .rare .on > * { color: var(--ink) !important; font-weight: 700; }
 .rare .on td { font-weight: 400; }
 .rare .on td:last-child { color: var(--seal) !important; }
+
+#last.shut .row { display: none; }
+#last:not(.shut) .add-last { display: none; }
+.add-last { min-height: 44px; padding: 0; border: 0; background: none; color: var(--ink); font: 700 15px var(--body); text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+.stay { margin: 10px 0 0; font-size: 14px; color: var(--sub); }
+.prior { padding: 14px 16px 16px; border-bottom: 1px solid var(--rule); }
+.prior b { display: block; }
+#last.shut { margin-top: -8px; }
+.prior p { margin: 0 0 8px; font-size: 15px; }
+.said { list-style: none; margin: 0; padding: 0; }
+.said li { display: grid; grid-template-columns: 22px 112px 1fr; gap: 10px; align-items: center; min-height: 48px; border-top: 1px solid var(--rule); }
+.said svg { display: block; width: 22px; height: 28px; }
+.said span { font-size: 14px; color: var(--sub); }
+.said + .week { margin-top: 12px; }
+@media (min-width: 900px) { .prior { padding: 16px 24px 18px; } }

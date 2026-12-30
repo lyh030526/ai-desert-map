@@ -39,6 +39,7 @@ const mine = () => (asked ? 1 : 0);
 let kept = ''; // 이 화면에서 이미 보내거나 달력에 넣은 약속의 날짜
 let earlier = []; // 지난번보다 더 전에 만난 곳들 [{n, at}], 오래된 순서
 let goal = null; // 지난 약속 때 말한 다음 동네. 지난번이나 사람을 고치면 잊는다
+let openL = false; // 지난번 칸은 부르면 편다
 let last = null, noLast = false; // 지난번: {n, at} 또는 지금까지 합친 시간 {n, far, sum}
 const spotOf = (i) => (i === 'L' ? last : people[i]);
 function rows() {
@@ -47,7 +48,8 @@ function rows() {
   lastRow();
 }
 function lastRow() {
-  $('#last').innerHTML = field('L', `지난번에 만난 곳 <span>${earlier.length ? `그전에 ${earlier.map((e) => esc(e.n)).join(', ')}` : '처음이면 비워 두세요'}</span>`, last?.n ?? '', '예: 영등포',
+  $('#last').classList.toggle('shut', !openL && !last && !earlier.length);
+  $('#last').innerHTML = '<button type="button" class="add-last" data-last>+ 지난번에 만난 곳</button>' + field('L', `지난번에 만난 곳 <span>${earlier.length ? `그전에 ${earlier.map((e) => esc(e.n)).join(', ')}` : '처음이면 비워 두세요'}</span>`, last?.n ?? '', '예: 영등포',
     last?.at && earlier.length < 9 ? '<button type="button" class="side" data-before>+ 한 번 더</button>' : earlier.length ? '<button type="button" class="side" data-clear>지우기</button>' : '');
 }
 const sq = (s) => s.replace(/\s/g, '').toLowerCase();
@@ -249,11 +251,11 @@ async function decide(wish, quiet, who, prev) {
     kept = '';
     if (last && !last.at && !last.far) {
       const [o] = await suggest(last.n).catch(() => []);
-      if (!o) { say(`지난번에 만난 "${last.n}"${josa(last.n, '을', '를')} 찾지 못했어요. 동네나 역 이름으로 적거나 비워 주세요.`); fold(false); return $('#pL').focus(); }
+      if (!o) { say(`지난번에 만난 "${last.n}"${josa(last.n, '을', '를')} 찾지 못했어요. 동네나 역 이름으로 적거나 비워 주세요.`); openL = true; fold(false); $('#last').classList.remove('shut'); return $('#pL').focus(); }
       last = { n: o.n, at: o.at.map((v) => +v.toFixed(3)) };
       lastRow();
     }
-    if (!last && !noLast && !earlier.length) { last = recall(ready); goal = last?.met[0].then ?? null; $('#pL').value = last?.n ?? ''; }
+    if (!last && !noLast && !earlier.length) { last = recall(ready); goal = last?.met[0].then ?? null; lastRow(); }
   }
   const back = travelled(quiet ? prev : last, ready);
   $('#go').setAttribute('aria-busy', 'true');
@@ -291,11 +293,18 @@ function draw() {
   const { pick, stops, area, week } = now;
   fold(false);
   $('#out').innerHTML = `${note({ starts: now.people, pick, stops, when: now.quiet === 'demo' ? '' : when(), head: now.quiet === 'demo' ? $('#out .bh').textContent : '', week, area: area.n, last: now.back, plan: now.plan, then: now.then, split: apart(now.areas, stops, now.people, pick, now.back) })}${now.quiet === 'demo' ? $('#try')?.outerHTML ?? '' : `<div class="sendbar"><p class="done" id="done" role="status"></p><button type="button" class="main" data-act="send">친구에게 보내기</button></div><div class="acts"><button type="button" data-act="pic">시간 차용증</button><button type="button" data-act="cal">달력에 넣기</button>${turns() > 1 ? '<button type="button" data-act="next">다른 가게로</button>' : ''}</div><div class="snap" id="snap"></div>`}`;
+  if (now.quiet !== 'demo' && !now.back && now.people.length > 1) $('#out .win').insertAdjacentHTML('afterend', prior());
   if (!now.quiet) fold(true);
   if (!now.quiet) history.replaceState(null, '', link());
   if (!calm && !now.quiet) $('#out').animate([{ transform: 'translateY(14px)', opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-out' });
   paint(stops);
   if (!now.quiet && stops.length > 1 && stops.every((s) => s.at)) road(stops.map((s) => s.at)).then((way) => measured(stops, way));
+}
+/** 첫 약속이면 지난번에 만난 곳을 한 번 눌러 고르게 한다: 가깝지만 한쪽이 더 걸리는 동네 세 곳 */
+function prior() {
+  const near = Object.entries(now.areas).filter(([k, a]) => k !== now.pick.slug && !a.sido).map(([k, a]) => { const far = now.people.map((p) => mins(p.at, a.at)); return { k, n: a.n, top: Math.max(...far), gap: Math.max(...far) - Math.min(...far) }; })
+    .filter((x) => x.gap > EVEN).sort((a, b) => a.top - b.top).slice(0, 3);
+  return `<div class="prior"><p><b>지난번엔 어디서 만났어요?</b> 누르면 그 빚부터 갚아요</p><div class="chips small" role="group" aria-label="지난번에 만난 곳">${near.map((x) => `<button type="button" data-prior="${x.k}">${esc(x.n)}</button>`).join('')}<button type="button" data-prior="">다른 곳</button></div></div>`;
 }
 /** '다른 가게로'를 몇 번까지 바꿀 수 있는지 */
 const turns = () => Math.max(Math.min(now.list.length, 12), now.stops.some((s) => !s.bits && !s.open) ? 6 : 1);
@@ -606,6 +615,13 @@ document.addEventListener('click', async (e) => {
   if (b.dataset.view) { view = b.dataset.view; return paint(now.stops); }
   if (b.dataset.act === 'next') { const at = now; at.k = (at.k + 1) % turns(); const stops = await fill(at.list[at.k % at.list.length], at.items, at.pick, at.k); if (now === at) { at.stops = stops; draw(); } return; }
   if ('before' in b.dataset) { earlier.push({ n: last.n, at: last.at }); last = null; noLast = true; lastRow(); return $('#pL').focus(); }
+  if ('last' in b.dataset) { openL = true; lastRow(); return $('#pL').focus(); }
+  if ('prior' in b.dataset) {
+    const a = now.areas[b.dataset.prior];
+    if (!a) { openL = true; fold(false); lastRow(); return $('#pL').focus(); }
+    last = { n: a.n, at: a.at.map((v) => +v.toFixed(3)) }; noLast = false; lastRow();
+    return go();
+  }
   if ('clear' in b.dataset) { earlier = []; lastRow(); return go(); }
   if (b.dataset.pic) { const k = books[+b.dataset.pic]; return picture(`시간 장부, 지금까지 ${k.hist.length}번`, k.who, past4(k), b.closest('.book').querySelector('.shot')); }
   if (b.dataset.act === 'pic') return picture(`${dayText(when())} ${now.pick.name}`, now.people, [...(now.back ? past4(now.back) : []), { n: now.pick.name, far: now.pick.far }], $('#snap'));
