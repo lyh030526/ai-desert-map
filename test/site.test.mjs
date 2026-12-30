@@ -152,3 +152,21 @@ test('사서 갚기: 덜 걸린 사람에게 빚만큼 더하고 최저임금으
   assert.equal(worth(60), '10,700원');
   assert.equal(worth(32), '5,710원');
 });
+
+test('이번 주 처음 나온 이름: 원본 4주 답에서 다시 센 GPT 비율이 화면에 적힌 값과 같다', () => {
+  const same = (x) => x.replace(/\([^)]*\)/g, '').replace(/\s+/g, '').toLowerCase(), used = new Set(Object.values(CAT));
+  let all = 0, fresh = 0;
+  for (const f of fs.readdirSync('data/raw/region')) {
+    if (!used.has(f.split('--')[0])) continue;
+    const q = JSON.parse(fs.readFileSync(`data/raw/region/${f}`)), gpt = q.responses.find((r) => r.model_id.startsWith('openai/'));
+    if (!gpt) continue;
+    const name = new Map([...q.entities, ...q.responses.flatMap((r) => r.entities)].map((e) => [e[0], same(e[1])]));
+    for (const key of new Set(gpt.entities.map((e) => same(e[1])))) {
+      let n = 0;
+      for (const [id, m, count] of q.cells) if (m === gpt.model_id && name.get(id) && (name.get(id).includes(key) || key.includes(name.get(id)))) n += count;
+      all++; if (n <= 1) fresh++;
+    }
+  }
+  const pct = Math.round((fresh / all) * 100);
+  assert.ok(fs.readFileSync('dist/index.html', 'utf8').includes(`${pct}%는 새 이름`), `${pct}`);
+});

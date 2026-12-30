@@ -216,6 +216,11 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
     const p = await open({ map: 'fake', fonts: true, url, todo: false }); await p.waitForSelector('.payby'); await p.evaluate(() => document.fonts.ready); await p.waitForTimeout(900);
     return p.evaluate((parts) => parts.flatMap(([name, css]) => { const e = document.querySelector(css); if (!e) return []; const r = e.getBoundingClientRect(), s = getComputedStyle(e), hex = (c) => `#${c.match(/\d+/g).slice(0, 3).map((v) => (+v).toString(16).padStart(2, '0')).join('')}`; return [`| ${name} | ${Math.round(r.top + scrollY)}px | ${Math.round(r.height)}px | ${s.fontFamily.includes('Black Han') && s.fontFamily.indexOf('Black Han') < 3 ? 'Black Han Sans' : 'Noto Sans KR'} ${Math.round(parseFloat(s.fontSize))}px | ${hex(s.color)} |`]; }).join('\n'), parts);
   };
+  { // 같은 두 사람도 지난번에 만난 곳만 바꾸면 빚과 이번 동네가 달라진다. 입력 없이 첫 화면에서
+    const p = await open({}), got = []; await p.waitForTimeout(300);
+    for (const b of await p.$$('[data-was]')) { await b.click(); await p.waitForTimeout(250); got.push([await b.$eval('b', (x) => x.textContent), await p.textContent('#out .win h2'), await p.textContent('.iou h1'), await b.getAttribute('aria-pressed')]); }
+    ok('지난번만 바꿔도 답이 넷으로 갈림', got.length === 4 && new Set(got.map((x) => x[0])).size === 4 && new Set(got.map((x) => x[2])).size === 4 && got.every((x) => x[1] === `${x[0]}에서 만나요` && x[3] === 'true'), got.map((x) => x.slice(0, 3).join(' ')).join(' / ')); await p.close();
+  }
   for (const width of [390, 320]) { const p = await open({ viewport: { width, height: 844 } }); await p.waitForTimeout(300); const h0 = await p.textContent('.iou h1'), y0 = (await p.locator('#people').boundingBox()).y; await p.click('[data-press]'); const h1 = await p.textContent('.iou'), y1 = (await p.locator('#people').boundingBox()).y; await p.click('[data-press]'); ok(`외상 도장을 누르면 갚아지고, 다시 누르면 돌아옴 ${width}`, /32분/.test(h0) && /빚이 없어/.test(h1) && /다갚음/.test(h1) && Math.abs(y1 - y0) < 1 && (await p.textContent('.iou h1')) === h0, `${h1} ${y0} ${y1}`); await p.close(); }
   const HEAD = '| 위에서부터 | 시작 | 높이 | 글꼴 | 글씨 색 |\n|---|---|---|---|---|\n';
   const [homeOrder, metOrder] = await Promise.all([

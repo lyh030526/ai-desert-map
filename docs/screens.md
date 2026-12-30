@@ -43,9 +43,9 @@
 |---|---|---|---|---|
 | 차용증 제목 "너 나한테 32분 빚졌어" | 103px | 99px | Black Han Sans 45px | #16181d |
 | 빚진 시간만 붉게 | 154px | 44px | Black Han Sans 45px | #d3261c |
-| 무엇을 하는 곳인지 한 문장 | 254px | 50px | Noto Sans KR 16px | #16181d |
-| 내 출발지, 친구 출발지 칸 | 314px | 90px | Noto Sans KR 16px | #16181d |
-| 만날 곳 정하기 단추 | 440px | 58px | Noto Sans KR 19px | #ffffff |
+| 무엇을 하는 곳인지 한 문장 | 308px | 50px | Noto Sans KR 16px | #16181d |
+| 내 출발지, 친구 출발지 칸 | 368px | 90px | Noto Sans KR 16px | #16181d |
+| 만날 곳 정하기 단추 | 494px | 58px | Noto Sans KR 19px | #ffffff |
 | 예시 약속의 동네 이름 | 621px | 41px | Black Han Sans 35px | #16181d |
 | 두 사람의 시간 막대 | 676px | 157px | Noto Sans KR 16px | #16181d |
 

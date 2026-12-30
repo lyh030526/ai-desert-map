@@ -261,7 +261,7 @@ async function decide(wish, quiet, who, prev) {
     if (!last && !noLast && !earlier.length) { last = recall(ready); goal = last?.met[0].then ?? null; lastRow(); }
   }
   const back = travelled(quiet ? prev : last, ready);
-  $('#go').setAttribute('aria-busy', 'true');
+  if (!quiet) $('#go').setAttribute('aria-busy', 'true');
   try {
     const { areas, week } = await load(), way = (!quiet && goal && back && promised(areas, ready.map((p) => p.at), course, back.far, goal)) || choose(areas, ready.map((p) => p.at), quiet ? USUAL : course, back?.far);
     // 사서 갚기로 하면 멀리 갈 까닭이 없다: 가운데에서 만나고 남는 시간만 산다
@@ -330,6 +330,8 @@ const keep = (again) => {
 };
 /** 장부가 있으면 맨 위 예시 차용증을 내 진짜 차용증으로 바꾼다 */
 let sample = '';
+const demoPage = JSON.parse($('#page').textContent);
+let was = demoPage.was?.['seoul-yeongdeungpo']; // 첫 화면 예시에서 고른 지난번
 function mine1() {
   const box = $('.iou'), b = books.find((x) => x.who.length === 2);
   if (!box) return;
@@ -559,11 +561,20 @@ document.addEventListener('keydown', (e) => {
 });
 $('#f').onsubmit = (e) => { e.preventDefault(); const a = document.activeElement; if (a?.id === 'own' && a.value.trim()) return addOwn(); if (a?.matches('[data-i]') && !$(`#s${a.dataset.i}`).hidden && !spotOf(a.dataset.i)?.at) return take(a.dataset.i, $(`#s${a.dataset.i}`).found[0]); cup = false; go(); };
 document.addEventListener('click', async (e) => {
+  if (e.target.closest('[data-was]')) { // 같은 두 사람도 지난번에 만난 곳이 다르면 빚과 이번 동네가 달라진다
+    const on = e.target.closest('[data-was]');
+    document.querySelectorAll('[data-was]').forEach((x) => x.setAttribute('aria-pressed', String(x === on)));
+    was = demoPage.was[on.dataset.was];
+    $('.iou').style.minHeight = '';
+    $('.iou').innerHTML = was.iou;
+    $('#out').innerHTML = was.out;
+    $('#where').hidden = true; // 새 동네의 지도가 그려질 때까지
+    return go(null, 'demo', demoPage.starts, was.last);
+  }
   if (e.target.closest('[data-press]')) { // 첫 화면 차용증의 도장을 누르면 그 자리에서 갚아 본다
     const box = $('.iou'), pay = !$('.press').classList.contains('paid');
-    sample ||= box.innerHTML;
     box.style.minHeight = pay ? `${box.getBoundingClientRect().height}px` : ''; // 글이 짧아져도 아래 칸이 밀리지 않게
-    box.innerHTML = pay ? $('#paid').innerHTML : sample;
+    box.innerHTML = pay ? was.paid : was.iou;
     $('.press').classList.add('slam');
     $('.press').focus({ preventScroll: true });
     return;
