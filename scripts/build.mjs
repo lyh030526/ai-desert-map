@@ -263,7 +263,6 @@ const lastAt = { n: '영등포', at: areas['seoul-yeongdeungpo'].at }, demoLast 
 const owed = minText(spread(demoLast.far)); // 첫 화면 제목의 빚은 아래 예시에서 잰 값
 const demo = choose(areas, demoStarts.map((s) => s.at), USUAL, demoLast.far);
 // 첫 화면에 펼칠 지역: 예시로 정한 동네에서 답이 다 갈렸으면 그곳, 아니면 다 갈린 다른 곳
-const shown6 = [demo.slug, split6].find((k) => allDiffer.includes(k)) ?? split6;
 // 같은 두 사람이라도 지난번에 만난 곳이 다르면 이번 동네가 달라진다
 const lasts = [null, 'seoul-yeongdeungpo', 'seoul-gwangjin'].map((k) => {
   const at = demoStarts.map((s) => s.at), to = choose(areas, at, USUAL, k && at.map((x) => mins(x, areas[k].at)));
@@ -289,17 +288,14 @@ page({
 <p>노원역과 부천역이 올해 ${yearly.map((h) => `${h.n}에서 ${h.times}번`).join(', ')} 만났다면, 부천역이 <b>${minText(yearGap)}</b>을 빚졌어요. 커피로는 <b>${worth(yearGap)}어치</b>예요.</p>
 <p>이 빚을 그대로 이어서 다음엔 ${yearNext.name}에서 만나요. AI ${bits(yearNext.shops.at(-1)[0].bits)}곳이 추천한 ${esc(yearNext.shops.at(-1)[0].name)}도 있어요.</p>
 <p class="week"><a href="${proof(yearNext.shops.at(-1)[0].cat, yearNext.slug)}" target="_blank" rel="noopener">${yearNext.name} 카페 GenRank.com 근거</a> ${weekText(week)} 측정</p>
-<p class="ways"><a class="six" href="${base}/year/">우리 연말정산 하기</a></p>
-<h3>지도 가운데는 시간 가운데가 아니에요</h3>
+<p class="ways"><a class="six" href="${base}/year/">우리 연말정산 하기</a></p></div>
+<div><h3>지도 가운데는 시간 가운데가 아니에요</h3>
 <p>${areas[seen.a].n}${josa(areas[seen.a].n, '과', '와')} ${areas[seen.b].n}, 전철로 걸리는 시간이에요.</p>
 <table class="cost mid"><thead><tr><td></td><th>${areas[seen.a].n}</th><th>${areas[seen.b].n}</th></tr></thead><tbody>${[['지도 가운데', seen.line], ['시간 가운데', seen.time]].map(([n, x], i) => `<tr${i ? ' class="on"' : ''}><th>${n} ${x.n}</th>${x.far.map((d) => `<td>${minText(d)}</td>`).join('')}</tr>`).join('')}</tbody></table>
 <p>수도권 ${pairs.length}쌍 중 ${missPct}%가 이래요. ${seen.time.n}에는 AI ${bits(areas[seen.time.k].q.k[0][1])}곳이 추천한 카페 ${esc(areas[seen.time.k].q.k[0][0])}도 있어요.</p>
-<p class="week"><a href="${proof('k', seen.time.k)}" target="_blank" rel="noopener">${seen.time.n} 카페 GenRank.com 근거</a> ${weekText(week)} 측정. 시간은 시간표로 어림한 값</p></div>
-<div class="sixsay"><h2>각자 AI에게 물으면<br>${100 - samePct}%는 다른 집</h2>
-<p>${esc(firstOf[shown6].place)} 카페를 물었더니 여섯 AI가 맨 처음 부른 집이 ${new Set(firstOf[shown6].shops.map((x) => x[2])).size === 6 ? '모두 달라요' : '갈려요'}. 그래서 SixPick은 여러 AI가 함께 꼽은 집 하나로 정해요.</p>
-<ul class="said">${firstOf[shown6].shops.map(([ai, n]) => `<li>${pin(1 << ai)}<span>${AI_NAME[ai]}</span><b>${esc(n)}</b></li>`).join('')}</ul>
-<p class="week"><a href="${proof('k', shown6)}" target="_blank" rel="noopener">${esc(firstOf[shown6].place)} 카페 GenRank.com 근거</a> ${weekText(week)} 측정</p>
-<p class="ways"><a class="six" href="${base}/first/">${splitOrder.length}개 지역 답과 근거 모두 보기</a></p></div></section>`,
+<p class="week"><a href="${proof('k', seen.time.k)}" target="_blank" rel="noopener">${seen.time.n} 카페 GenRank.com 근거</a> ${weekText(week)} 측정. 시간은 시간표로 어림한 값</p>
+<h3>가게는 여러 AI가 함께 꼽은 집으로</h3>
+<p>친구와 각자 AI에게 물으면 ${100 - samePct}%는 다른 집이 나와요. 그래서 하나로 정해 드려요. <a href="${base}/first/">${splitOrder.length}개 지역 답과 GenRank.com 근거</a></p></div></section>`,
 });
 
 page({

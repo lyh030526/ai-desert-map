@@ -230,7 +230,7 @@ form { margin-top: 18px; }
 .cost.three .on td { font-weight: 400; }
 .cost.three :is(td, thead th):last-child { padding-right: 8px; }
 .cost.three tbody th { padding-left: 8px; }
-.apart a { display: flex; align-items: center; min-height: 44px; margin-bottom: -10px; font-weight: 700; text-underline-offset: 4px; }
+.apart > a, p.apart a { display: flex; align-items: center; min-height: 44px; margin-bottom: -10px; font-weight: 700; text-underline-offset: 4px; }
 .back .result { display: none !important; }
 .ledger > summary { min-height: 44px; padding: 10px 0; cursor: pointer; }
 .move { min-height: 44px; padding: 0; border: 0; background: none; font-size: 15px; font-weight: 400; text-decoration: underline; text-underline-offset: 4px; }
@@ -370,8 +370,6 @@ figcaption { font-size: 13px; color: var(--sub); }
 
 .fact p:not(.week) > a:not(.six) { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
 .fact .six[href$='/year/'] { display: grid; place-items: center; width: 100%; max-width: 358px; min-height: 52px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; font: 700 16px var(--body); text-decoration: none; }
-.sixsay .said { margin-top: 14px; }
-@media (max-width: 899px) { .fact > .sixsay { margin-top: 30px; padding-top: 22px; border-top: 2px solid var(--ink); } }
 .kept { margin-top: 14px; padding-top: 2px; border-top: 1px solid var(--rule); }
 .kept ol { list-style: none; margin: 8px 0 0; padding: 0; border: 2px solid var(--ink); }
 .kept li { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; min-height: 44px; padding: 0 12px; }
@@ -382,6 +380,8 @@ figcaption { font-size: 13px; color: var(--sub); }
 .cost.mid .on :is(th, td) { color: var(--ink); font-weight: 700; }
 .cost.mid .on td { font-weight: 400; }
 .apart dl { display: grid; grid-template-columns: 1fr auto; margin: 6px 0 0; }
-.apart :is(dt, dd) { margin: 0; padding-block: 9px; border-top: 1px solid var(--rule); }
-.apart dd { padding-left: 12px; font-weight: 700; text-align: right; }
+.apart :is(dt, dd) { display: flex; align-items: center; min-height: 46px; margin: 0; border-top: 1px solid var(--rule); }
+.apart dt a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; margin-right: 4px; font-weight: 700; text-underline-offset: 4px; }
+.apart .src { margin: 0; font-size: 13px; color: var(--sub); }
+.apart dd { justify-content: flex-end; padding-left: 12px; font-weight: 700; }
 .apart .owed { color: var(--seal); }

@@ -303,11 +303,11 @@ export function apart(areas, stops, starts = [], pick = null, last = null) {
   if (starts.length === 2 && cafe && pick) { // 이 두 사람이 AI가 더 많이 꼽은 카페를 찾아가면 빚이 어떻게 되는지
     const n = votes(cafe.bits), owe = (far) => Math.abs(far[0] + (last?.far[0] ?? 0) - far[1] - (last?.far[1] ?? 0)), here = owe(pick.far);
     const [to] = Object.entries(areas).filter(([, a]) => !a.sido && votes(a.q.k?.[0]?.[1] ?? 0) > n).map(([slug, a]) => ({ slug, n: a.n, shop: a.q.k[0], far: starts.map((s) => mins(s.at, a.at)) })).sort((a, b) => Math.max(...a.far) - Math.max(...b.far));
-    const row = (name, far, sub) => `<dt>${esc(name)}, ${sub}</dt><dd${owe(far) > EVEN ? ' class="owed"' : ''}>${owe(far) <= EVEN ? (last ? '다 갚음' : '거의 없음') : `빚 ${minText(owe(far))}`}</dd>`;
+    const row = (name, slug, far, sub) => `<dt><a href="${proof('k', slug)}" target="_blank" rel="noopener" aria-label="${esc(name)} 카페 GenRank.com 근거">${esc(name)}</a> ${sub}</dt><dd${owe(far) > EVEN ? ' class="owed"' : ''}>${owe(far) <= EVEN ? (last ? '다 갚음' : '거의 없음') : `빚 ${minText(owe(far))}`}</dd>`;
     // 이 두 출발지의 지도 한가운데. 시간으로는 한쪽이 더 걸리면 그 빚을 보인다
-    const [flat] = Object.values(areas).filter((a) => !a.sido && a.q.k?.length).map((a) => ({ n: a.n, d: Math.max(...starts.map((s) => km(s.at, a.at))), far: starts.map((s) => mins(s.at, a.at)) })).sort((a, b) => a.d - b.d);
-    const rows = [flat && flat.n !== pick.name && flat.n !== to?.n && owe(flat.far) >= here + 5 && row(flat.n, flat.far, '지도에서 한가운데'), to && owe(to.far) >= here + 5 && row(to.n, to.far, `AI ${votes(to.shop[1])}곳이 꼽은 카페`)].filter(Boolean), at = to && rows.at(-1)?.startsWith(`<dt>${esc(to.n)},`) ? to : pick;
-    if (rows.length) return `<div class="apart"><p><b>두 분이 다른 데서 만났다면</b></p><dl>${rows.join('')}${row(pick.name, pick.far, `AI ${n}곳이 꼽은 카페`)}</dl><a href="${proof('k', at.slug)}" target="_blank" rel="noopener">${esc(at.n ?? at.name)} 카페 GenRank.com 근거</a></div>`;
+    const [flat] = Object.entries(areas).filter(([, a]) => !a.sido && a.q.k?.length).map(([slug, a]) => ({ slug, n: a.n, d: Math.max(...starts.map((s) => km(s.at, a.at))), far: starts.map((s) => mins(s.at, a.at)) })).sort((a, b) => a.d - b.d);
+    const rows = [flat && flat.n !== pick.name && flat.n !== to?.n && owe(flat.far) >= here + 5 && row(flat.n, flat.slug, flat.far, '지도에서 한가운데'), to && owe(to.far) >= here + 5 && row(to.n, to.slug, to.far, `AI ${votes(to.shop[1])}곳이 꼽은 카페`)].filter(Boolean);
+    if (rows.length) return `<div class="apart"><p><b>두 분이 다른 데서 만났다면</b></p><dl>${rows.join('')}${row(pick.name, cafe.slug, pick.far, `AI ${n}곳이 꼽은 카페`)}</dl><p class="src">동네를 누르면 GenRank.com 카페 근거로 가요.</p></div>`;
   }
   const [s] = stops.filter((x) => x.bits && areas[x.slug]?.f?.[x.cat]?.[0] > 1).sort((x, y) => areas[y.slug].f[y.cat][0] - areas[x.slug].f[x.cat][0]);
   if (!s) return '';
@@ -316,6 +316,7 @@ export function apart(areas, stops, starts = [], pick = null, last = null) {
 }
 export function note({ starts, pick, stops, when = '', week, head = '', why = '', area, last = null, plan = null, then = null, split = '', cup = false }) {
   let clockAt = 0;
+  const from = stops.find((x) => x.bits && x.slug);
   const rough = `<p class="straight">${roughly(starts)}</p>`;
   const items = stops.map((s, i) => {
     const before = stops[i - 1], gap = before?.at && s.at ? km(before.at, s.at) : null, at = clockAt;
@@ -327,5 +328,5 @@ export function note({ starts, pick, stops, when = '', week, head = '', why = ''
   }).join('');
   return `<p class="bh">${head || (when ? `${dayText(when)} 약속` : '약속 쪽지')}</p>
 <div class="win"><h2>${esc(pick.name)}에서 만나요</h2>${last ? tally(starts, pick, last, till(stops), cup, plan) : opening(starts, pick, then, till(stops), cup)}${why || pick.kept ? `<p class="why">${why || '지난 약속 때 말한 다음 동네예요.'}</p>${rough}` : pick.moved || starts.length > 1 ? `<details class="because"${!last && Math.max(...pick.far) > LEAN * Math.max(...starts.flatMap((a) => starts.map((b) => mins(a.at, b.at)))) ? ' open' : ''}><summary>왜 ${esc(pick.name)}${josa(pick.name, '이에요', '예요')}?</summary>${reason(pick, starts, last)}${rough}</details>` : `${reason(pick, starts, last)}${rough}`}</div>
-<ol class="stops">${items}</ol>${last && plan && !cup && plan.gap <= Math.max(3, plan.still - 1) ? planned(pick, plan) : ''}${split}<p class="week">AI 추천: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정</p>`;
+<ol class="stops">${items}</ol>${last && plan && !cup && plan.gap <= Math.max(3, plan.still - 1) ? planned(pick, plan) : ''}${split}<p class="week">AI 추천: ${from ? `<a href="${proof(from.cat, from.slug)}" target="_blank" rel="noopener">${esc(area ?? pick.name)} ${CAT_NAME[from.cat]} GenRank.com 근거</a>` : '<a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a>'} ${weekText(week)} 측정</p>`;
 }
