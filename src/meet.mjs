@@ -1,4 +1,5 @@
 // 만날 곳 고르기와 약속 쪽지 그리기. 브라우저(app.js)와 빌드(build.mjs)가 같이 쓴다
+import { mins, railed } from './rail.mjs';
 
 export const CAT = {
   w: 'places-dining-western', j: 'places-dining-japanese', c: 'places-dining-chinese', k: 'places-cafes', s: 'places-study-cafes',
@@ -64,6 +65,10 @@ export const votes = (bits) => bits.toString(2).replaceAll('0', '').length;
 /** 두 곳의 직선거리(km). 좌표는 [경도, 위도] */
 export const km = (a, b) => Math.hypot((a[0] - b[0]) * 111.3 * Math.cos((((a[1] + b[1]) / 2) * Math.PI) / 180), (a[1] - b[1]) * 111);
 export const kmText = (d) => (d < 1 ? `${Math.max(10, Math.round(d * 100) * 10)}m` : d < 9.95 ? `${d.toFixed(1)}km` : `${Math.round(d)}km`);
+/** 이동 시간을 글로: 7분, 1시간 5분 */
+export const minText = (m) => { const n = Math.max(1, Math.round(m)); return n < 60 ? `${n}분` : `${Math.floor(n / 60)}시간${n % 60 ? ` ${n % 60}분` : ''}`; };
+/** 이만큼 안이면 갚은 것으로 친다(분). 이보다 작으면 빚이라고 부르지 않는다 */
+export const EVEN = 10, NONE = 3;
 /** 걷는 시간(분): 직선거리의 1.3배를 시속 4km로 */
 export const walk = (d) => Math.max(1, Math.round(((d * 1.3) / 4) * 60));
 /** 두 가게 사이 걷기. road = 길을 따라 잰 거리(km), 모르면 직선거리로 어림한다 */
@@ -110,28 +115,29 @@ function shopsIn(area, slug, slots, min) {
 
 /**
  * 만날 동네 고르기.
- * 1) 가장 멀리서 오는 사람의 거리가 제일 짧은 동네를 '한가운데'로 잡고
- * 2) 거기서 조금(2~3km)만 더 가도 되는 동네 가운데 AI 추천이 더 모인 곳이 있으면 그리로 옮긴다
- * before = 지난번까지 저마다 온 거리. 있으면 이번 거리와 합쳐서 견주므로, 더 왔던 사람 쪽으로 당겨진다
+ * 1) 가장 오래 걸리는 사람의 이동 시간이 제일 짧은 동네를 '한가운데'로 잡고
+ * 2) 거기서 조금(4~7분)만 더 가도 되는 동네 가운데 AI 추천이 더 모인 곳이 있으면 그리로 옮긴다
+ * before = 지난번까지 저마다 걸린 시간(분). 있으면 이번 시간과 합쳐서 견주므로, 더 왔던 사람 쪽으로 당겨진다
  */
+const LEAN = 0.78; // 한 사람의 길이 둘 사이의 78%가 넘으면 한쪽으로 치우친 곳이다
 export function choose(areas, starts, codes = USUAL, before = null) {
   const slots = slotsOf(codes);
-  const apart = Math.max(...starts.flatMap((a) => starts.map((b) => km(a, b))));
-  // 한 번에 다 갚으려고 한 사람 집 앞까지 가지는 않는다: 두 사람 사이 거리의 40%까지만 셈한다
-  const least = before && Math.min(...before), owed = starts.map((_, i) => (before ? Math.min(before[i] - least, apart * 0.4) : 0)), debt = owed.some((d) => d >= 1);
+  const apart = Math.max(...starts.flatMap((a) => starts.map((b) => mins(a, b))));
+  // 한 번에 다 갚으려고 한 사람 집 앞까지 가지는 않는다: 두 사람 사이 이동 시간의 60%까지만 셈한다
+  const least = before && Math.min(...before), owed = starts.map((_, i) => (before ? Math.min(before[i] - least, apart * 0.6) : 0)), debt = owed.some((d) => d >= NONE);
   const all = Object.entries(areas)
     .map(([slug, area]) => {
       const shops = shopsIn(area, slug, slots, 2);
       if (!shops) return null;
-      const far = starts.map((at) => km(at, area.at));
+      const far = starts.map((at) => mins(at, area.at));
       return { slug, name: area.n, at: area.at, shops, far, max: Math.max(...far.map((d, i) => d + owed[i])), sum: far.reduce((a, b) => a + b, 0), power: shops.reduce((n, l) => n + votes(l[0].bits), 0) };
     })
     .filter(Boolean)
     .sort((a, b) => a.max - b.max || a.sum - b.sum);
   if (!all.length) return null;
-  const middle = all[0], reach = Math.max(...middle.far), room = middle.max + (debt ? 1.5 : Math.min(3, Math.max(2, reach * 0.15))); // 거리를 갚을 때는 덜 벗어난다
+  const middle = all[0], reach = Math.max(...middle.far), room = middle.max + (debt ? 3 : Math.min(7, Math.max(4, reach * 0.12))); // 빚을 갚을 때는 덜 벗어난다
   // 가운데에 갈 만한 동네가 없어 한쪽으로 치우쳤으면, 더 치우치지 않게 옮기지 않는다
-  const wide = !debt && apart > 15 && middle.max > apart * 0.68;
+  const wide = !debt && apart > 40 && middle.max > apart * LEAN;
   const best = wide ? middle : all.filter((x) => x.max <= room).sort((a, b) => b.power - a.power || a.max - b.max)[0];
   const plain = debt ? choose(areas, starts, codes) : null;
   return { ...best, middle, moved: best !== middle, wide, plain: plain?.name ?? null, plainFar: plain?.far ?? null };
@@ -139,17 +145,17 @@ export function choose(areas, starts, codes = USUAL, before = null) {
 
 /** 동네를 정해 두고 그 안에서 들를 곳만 고르기 (질문마다 열리는 페이지) */
 export function ahead(areas, starts, codes, pick, before = null) {
-  if (starts.length < 2) return null; // 가게·질문 페이지처럼 출발지가 없으면 셈할 거리도 없다
+  if (starts.length < 2) return null; // 가게·질문 페이지처럼 출발지가 없으면 셈할 시간도 없다
   const gap = (l) => Math.max(...l) - Math.min(...l), add = (...l) => starts.map((_, i) => l.reduce((n, f) => n + f[i], 0));
   const base = add(pick.far, before ?? starts.map(() => 0)), slots = slotsOf(codes);
-  const all = Object.entries(areas).filter(([slug]) => slug !== pick.slug).map(([slug, a]) => ({ slug, name: a.n, far: starts.map((at) => km(at, a.at)), shops: shopsIn(a, slug, slots, 1) })).filter((x) => x.shops);
+  const all = Object.entries(areas).filter(([slug]) => slug !== pick.slug).map(([slug, a]) => ({ slug, name: a.n, far: starts.map((at) => mins(at, a.at)), shops: shopsIn(a, slug, slots, 1) })).filter((x) => x.shops);
   const least = Math.min(Math.max(...pick.far), ...all.map((x) => Math.max(...x.far)));
   const short = Math.min(...all.map((x) => x.far.reduce((n, d) => n + d, 0)));
-  // 비기려고 멀리 끌려가지 않게, 가장 가까운 동네보다 5km 넘게 더 가는 곳은 뺀다
-  const near = all.filter((x) => Math.max(...x.far) <= least + 5).map((x) => ({ ...x, cost: Math.max(...x.far) - least + (x.far.reduce((n, d) => n + d, 0) - short) * 0.15 - x.shops.reduce((n, l) => n + votes(l[0].bits), 0) * 0.2 }));
+  // 비기려고 멀리 끌려가지 않게, 가장 가까운 동네보다 12분 넘게 더 가는 곳은 뺀다
+  const near = all.filter((x) => Math.max(...x.far) <= least + 12).map((x) => ({ ...x, cost: Math.max(...x.far) - least + (x.far.reduce((n, d) => n + d, 0) - short) * 0.15 - x.shops.reduce((n, l) => n + votes(l[0].bits), 0) * 0.5 }));
   let best = null;
   for (const [i, a] of near.entries()) for (const b of near.slice(i + 1)) {
-    const sum = add(base, a.far, b.far), cost = Math.max(0, gap(sum) - 3) * 2 + gap(sum) * 0.2 + a.cost + b.cost;
+    const sum = add(base, a.far, b.far), cost = Math.max(0, gap(sum) - EVEN) * 2 + gap(sum) * 0.2 + a.cost + b.cost;
     if (!best || cost < best.cost) best = { cost, sum, next: gap(add(base, a.far)) <= gap(add(base, b.far)) ? [a, b] : [b, a] };
   }
   if (!best) return null;
@@ -159,16 +165,16 @@ export function ahead(areas, starts, codes, pick, before = null) {
 }
 /**
  * 첫 약속에서 바로 보여 주는 다음 약속: 이번에 더 온 사람이 다음엔 덜 와서 비기는 동네.
- * 이번보다 5km 넘게 더 가야 하는 곳은 빼고, 차이가 줄어드는 곳이 없으면 null
+ * 이번보다 12분 넘게 더 가야 하는 곳은 빼고, 차이가 줄어드는 곳이 없으면 null
  */
 export function repay(areas, starts, codes, pick) {
   if (starts.length < 2) return null;
-  const gap = (l) => Math.max(...l) - Math.min(...l), slots = slotsOf(codes), limit = Math.max(...pick.far) + 5;
-  const cost = (x) => Math.max(0, x.gap - 3) * 2 + Math.max(...x.far);
+  const gap = (l) => Math.max(...l) - Math.min(...l), slots = slotsOf(codes), limit = Math.max(...pick.far) + 12;
+  const cost = (x) => Math.max(0, x.gap - EVEN) * 2 + Math.max(...x.far);
   const [best] = Object.entries(areas).filter(([slug, a]) => slug !== pick.slug && slots.some((cats) => shopsIn(a, slug, [cats], 2)))
-    .map(([slug, a]) => { const far = starts.map((at) => km(at, a.at)); return { slug, name: a.n, far, gap: gap(far.map((d, i) => d + pick.far[i])) }; })
+    .map(([slug, a]) => { const far = starts.map((at) => mins(at, a.at)); return { slug, name: a.n, far, gap: gap(far.map((d, i) => d + pick.far[i])) }; })
     .filter((x) => Math.max(...x.far) <= limit).sort((a, b) => cost(a) - cost(b));
-  return best && (best.gap <= 3 || best.gap < gap(pick.far)) ? best : null;
+  return best && (best.gap <= EVEN || best.gap < gap(pick.far)) ? best : null;
 }
 /** 지난 약속 때 말한 다음 동네(slug)로 정한다. 그 동네에 들를 곳이 없으면 null */
 export function promised(areas, starts, codes, before, slug) {
@@ -177,7 +183,7 @@ export function promised(areas, starts, codes, before, slug) {
   const pick = some.length && choose({ [slug]: areas[slug] }, starts, some, before), usual = pick && choose(areas, starts, codes);
   return pick && usual && { ...pick, kept: true, wide: false, plain: usual.name, plainFar: usual.far };
 }
-const planned = (pick, plan) => `<div class="plan"><h3>앞으로 두 번 더 만난다면</h3><ol><li><span>이번</span>${esc(pick.name)}</li><li><span>다음</span>${esc(plan.next[0].name)}</li><li><span>그다음</span>${esc(plan.next[1].name)}</li></ol><p>${plan.gap <= 3 ? '세 번째엔 비겨요.' : `세 번째엔 차이가 ${kmText(plan.gap)}예요.`}${plan.still > plan.gap + 3 ? ` 계속 ${esc(plan.plain)}에서만 만나면 ${kmText(plan.still)} 차이가 나요.` : ''}</p></div>`;
+const planned = (pick, plan) => `<div class="plan"><h3>앞으로 두 번 더 만난다면</h3><ol><li><span>이번</span>${esc(pick.name)}</li><li><span>다음</span>${esc(plan.next[0].name)}</li><li><span>그다음</span>${esc(plan.next[1].name)}</li></ol><p>${plan.gap <= EVEN ? '세 번째엔 비겨요.' : `세 번째엔 차이가 ${minText(plan.gap)}이에요.`}${plan.still > plan.gap + EVEN ? ` 계속 ${esc(plan.plain)}에서만 만나면 ${minText(plan.still)} 차이가 나요.` : ''}</p></div>`;
 export function inside(areas, slug, codes) {
   const area = areas[slug], shops = shopsIn(area, slug, codes.map((c) => item(c).cats), 1);
   return shops && { slug, name: area.n, at: area.at, shops, far: [] };
@@ -188,39 +194,41 @@ export function reason(pick, starts = [], last = null) {
   const { middle } = pick, more = pick.max - middle.max, here = (p) => `${esc(p.name)}`;
   const say = (p) => p.shops.map((l) => `<a href="${proof(l[0].cat, p.slug)}" target="_blank" rel="noopener">${CAT_NAME[l[0].cat]} <b>AI ${votes(l[0].bits)}곳</b></a>`).join('');
   const versus = `<table class="versus"><caption>1위 가게를 추천한 AI (누르면 GenRank.com 근거)</caption><tr class="on"><th>${here(pick)}</th><td>${say(pick)}</td></tr><tr><th>${here(middle)}</th><td>${say(middle)}</td></tr></table>`;
-  if (pick.wide) return `<p class="why">딱 가운데에는 AI 추천이 모인 동네가 없어요. 추천이 있는 동네 가운데 멀리서 오는 사람이 가장 덜 움직이는 곳이에요.</p>`;
+  if (pick.wide) return `<p class="why">딱 가운데에는 AI 추천이 모인 동네가 없어요. 추천이 있는 동네 가운데 오래 걸리는 사람이 가장 일찍 닿는 곳이에요.</p>`;
   // 가운데에 추천 자료가 없어 한 사람 쪽으로 치우친 곳이면 그렇다고 밝힌다
-  const apart = Math.max(...starts.flatMap((a) => starts.map((b) => km(a.at, b.at))), 0), near = starts[pick.far.indexOf(Math.min(...pick.far))], lean = !last && apart > 3 && Math.max(...pick.far) > apart * 0.68;
+  const apart = Math.max(...starts.flatMap((a) => starts.map((b) => mins(a.at, b.at))), 0), near = starts[pick.far.indexOf(Math.min(...pick.far))], lean = !last && apart > 15 && Math.max(...pick.far) > apart * LEAN;
   let text = lean ? `가운데에는 AI 추천이 모인 동네가 없어서 ${esc(near.n)} 쪽으로 치우쳤어요.` : '';
   if (last && pick.plain) {
-    const most = last.far.indexOf(Math.max(...last.far)), who = esc(starts[most].n), gap = kmText(Math.max(...last.far) - Math.min(...last.far));
-    text = `${last.sum ? '지금까지' : `지난번 ${esc(last.n)}에서`} ${who} 쪽이 ${gap} 더 왔어요. ${pick.plain === pick.name ? '셈해 봐도 여기가 가장 공평해요.' : `그래서 이번엔 ${who} 쪽으로 당겼어요.`}`;
-  } else if (!pick.moved && !lean) text = '가장 멀리서 오는 사람이 가장 덜 움직이는 동네예요.';
+    const most = last.far.indexOf(Math.max(...last.far)), who = esc(starts[most].n), gap = minText(Math.max(...last.far) - Math.min(...last.far));
+    text = `${last.sum ? '지금까지' : `지난번 ${esc(last.n)}에서`} ${who} 쪽이 ${gap} 더 걸렸어요. ${pick.plain === pick.name ? '셈해 봐도 여기가 가장 공평해요.' : `그래서 이번엔 ${who} 쪽으로 당겼어요.`}`;
+  } else if (!pick.moved && !lean) text = '가장 오래 걸리는 사람이 가장 일찍 닿는 동네예요.';
   if (!pick.moved) return `<p class="why">${text}</p>`;
-  const to = more < 0.1 ? `${esc(middle.name)}${josa(middle.name, '과', '와')} 거리는 거의 같은데 AI 추천이 더 모였어요.` : last || lean ? `${esc(middle.name)}보다 ${kmText(more)} 더 가지만 AI 추천이 더 모였어요.` : `거리로는 ${esc(middle.name)}${josa(middle.name, '이', '가')} 가운데지만, ${kmText(more)}만 더 가면 AI 추천이 더 모여 있어요.`;
+  const to = more < 0.5 ? `${esc(middle.name)}${josa(middle.name, '과', '와')} 걸리는 시간은 거의 같은데 AI 추천이 더 모였어요.` : last || lean ? `${esc(middle.name)}보다 ${minText(more)} 더 가지만 AI 추천이 더 모였어요.` : `시간으로는 ${esc(middle.name)}${josa(middle.name, '이', '가')} 가운데지만, ${minText(more)}만 더 가면 AI 추천이 더 모여 있어요.`;
   return `<p class="why">${text} ${to}</p>${versus}`;
 }
 
-/** 거리를 셈하지 않고 그냥 가운데에서 만났다면 */
+/** 시간을 셈하지 않고 그냥 가운데에서 만났다면 */
 function plainly(starts, pick, last) {
   if (!pick.plain || pick.plain === pick.name) return '';
   const both = pick.plainFar.map((d, i) => d + last.far[i]), top = Math.max(...both), gap = top - Math.min(...both);
-  return `<p class="else">그냥 가운데인 <s>${esc(pick.plain)}</s>${josa(pick.plain, '이었', '였')}다면 ${starts.length === 2 ? `${esc(starts[1 - both.indexOf(top)].n)} 빚이 ${kmText(gap)} 남아요.` : `${esc(starts[both.indexOf(top)].n)} 쪽이 ${kmText(gap)} 더 온 셈이에요.`}</p>`;
+  return `<p class="else">그냥 가운데인 <s>${esc(pick.plain)}</s>${josa(pick.plain, '이었', '였')}다면 ${starts.length === 2 ? `${esc(starts[1 - both.indexOf(top)].n)} 빚이 ${minText(gap)} 남아요.` : `${esc(starts[both.indexOf(top)].n)} 쪽이 ${minText(gap)} 더 걸린 셈이에요.`}</p>`;
 }
 /** 막대에 그릴 지난 약속들: 네 번이 넘으면 오래된 것은 '그전' 한 칸으로 묶는다 */
 export function past4(last) {
   const all = last.hist ?? [{ n: last.n, far: last.far }];
   return all.length > 4 ? [{ n: '그전', far: last.far.map((_, i) => all.slice(0, -3).reduce((x, h) => x + h.far[i], 0)) }, ...all.slice(-3)] : all;
 }
-/** 거리 장부: 만난 곳마다 한 칸씩, 사람마다 이어 붙인 막대. 검은 칸이 이번 약속 */
+/** 시간을 무엇으로 어림했는지 */
+const roughly = (starts) => `${starts.every((s) => railed(s.at)) ? '전철' : '버스'} 시간을 어림했어요. 10분 안이면 갚은 셈이에요.`;
+/** 시간 장부: 만난 곳마다 한 칸씩, 사람마다 이어 붙인 막대. 검은 칸이 이번 약속 */
 function tally(starts, pick, last) {
   const both = pick.far.map((d, i) => d + last.far[i]), top = Math.max(...both, 1), gap = top - Math.min(...both);
   const old = past4(last);
   const till = last.sum ? '지금까지' : '지난번', n = (d) => Math.round(d), first = Math.max(...last.far) - Math.min(...last.far);
   const cell = (h, i, cls) => { const w = (h.far[i] / top) * 100; return `<i class="${cls}" style="width:${w.toFixed(1)}%">${w > 24 ? `${esc(h.n)} ` : ''}${w > 9 ? n(h.far[i]) : ''}</i>`; };
   const two = starts.length === 2, names = starts.map((s) => s.n), owe = two && debt(names, both), was = two && debt(names, last.far);
-  return `<div class="tally"><ul>${starts.map((s, i) => `<li><p><b>${esc(s.n)}</b> <span class="sr">${till} ${n(last.far[i])} + 이번 ${n(pick.far[i])}</span> <b>${n(last.far[i]) + n(pick.far[i])}km</b></p><div class="bar" aria-hidden="true">${old.map((h) => cell(h, i, 'old')).join('')}${cell({ n: pick.name, far: pick.far }, i, 'new')}</div></li>`).join('')}</ul>
-${two && (gap <= 3 ? first >= 1 && gap < first : gap >= 1) ? seal(gap <= 3) : ''}<p class="even">${two ? (gap <= 3 ? (first >= 1 && gap < first ? `${kmText(first)}, 다 갚았어요.` : '서로 빚이 없어요.') : gap < first && owe.from === was.from ? `${kmText(first)} 빚이 ${kmText(gap)}로 줄었어요. 다음에 마저 갚아요.` : `${owe.who} ${kmText(gap)} 빚졌어요. 다음에 갚아요.`) : gap <= 3 ? '합치면 비겼어요.' : `${gap < first ? `${kmText(first)}였던 차이가 ${kmText(gap)}로 줄었어요.` : `${esc(starts[both.indexOf(top)].n)} 쪽이 ${kmText(gap)} 더 온 셈이에요.`} 다음엔 ${esc(starts[both.indexOf(top)].n)} 쪽으로 당길게요.`}</p>${plainly(starts, pick, last)}<p class="straight">직선으로 잰 거리예요. 3km 안이면 갚은 걸로 쳐요.</p></div>`;
+  return `<div class="tally"><ul>${starts.map((s, i) => `<li><p><b>${esc(s.n)}</b> <span class="sr">${till} ${n(last.far[i])} + 이번 ${n(pick.far[i])}</span> <b>${minText(n(last.far[i]) + n(pick.far[i]))}</b></p><div class="bar" aria-hidden="true">${old.map((h) => cell(h, i, 'old')).join('')}${cell({ n: pick.name, far: pick.far }, i, 'new')}</div></li>`).join('')}</ul>
+${two && (gap <= EVEN ? first >= NONE && gap < first : gap >= NONE) ? seal(gap <= EVEN) : ''}<p class="even">${two ? (gap <= EVEN ? (first >= NONE && gap < first ? `${minText(first)}, 다 갚았어요.` : '서로 빚이 없어요.') : gap < first && owe.from === was.from ? `${minText(first)} 빚이 ${minText(gap)}으로 줄었어요. 다음에 마저 갚아요.` : `${owe.who} ${minText(gap)} 빚졌어요. 다음에 갚아요.`) : gap <= EVEN ? '합치면 비겼어요.' : `${gap < first ? `${minText(first)}이던 차이가 ${minText(gap)}으로 줄었어요.` : `${esc(starts[both.indexOf(top)].n)} 쪽이 ${minText(gap)} 더 걸린 셈이에요.`} 다음엔 ${esc(starts[both.indexOf(top)].n)} 쪽으로 당길게요.`}</p>${plainly(starts, pick, last)}<p class="straight">${roughly(starts)}</p></div>`;
 }
 
 /** 여섯 칸 핀: 추천한 AI의 칸만 색을 칠한다 */
@@ -232,22 +240,22 @@ export const pin = (bits, label = '') => {
 
 /** 도장: 다 갚았으면 붉은 '다 갚음', 남았으면 먹색 '외상' */
 export const seal = (paid) => `<i class="seal${paid ? ' paid' : ''}" aria-hidden="true">${paid ? '다<br>갚음' : '외상'}</i>`;
-/** 두 사람 사이의 빚: 덜 온 사람이 더 온 사람에게 진 거리 */
+/** 두 사람 사이의 빚: 덜 걸린 사람이 더 걸린 사람에게 진 시간 */
 export function debt(names, sum) {
   const less = sum[0] <= sum[1] ? 0 : 1, gap = Math.abs(sum[0] - sum[1]);
   return { gap, from: names[less], to: names[1 - less], who: `${esc(names[less])}${josa(names[less], '이', '가')}` };
 }
-/** 첫 약속: 이번에 저마다 오는 거리와, 다음에 어디서 만나면 비기는지(점선 칸)를 한 막대에 잇는다 */
+/** 첫 약속: 이번에 저마다 걸리는 시간과, 다음에 어디서 만나면 비기는지(점선 칸)를 한 막대에 잇는다 */
 function opening(starts, pick, then) {
   if (starts.length < 2) return '';
   const both = pick.far.map((d, i) => d + (then?.far[i] ?? 0)), top = Math.max(...both, 1), max = Math.max(...pick.far), gap = max - Math.min(...pick.far), n = (d) => Math.round(d);
   const cell = (name, d, cls) => { const w = (d / top) * 100; return `<i class="${cls}" style="width:${w.toFixed(1)}%">${w > 24 ? `${esc(name)} ` : ''}${w > 9 ? n(d) : ''}</i>`; };
   const name = starts[pick.far.indexOf(max)].n, more = esc(name);
   const two = starts.length === 2, owe = two && debt(starts.map((s) => s.n), pick.far);
-  const now = gap < 1 ? (two ? '빚 없이 시작해요.' : '이번엔 똑같이 와요.') : two ? `${owe.who} ${kmText(gap)} 빚져요.` : `이번엔 ${more}${josa(name, '이', '가')} ${kmText(gap)} 더 와요.`;
-  const next = then ? `다음에 <b>${esc(then.name)}</b>에서 만나면 ${then.gap <= 3 ? (gap < 1 ? '그대로 빚이 없어요.' : two ? '다 갚아요.' : '비겨요.') : `${two ? '빚' : '차이'}${two ? '이' : '가'} ${kmText(then.gap)}로 줄어요.`}` : gap < 1 ? '' : `다음엔 ${more} 쪽으로 당길게요.`;
-  return `<div class="tally first"><ul>${starts.map((s, i) => `<li><p><b>${esc(s.n)}</b> <span class="sr">이번 ${n(pick.far[i])}${then ? ` + 다음 ${n(then.far[i])}` : ''}</span> <b>${n(pick.far[i])}km</b></p><div class="bar" aria-hidden="true">${cell(pick.name, pick.far[i], 'new')}${then ? cell(then.name, then.far[i], 'soon') : ''}</div></li>`).join('')}</ul>
-${two && gap >= 1 ? seal(false) : ''}<p class="even">${now}</p>${next ? `<p class="then">${next}</p>` : ''}<p class="straight">직선으로 잰 거리예요. 3km 안이면 갚은 걸로 쳐요.</p></div>`;
+  const now = gap < NONE ? (two ? '빚 없이 시작해요.' : '이번엔 똑같이 와요.') : two ? `${owe.who} ${minText(gap)} 빚져요.` : `이번엔 ${more}${josa(name, '이', '가')} ${minText(gap)} 더 걸려요.`;
+  const next = then ? `다음에 <b>${esc(then.name)}</b>에서 만나면 ${then.gap <= EVEN ? (gap < NONE ? '그대로 빚이 없어요.' : two ? '다 갚아요.' : '비겨요.') : `${two ? '빚' : '차이'}${two ? '이' : '가'} ${minText(then.gap)}으로 줄어요.`}` : gap < NONE ? '' : `다음엔 ${more} 쪽으로 당길게요.`;
+  return `<div class="tally first"><ul>${starts.map((s, i) => `<li><p><b>${esc(s.n)}</b> <span class="sr">이번 ${n(pick.far[i])}${then ? ` + 다음 ${n(then.far[i])}` : ''}</span> <b>${minText(pick.far[i])}</b></p><div class="bar" aria-hidden="true">${cell(pick.name, pick.far[i], 'new')}${then ? cell(then.name, then.far[i], 'soon') : ''}</div></li>`).join('')}</ul>
+${two && gap >= NONE ? seal(false) : ''}<p class="even">${now}</p>${next ? `<p class="then">${next}</p>` : ''}<p class="straight">${roughly(starts)}</p></div>`;
 }
 
 const clock = (t, add) => { if (!t) return ''; const d = new Date(new Date(t).getTime() + add * 60000); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -256,15 +264,15 @@ export const dayText = (t) => { const d = new Date(t); return `${d.getMonth() + 
 /**
  * 약속 쪽지 한 장.
  * then = repay() 결과(첫 약속일 때 다음에 비길 동네).
- * starts [{n}], last = {n:지난번 만난 곳, far:[저마다 온 거리], sum:여러 번 합친 값인지}, pick = choose() 결과, stops = 들를 가게 [{name,bits,cat,slug,url?,addr?,at?}], when = '2027-01-09T18:30' 또는 ''
+ * starts [{n}], last = {n:지난번 만난 곳, far:[저마다 걸린 시간(분)], sum:여러 번 합친 값인지}, pick = choose() 결과, stops = 들를 가게 [{name,bits,cat,slug,url?,addr?,at?}], when = '2027-01-09T18:30' 또는 ''
  */
 /** 이 동네에서 각자 AI에게 물었다면: 여섯 AI의 첫 가게가 몇 집으로 갈리는지. area.f = { 업종: [서로 다른 첫 가게, 답한 AI] } */
 export function apart(areas, stops, starts = [], pick = null, last = null) {
   const cafe = stops.find((x) => x.cat === 'k' && x.bits);
-  if (starts.length === 2 && cafe && pick) { // 이 두 사람이 AI가 더 많이 꼽은 카페를 찾아가면 거리 빚이 어떻게 되는지
+  if (starts.length === 2 && cafe && pick) { // 이 두 사람이 AI가 더 많이 꼽은 카페를 찾아가면 빚이 어떻게 되는지
     const n = votes(cafe.bits), owe = (far) => Math.abs(far[0] + (last?.far[0] ?? 0) - far[1] - (last?.far[1] ?? 0)), here = owe(pick.far);
-    const [to] = Object.entries(areas).filter(([, a]) => !a.sido && votes(a.q.k?.[0]?.[1] ?? 0) > n).map(([slug, a]) => ({ slug, n: a.n, shop: a.q.k[0], far: starts.map((s) => km(s.at, a.at)) })).sort((a, b) => Math.max(...a.far) - Math.max(...b.far));
-    if (to && owe(to.far) >= here + 2) return `<p class="apart">AI ${votes(to.shop[1])}곳이 꼽은 카페를 찾아 ${esc(to.n)}까지 가면 빚이 <b>${kmText(owe(to.far))}</b>. ${esc(pick.name)}에서는 AI ${n}곳이 꼽은 카페에 가고 ${here <= 3 ? (last ? '빚을 <b>다 갚아요.</b>' : '빚이 <b>거의 없어요.</b>') : `빚은 <b>${kmText(here)}</b>예요.`} <a href="${proof('k', to.slug)}" target="_blank" rel="noopener">${esc(to.n)} 카페 GenRank.com 근거</a></p>`;
+    const [to] = Object.entries(areas).filter(([, a]) => !a.sido && votes(a.q.k?.[0]?.[1] ?? 0) > n).map(([slug, a]) => ({ slug, n: a.n, shop: a.q.k[0], far: starts.map((s) => mins(s.at, a.at)) })).sort((a, b) => Math.max(...a.far) - Math.max(...b.far));
+    if (to && owe(to.far) >= here + 5) return `<p class="apart">AI ${votes(to.shop[1])}곳이 꼽은 카페를 찾아 ${esc(to.n)}까지 가면 빚이 <b>${minText(owe(to.far))}</b>. ${esc(pick.name)}에서는 AI ${n}곳이 꼽은 카페에 가고 ${here <= EVEN ? (last ? '빚을 <b>다 갚아요.</b>' : '빚이 <b>거의 없어요.</b>') : `빚은 <b>${minText(here)}</b>이에요.`} <a href="${proof('k', to.slug)}" target="_blank" rel="noopener">${esc(to.n)} 카페 GenRank.com 근거</a></p>`;
   }
   const [s] = stops.filter((x) => x.bits && areas[x.slug]?.f?.[x.cat]?.[0] > 1).sort((x, y) => areas[y.slug].f[y.cat][0] - areas[x.slug].f[x.cat][0]);
   if (!s) return '';
@@ -282,6 +290,6 @@ export function note({ starts, pick, stops, when = '', week, head = '', why = ''
 <p class="links"><a href="${esc(link)}" target="_blank" rel="noopener">${s.url ? '평점·리뷰 보기' : '카카오맵에서 찾기'}</a>${s.bits ? `<a href="${proof(s.cat, s.slug)}" target="_blank" rel="noopener">GenRank.com 근거</a>` : ''}</p></div></li>`;
   }).join('');
   return `<p class="bh">${head || (when ? `${dayText(when)} 약속` : '약속 쪽지')}</p>
-<div class="win"><h2>${esc(pick.name)}에서 만나요</h2>${last ? tally(starts, pick, last) : opening(starts, pick, then)}${why || pick.kept ? `<p class="why">${why || '지난 약속 때 말한 다음 동네예요.'}</p>` : pick.moved || starts.length > 1 ? `<details class="because"${!last && Math.max(...pick.far) > 0.68 * Math.max(...starts.flatMap((a) => starts.map((b) => km(a.at, b.at)))) ? ' open' : ''}><summary>왜 ${esc(pick.name)}${josa(pick.name, '이에요', '예요')}?</summary>${reason(pick, starts, last)}</details>` : reason(pick, starts, last)}</div>
+<div class="win"><h2>${esc(pick.name)}에서 만나요</h2>${last ? tally(starts, pick, last) : opening(starts, pick, then)}${why || pick.kept ? `<p class="why">${why || '지난 약속 때 말한 다음 동네예요.'}</p>` : pick.moved || starts.length > 1 ? `<details class="because"${!last && Math.max(...pick.far) > LEAN * Math.max(...starts.flatMap((a) => starts.map((b) => mins(a.at, b.at)))) ? ' open' : ''}><summary>왜 ${esc(pick.name)}${josa(pick.name, '이에요', '예요')}?</summary>${reason(pick, starts, last)}</details>` : reason(pick, starts, last)}</div>
 <ol class="stops">${items}</ol>${last && plan && plan.gap <= Math.max(3, plan.still - 1) ? planned(pick, plan) : ''}${split}<p class="week">AI 추천: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정</p>`;
 }

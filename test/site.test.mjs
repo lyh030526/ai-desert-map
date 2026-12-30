@@ -4,6 +4,10 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { CAT, FOODS, ITEMS, aiShops, choose, inside, item, km, votes } from '../src/meet.mjs';
+import { rails, mins } from '../src/rail.mjs';
+
+const net = JSON.parse(fs.readFileSync('dist/data/rail.json', 'utf8'));
+rails(net);
 
 const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]));
 const D = JSON.parse(fs.readFileSync('dist/data/meet.json', 'utf8')), A = D.areas;
@@ -56,7 +60,7 @@ test('첫 약속마다 다음에 비길 곳이 이번과 다르고, 막대의 �
     assert.notEqual(then[1], h.match(/<h2>(.+?)에서 만나요<\/h2>/)[1], f);
     const both = [...h.matchAll(/이번 (\d+) \+ 다음 (\d+)/g)].map((m) => +m[1] + +m[2]), first = [...h.matchAll(/이번 (\d+) \+ 다음/g)].map((m) => +m[1]);
     const gap = Math.abs(both[0] - both[1]);
-    if (/갚아요|빚이 없어요/.test(then[2])) assert.ok(gap <= 5, `${f} ${both}`); else assert.ok(gap <= Math.abs(first[0] - first[1]) + 2, `${f} ${both}`); // 반올림한 숫자 네 개라 2km까지 어긋난다
+    if (/갚아요|빚이 없어요/.test(then[2])) assert.ok(gap <= 12, `${f} ${both}`); else assert.ok(gap <= Math.abs(first[0] - first[1]) + 2, `${f} ${both}`); // 반올림한 숫자 네 개라 2분까지 어긋난다
   }
   assert.ok(seen > 700, `${seen}쪽`);
 });
@@ -78,12 +82,12 @@ test('원본 답과 같은 추천 수인지 질문마다 다시 센다', () => {
   assert.ok(n > 230, `질문 ${n}`);
 });
 
-test('만날 동네: 가장 먼 사람의 거리가 한가운데보다 크게 늘지 않는다', () => {
+test('만날 동네: 가장 오래 걸리는 사람의 시간이 한가운데보다 크게 늘지 않는다', () => {
   const at = Object.values(A).map((a) => a.at);
   for (let i = 0; i < at.length; i++) for (let j = i; j < at.length; j++) for (const kind of [['meal', 'cafe'], ['cafe'], ['movie'], ['nail', 'meal.kr']]) {
     const p = choose(A, [at[i], at[j]], kind);
     assert.ok(p && p.shops.every((l) => votes(l[0].bits) >= 2));
-    assert.ok(p.max <= p.middle.max + 3 + 1e-9);
+    assert.ok(p.max <= p.middle.max + 7 + 1e-9);
     if (p.moved) assert.ok(p.power > p.middle.power);
   }
   const same = choose(A, [A['seoul-gangnam'].at, A['seoul-gangnam'].at]);
@@ -91,17 +95,26 @@ test('만날 동네: 가장 먼 사람의 거리가 한가운데보다 크게 �
   assert.ok(inside(A, 'mokpo', ['meal.w', 'cafe']).shops.length === 2);
 });
 
-test('거리 갚기: 더 왔던 사람은 이번에 더 멀리 가지 않고, 합친 차이는 평균으로 줄어든다', () => {
+test('시간 갚기: 더 걸렸던 사람은 이번에 더 오래 가지 않고, 합친 차이는 평균으로 줄어든다', () => {
   const metro = Object.values(A).filter((a) => ['서울', '경기', '인천'].includes(a.s) && !a.sido).map((a) => a.at), gap = (l) => Math.abs(l[0] - l[1]);
   let n = 0, before = 0, after = 0;
   for (let i = 0; i < metro.length; i++) for (let j = i + 1; j < metro.length; j += 3) {
     const at = [metro[i], metro[j]], one = choose(A, at), two = choose(A, at, undefined, one.far), more = one.far[0] > one.far[1] ? 0 : 1;
-    if (gap(one.far) >= 6) assert.ok(two.far[more] <= one.far[more] + 3, `${one.name} → ${two.name}`);
+    if (gap(one.far) >= 12) assert.ok(two.far[more] <= one.far[more] + 6, `${one.name} → ${two.name}`);
     before += gap(one.far) * 2; after += gap(two.far.map((d, k) => d + one.far[k])); n++;
   }
   assert.ok(n > 200 && after < before * 0.75, `${(before / n).toFixed(1)} → ${(after / n).toFixed(1)}`);
   // 차이가 없으면 셈하지 않은 것과 같다
   assert.equal(choose(A, [metro[0], metro[9]], undefined, [7, 7]).slug, choose(A, [metro[0], metro[9]]).slug);
+});
+
+test('전철 시간: 운영 시간표와 어긋나지 않고, 어디서든 숫자가 나온다', () => {
+  const at = (n, l) => { const s = net.stops.find((x) => x[0] === n && (!l || x[3] === l)); return [s[1], s[2]]; }, t = (a, b) => mins(at(a), at(b));
+  // 각 역 정차 열차를 기다려(3~5분) 타고 가는 시간의 범위
+  for (const [a, b, low, high] of [['강남', '홍대입구', 36, 46], ['부천', '영등포', 18, 30], ['수원', '서울역', 55, 72], ['수서', '동탄', 18, 30], ['강남', '판교', 13, 24]]) assert.ok(t(a, b) >= low && t(a, b) <= high, `${a} ${b} ${t(a, b).toFixed(0)}분`);
+  assert.ok(Math.abs(t('노원', '강남') - t('강남', '노원')) < 4);
+  assert.ok(new Set(net.stops.map((s) => s[0])).size > 600);
+  for (const [, , x, y] of D.places.filter((_, i) => i % 40 === 0)) { const m = mins([x, y], [126.978, 37.566]); assert.ok(m > 0 && m < 900, `${x},${y} ${m}`); } // 제주에서 서울까지 버스로 어림해도 유한하다
 });
 
 test('코스 칸: 짧은 말이 오가도 같고, 이상한 말은 버린다', () => {
