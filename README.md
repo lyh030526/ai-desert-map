@@ -21,6 +21,32 @@
 
 첫 화면의 **'외상' 도장을 누르면** 그 자리에서 빚이 갚아져 붉은 '다 갚음' 도장으로 바뀝니다. 가입도 입력도 없이 한 번 눌러 보면 이 서비스를 압니다.
 
+## 실행 방법
+
+Node 20 이상이면 되고 설치할 패키지가 없습니다. 저장된 데이터가 있어 키 없이도 만들 수 있습니다.
+
+```bash
+node scripts/build.mjs && python3 -m http.server 4173 -d dist
+```
+```bash
+npm test
+```
+
+새 측정을 받을 때만 키가 필요합니다. 화면에는 GenRank 키가 내려가지 않고, 비밀 키는 저장소에도 없습니다. 카카오 지도 키는 원래 브라우저에 보이게 만든 공개용이고, 이 사이트 주소에서만 열립니다.
+
+```bash
+GENRANK_API_KEY=발급받은_키 node scripts/fetch.mjs
+```
+
+## 쓰는 GenRank.com API 경로
+
+기본 주소 `https://www.genrank.com/api/v2`, 받는 코드 [scripts/fetch.mjs](scripts/fetch.mjs)
+
+- `GET /regions` 지역과 업종 목록
+- `GET /questions/results?slugs={업종}--{지역},…` 질문마다 AI 여섯 곳(Claude, 제미나이, GPT, 구글 AI 개요, 네이버 AI 탭, 네이버 브리핑)이 부른 가게와 최근 4주 언급 횟수
+
+응답은 `data/raw/`에 저장해 두고 씁니다. 매일 새 측정 주가 나왔는지만 확인하고, 나왔을 때만 다시 받습니다.
+
 ## 시간 빚은 두 가지로 갚습니다
 
 | 흔한 중간 지점 찾기 | SixPick |
@@ -79,6 +105,7 @@
 | Claude | 28% | 30% |
 | 네이버 AI 탭 | 24% | 33% |
 
+- **직접 확인:** 송파 카페를 물으면 GPT가 이번 주 부른 4곳이 모두 새 이름입니다 ([GenRank.com 근거](https://www.genrank.com/ko-kr/q/places-cafes--seoul-songpa)).
 - **한 AI에게만 물으면 답이 자주 바뀝니다.** AI 한 곳이 맨 처음 부른 집도 18%가 새 이름입니다.
 - **여러 AI가 함께 꼽은 집은 다릅니다.** SixPick이 고르는 1위 가게 472곳 중 앞선 3주에 어느 AI도 부르지 않던 이름은 0곳입니다. 가게마다 "AI 5곳이 추천, 3곳은 4주 내내"처럼 적습니다.
 - **네이버 안에서도 갈립니다.** 네이버 AI 탭과 네이버 브리핑은 75개 지역 중 72곳에서 첫 카페가 다릅니다.
@@ -94,32 +121,6 @@
 | 한옥찻집(인사동) | 청수당 | 서울커피 익선 | 식물 익선동 | 스탠다드브레드 익선 | 평평 로스터리 앤 커피바 |
 
 75개 지역에서 AI를 둘씩 견주면 같은 집은 100번에 7번뿐입니다. 각자 물어보면 약속이 안 잡힙니다. 그래서 SixPick은 여러 AI가 함께 꼽은 집 하나로 정합니다. 지역마다의 답과 근거 링크는 [여기](https://lyh030526.github.io/sixpick/first/)에, 이 문서의 숫자를 센 방법은 [docs/numbers.md](docs/numbers.md)에 있습니다.
-
-## 실행 방법
-
-Node 20 이상이면 되고 설치할 패키지가 없습니다. 저장된 데이터가 있어 키 없이도 만들 수 있습니다.
-
-```bash
-node scripts/build.mjs && python3 -m http.server 4173 -d dist
-```
-```bash
-npm test
-```
-
-새 측정을 받을 때만 키가 필요합니다. 화면에는 GenRank 키가 내려가지 않고, 비밀 키는 저장소에도 없습니다. 카카오 지도 키는 원래 브라우저에 보이게 만든 공개용이고, 이 사이트 주소에서만 열립니다.
-
-```bash
-GENRANK_API_KEY=발급받은_키 node scripts/fetch.mjs
-```
-
-## 쓰는 GenRank.com API 경로
-
-기본 주소 `https://www.genrank.com/api/v2`, 받는 코드 [scripts/fetch.mjs](scripts/fetch.mjs)
-
-- `GET /regions` 지역과 업종 목록
-- `GET /questions/results?slugs={업종}--{지역},…` 질문마다 AI 여섯 곳(Claude, 제미나이, GPT, 구글 AI 개요, 네이버 AI 탭, 네이버 브리핑)이 부른 가게와 최근 4주 언급 횟수
-
-응답은 `data/raw/`에 저장해 두고 씁니다. 매일 새 측정 주가 나왔는지만 확인하고, 나왔을 때만 다시 받습니다.
 
 ## 데이터에서 더 찾은 것
 
