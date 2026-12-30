@@ -265,29 +265,32 @@ const lasts = [null, 'seoul-yeongdeungpo', 'seoul-gwangjin'].map((k) => {
   const q = [...demoStarts.map((x) => ['p', `${x.n}~${x.at.join('~')}`]), ...(k ? [['l', `${areas[k].n}~${areas[k].at.join('~')}`]] : [])];
   return [k ? `${areas[k].n}${josa(areas[k].n, '이었', '였')}다면` : '처음이면', to.name, `${base}/?${esc(new URLSearchParams(q))}`];
 });
-page({
-  path: '',
-  title: `SixPick: 너 나한테 ${owed} 빚졌어. 온 시간을 갚는 약속 장소`,
-  description: '지난번에 더 오래 걸린 친구가 이번엔 덜 걸리게, 지금까지 온 시간을 셈해서 만날 동네를 정해 줘요. AI 여섯 곳이 많이 추천한 밥집과 카페, 걸어 다닐 코스까지 한 장으로 보내세요.',
-  h1: `너 나한테<br><em>${owed}</em> 빚졌어`,
-  iou: `지난번 ${lastAt.n}까지 나 ${minText(demoLast.far[0])}, 친구 ${minText(demoLast.far[1])}.`,
-  lead: '가운데서 만나도 시간 빚은 남아요. 갚을 때까지 적고, 다음 약속으로 갚게 해요.',
-  out: `${card(demoStarts, demo, { head: `예시: 위의 ${owed} 빚, 이번에 갚으면`, last: demoLast })}<div class="try" id="try"><a href="${base}/?${esc(new URLSearchParams([...demoStarts.map((x) => ['p', `${x.n}~${x.at.join('~')}`]), ['l', `${lastAt.n}~${lastAt.at.join('~')}`]]))}">이 예시로 해 보기</a><p><b>지난번만 바꿔 보기</b></p><p class="swapto">${lasts.map(([n, to, url]) => `<a href="${url}">${n} <b>${to}</b></a>`).join('')}</p></div>`,
-  data: { starts: demoStarts, last: lastAt, demo: true },
-  extra: `<section class="fact"><div><h2>각자 AI에게 물으면<br>${100 - samePct}%는 다른 집</h2>
-<p>${esc(firstOf[shown6].place)} 카페를 물었더니 여섯 AI가 맨 처음 부른 집이 ${new Set(firstOf[shown6].shops.map((x) => x[2])).size === 6 ? '모두 달라요' : '갈려요'}. ${splitOrder.length}개 지역에서 AI를 둘씩 견주니 같은 집은 100번에 ${samePct}번이었어요.</p>
-<p>둘이 각자 물어보면 약속이 안 잡혀요. 그래서 SixPick은 여러 AI가 함께 꼽은 집 하나로 정해요.</p>
-<p class="ways"><a class="six" href="${base}/first/">${splitOrder.length}개 지역 답 모두 보기</a></p></div>
-<div><ul class="said">${firstOf[shown6].shops.map(([ai, n]) => `<li>${pin(1 << ai)}<span>${AI_NAME[ai]}</span><b>${esc(n)}</b></li>`).join('')}</ul>
-<p class="week"><a href="${proof('k', shown6)}" target="_blank" rel="noopener">${esc(firstOf[shown6].place)} 카페 GenRank.com 근거</a> ${weekText(week)} 측정</p></div></section>`,
-});
-
 // 시간 연말정산: 만난 동네를 누르면 한 해의 빚이 나온다. 예시도 실제 전철 시간으로 셈한다
 const today = new Date(), settleYear = today.getMonth() < 2 ? today.getFullYear() - 1 : today.getFullYear(); // 두 달은 지난해를 정산한다
 const near = ['seoul-gangnam', 'seoul-mapo', 'seoul-jongno', 'seoul-jung', 'seoul-seongdong', 'seoul-gwangjin', 'seoul-yeongdeungpo', 'seoul-dongjak', 'seoul-seodaemun', 'seoul-songpa', 'seoul-yongsan', 'gg-suwon'].filter((k) => areas[k]);
 const spotKeys = [...near, ...metro.filter((k) => !near.includes(k)).sort((a, b) => areas[a].n.localeCompare(areas[b].n, 'ko'))];
 const yearly = [['seoul-yeongdeungpo', 3], ['seoul-mapo', 2], ['seoul-gangnam', 1]].map(([k, n]) => ({ n: areas[k].n, times: n, far: demoStarts.map((s) => mins(s.at, areas[k].at) * n) }));
 const yearSum = [0, 1].map((i) => yearly.reduce((x, h) => x + h.far[i], 0)), yearTop = Math.max(...yearSum), yearGap = spread(yearSum), yearNext = choose(areas, demoStarts.map((s) => s.at), USUAL, yearSum);
+page({
+  path: '',
+  title: `SixPick: 너 나한테 ${owed} 빚졌어. 온 시간을 갚는 약속 장소`,
+  description: '지난번에 더 오래 걸린 친구가 이번엔 덜 걸리게, 지금까지 온 시간을 셈해서 만날 동네를 정해 줘요. AI 여섯 곳이 많이 추천한 밥집과 카페, 걸어 다닐 코스까지 한 장으로 보내세요.',
+  h1: `너 나한테<br><em>${owed}</em> 빚졌어`,
+  iou: `지난번 ${lastAt.n}까지 나 ${minText(demoLast.far[0])}, 친구 ${minText(demoLast.far[1])}.`,
+  lead: '출발지 두 곳만 넣으면, 만날 동네와 가게, 시간 빚 갚는 법까지 정해 드려요.',
+  out: `${card(demoStarts, demo, { head: `예시: 위의 ${owed} 빚, 이번에 갚으면`, last: demoLast })}<div class="try" id="try"><a href="${base}/?${esc(new URLSearchParams([...demoStarts.map((x) => ['p', `${x.n}~${x.at.join('~')}`]), ['l', `${lastAt.n}~${lastAt.at.join('~')}`]]))}">이 예시로 해 보기</a><p><b>지난번만 바꿔 보기</b></p><p class="swapto">${lasts.map(([n, to, url]) => `<a href="${url}">${n} <b>${to}</b></a>`).join('')}</p></div>`,
+  data: { starts: demoStarts, last: lastAt, demo: true },
+  extra: `<section class="fact"><div><h2>올해 만난 곳만 누르면<br>시간 연말정산</h2>
+<p>노원역과 부천역이 올해 ${yearly.map((h) => `${h.n}에서 ${h.times}번`).join(', ')} 만났다면, 부천역이 <b>${minText(yearGap)}</b>을 빚졌어요. 커피로는 <b>${worth(yearGap)}어치</b>예요.</p>
+<p>이 빚을 그대로 이어서 다음 약속으로 갚아요.</p>
+<p class="ways"><a class="six" href="${base}/year/">우리 연말정산 하기</a></p></div>
+<div><h2>${better ? '갚으며 만나도<br>맛집은 그대로' : '갚으며 만나면<br>빚이 줄어요'}</h2>
+<p>수도권 두 동네 ${pairs.length}쌍이 열 번씩 만난다고 치고, 전철 시간과 여섯 AI의 추천을 함께 셌어요.</p>
+<table class="face"><tr><th></th><th>남은 빚</th><th>밥집 추천</th><th>카페 추천</th></tr>${[mid, ours].map((w) => `<tr><th>${w.n}</th><td>${Math.round(w.owe)}분</td><td>AI ${w.food.toFixed(1)}곳</td><td>AI ${w.cafe.toFixed(1)}곳</td></tr>`).join('')}</table>
+<p>AI마다 따로 물으면 첫 카페가 ${100 - samePct}% 달라서, 여러 AI가 함께 꼽은 집으로 정해요. <a href="${base}/first/">${splitOrder.length}개 지역 답</a></p>
+<p class="week">예: <a href="${proof('k', demo.slug)}" target="_blank" rel="noopener">${esc(areas[demo.slug].n)} 카페 GenRank.com 근거</a>, <a href="${proof('k', shown6)}" target="_blank" rel="noopener">${esc(firstOf[shown6].place)} 카페 근거</a>. ${weekText(week)} 측정</p></div></section>`,
+});
+
 page({
   path: 'year/',
   og: 'og/year.png',

@@ -367,3 +367,11 @@ figcaption { font-size: 13px; color: var(--sub); }
 .settle .two .main { background: var(--ink); color: #fff; }
 .paynow { margin-top: 8px; }
 .settle .shot img { display: block; width: 100%; height: auto; margin-top: 14px; }
+
+.face { width: 100%; margin: 14px 0 0; border-collapse: collapse; background: #fff; border: 2px solid var(--ink); }
+.face th, .face td { padding: 11px 8px; border-bottom: 1px solid var(--rule); text-align: left; font-size: 15px; font-weight: 400; }
+.face tr:first-child th { font-size: 14px; color: var(--sub); }
+.face tr:last-child > * { border: 0; background: var(--ink); color: #fff; font-weight: 700; }
+.fact p:not(.week) > a:not(.six) { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
+.fact .six[href$='/year/'] { display: grid; place-items: center; min-height: 52px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; font: 700 16px var(--body); text-decoration: none; }
+@media (max-width: 899px) { .fact > div:has(.face) { margin-top: 30px; padding-top: 22px; border-top: 2px solid var(--ink); } }
