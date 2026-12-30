@@ -282,13 +282,14 @@ page({
   data: { starts: demoStarts, last: lastAt, demo: true },
   extra: `<section class="fact"><div><h2>올해 만난 곳만 누르면<br>시간 연말정산</h2>
 <p>노원역과 부천역이 올해 ${yearly.map((h) => `${h.n}에서 ${h.times}번`).join(', ')} 만났다면, 부천역이 <b>${minText(yearGap)}</b>을 빚졌어요. 커피로는 <b>${worth(yearGap)}어치</b>예요.</p>
-<p>이 빚을 그대로 이어서 다음 약속으로 갚아요.</p>
+<p>이 빚을 그대로 이어서 다음엔 ${yearNext.name}에서 만나요. AI ${bits(yearNext.shops.at(-1)[0].bits)}곳이 추천한 ${esc(yearNext.shops.at(-1)[0].name)}도 있어요.</p>
+<p class="week"><a href="${proof(yearNext.shops.at(-1)[0].cat, yearNext.slug)}" target="_blank" rel="noopener">${yearNext.name} 카페 GenRank.com 근거</a> ${weekText(week)} 측정</p>
 <p class="ways"><a class="six" href="${base}/year/">우리 연말정산 하기</a></p></div>
-<div><h2>${better ? '갚으며 만나도<br>맛집은 그대로' : '갚으며 만나면<br>빚이 줄어요'}</h2>
-<p>수도권 두 동네 ${pairs.length}쌍이 열 번씩 만난다고 치고, 전철 시간과 여섯 AI의 추천을 함께 셌어요.</p>
-<table class="face"><tr><th></th><th>남은 빚</th><th>밥집 추천</th><th>카페 추천</th></tr>${[mid, ours].map((w) => `<tr><th>${w.n}</th><td>${Math.round(w.owe)}분</td><td>AI ${w.food.toFixed(1)}곳</td><td>AI ${w.cafe.toFixed(1)}곳</td></tr>`).join('')}</table>
-<p>AI마다 따로 물으면 첫 카페가 ${100 - samePct}% 달라서, 여러 AI가 함께 꼽은 집으로 정해요. <a href="${base}/first/">${splitOrder.length}개 지역 답</a></p>
-<p class="week">예: <a href="${proof('k', demo.slug)}" target="_blank" rel="noopener">${esc(areas[demo.slug].n)} 카페 GenRank.com 근거</a>, <a href="${proof('k', shown6)}" target="_blank" rel="noopener">${esc(firstOf[shown6].place)} 카페 근거</a>. ${weekText(week)} 측정</p></div></section>`,
+<div class="sixsay"><h2>각자 AI에게 물으면<br>${100 - samePct}%는 다른 집</h2>
+<p>${esc(firstOf[shown6].place)} 카페를 물었더니 여섯 AI가 맨 처음 부른 집이 ${new Set(firstOf[shown6].shops.map((x) => x[2])).size === 6 ? '모두 달라요' : '갈려요'}. 그래서 SixPick은 여러 AI가 함께 꼽은 집 하나로 정해요.</p>
+<ul class="said">${firstOf[shown6].shops.map(([ai, n]) => `<li>${pin(1 << ai)}<span>${AI_NAME[ai]}</span><b>${esc(n)}</b></li>`).join('')}</ul>
+<p class="week"><a href="${proof('k', shown6)}" target="_blank" rel="noopener">${esc(firstOf[shown6].place)} 카페 GenRank.com 근거</a> ${weekText(week)} 측정</p>
+<p class="ways"><a class="six" href="${base}/first/">${splitOrder.length}개 지역 답과 근거 모두 보기</a></p></div></section>`,
 });
 
 page({
