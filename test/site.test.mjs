@@ -32,7 +32,7 @@ test('결과가 첫 HTML에 있고 GenRank.com 질문 링크와 측정 주가 �
   for (const [f, h] of pages) {
     if (h.includes('<main class="read">')) { // 약속 쪽지 없이 찾은 것만 싣는 페이지
       const fact = h.slice(h.indexOf('class="fact"'));
-      assert.ok(fact.match(/https:\/\/www\.genrank\.com\/ko-kr\/q\/[a-z-]+--[a-z-]+"/g)?.length >= 3, `${f} 근거 링크`);
+      assert.ok(fact.match(/https:\/\/www\.genrank\.com\/ko-kr\/q\/[a-z-]+--[a-z-]+"/g)?.length >= (f.includes('year/') ? 1 : 3), `${f} 근거 링크`);
       assert.match(fact, /\d{4}년 \d+월 \d+일 주 측정/, f);
       continue;
     }

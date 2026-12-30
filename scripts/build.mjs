@@ -160,16 +160,16 @@ const pairName = (p) => `${areas[p.a].n} ↔ ${areas[p.b].n}`;
 
 // ---- 5. 페이지 쓰기 ----
 const text = (file) => fs.readFileSync(file, 'utf8').trim();
-const v = createHash('sha256').update(text('src/app.js') + text('src/meet.mjs') + text('src/rail.mjs') + JSON.stringify(railNet.made) + text('src/style.css') + week).digest('hex').slice(0, 8);
+const v = createHash('sha256').update(text('src/app.js') + text('src/meet.mjs') + text('src/rail.mjs') + text('src/card.mjs') + text('src/year.js') + JSON.stringify(railNet.made) + text('src/style.css') + week).digest('hex').slice(0, 8);
 const layout = text('src/page.html');
 const urls = [];
 const write = (file, body) => { fs.mkdirSync(`dist/${file}`.replace(/\/[^/]*$/, ''), { recursive: true }); fs.writeFileSync(`dist/${file}`, body); };
-function page({ path, title, description, og = 'og.png', talk = '', h1, lead, out, extra = '', data = {}, read = false, iou = '' }) {
+function page({ path, title, description, og = 'og.png', talk = '', h1, lead, out, extra = '', data = {}, read = false, iou = '', script = '' }) {
   urls.push(path);
   const fill = { SITE: site, BASE: base, V: v, URL: `${site}/${path}`, TITLE: esc(title), DESC: esc(description), OG: `${site}/${og}`, TALK: talk, H1: h1, IOU: iou ? '<div class="iou"><p class="no">시간 차용증 예시</p>' : '', OWES: iou ? `<p class="owes">${iou}</p>${seal(false)}</div>` : '', LEAD: lead, READ: read ? ' class="read"' : '', GO: read ? `<p class="start"><a href="${base}/">우리는 어디서 만날까요</a></p>` : '', PEOPLE: field(0, '내 출발지', data.demo ? '' : data.starts?.[0].n ?? '', '예: 노원역') + field(1, '친구 출발지', data.demo ? '' : data.starts?.[1].n ?? '', '예: 부천역'), LAST: field('L', '지난번에 만난 곳 <span>처음이면 비워 두세요</span>', '', '예: 영등포'), OUT: out, EXTRA: extra, PIN: pin(63).replace('<svg', '<svg class="hand"'), WEEK: weekText(week), DATA: JSON.stringify(data).replace(/</g, '\\u003c') };
   let html = layout.replace(/__([A-Z0-9]+)__/g, (_, k) => fill[k]);
   // 찾은 것만 싣는 페이지에는 입력칸, 지도, 스크립트가 필요 없다
-  if (read) html = html.replace(/<section class="ask">[\s\S]*?<div class="result">[\s\S]*?<\/div>\n(?=<section class="fact">)/, '').replace(/<h2>([\s\S]*?)<\/h2>/, '<h1>$1</h1>').replace(/<script id="page"[\s\S]*?<\/script>\n<script type="module"[^>]*><\/script>\n/, '');
+  if (read) html = html.replace(/<section class="ask">[\s\S]*?<div class="result">[\s\S]*?<\/div>\n(?=<section class="fact">)/, '').replace(/<h2>([\s\S]*?)<\/h2>/, '<h1>$1</h1>').replace(/<script id="page"[\s\S]*?<\/script>\n<script type="module"[^>]*><\/script>\n/, script ? `<script type="module" src="${base}/${script}?v=${v}"></script>\n` : '');
   write(`${decodeURI(path)}index.html`, html);
 }
 const firsts = (pick) => pick.shops.map((l) => ({ ...l[0] }));
@@ -271,7 +271,7 @@ page({
   description: '지난번에 더 오래 걸린 친구가 이번엔 덜 걸리게, 지금까지 온 시간을 셈해서 만날 동네를 정해 줘요. AI 여섯 곳이 많이 추천한 밥집과 카페, 걸어 다닐 코스까지 한 장으로 보내세요.',
   h1: `너 나한테<br><em>${owed}</em> 빚졌어`,
   iou: `지난번 ${lastAt.n}까지 나는 ${minText(demoLast.far[0])}, 친구는 ${minText(demoLast.far[1])}. 이번에 더 오거나 커피 ${worth(spread(demoLast.far))}어치로 갚아.`,
-  lead: '만날 곳과 빚 갚는 법을 정해 드려요.',
+  lead: '약속 장소를 정하고 시간 빚까지 갚게 해요.',
   out: `${card(demoStarts, demo, { head: `예시: 위의 ${owed} 빚, 이번에 갚으면`, last: demoLast })}<div class="try" id="try"><a href="${base}/?${esc(new URLSearchParams([...demoStarts.map((x) => ['p', `${x.n}~${x.at.join('~')}`]), ['l', `${lastAt.n}~${lastAt.at.join('~')}`]]))}">이 예시로 해 보기</a><p><b>지난번만 바꿔 보기</b></p><p class="swapto">${lasts.map(([n, to, url]) => `<a href="${url}">${n} <b>${to}</b></a>`).join('')}</p></div>`,
   data: { starts: demoStarts, last: lastAt, demo: true },
   extra: `<section class="fact"><div><h2>각자 AI에게 물으면<br>${100 - samePct}%는 다른 집</h2>
@@ -280,6 +280,30 @@ page({
 <p class="ways"><a class="six" href="${base}/first/">${splitOrder.length}개 지역 답 모두 보기</a></p></div>
 <div><ul class="said">${firstOf[shown6].shops.map(([ai, n]) => `<li>${pin(1 << ai)}<span>${AI_NAME[ai]}</span><b>${esc(n)}</b></li>`).join('')}</ul>
 <p class="week"><a href="${proof('k', shown6)}" target="_blank" rel="noopener">${esc(firstOf[shown6].place)} 카페 GenRank.com 근거</a> ${weekText(week)} 측정</p></div></section>`,
+});
+
+// 시간 연말정산: 만난 동네를 누르면 한 해의 빚이 나온다. 예시도 실제 전철 시간으로 셈한다
+const today = new Date(), settleYear = today.getMonth() < 2 ? today.getFullYear() - 1 : today.getFullYear(); // 두 달은 지난해를 정산한다
+const near = ['seoul-gangnam', 'seoul-mapo', 'seoul-jongno', 'seoul-jung', 'seoul-seongdong', 'seoul-gwangjin', 'seoul-yeongdeungpo', 'seoul-dongjak', 'seoul-seodaemun', 'seoul-songpa', 'seoul-yongsan', 'gg-suwon'].filter((k) => areas[k]);
+const spotKeys = [...near, ...metro.filter((k) => !near.includes(k)).sort((a, b) => areas[a].n.localeCompare(areas[b].n, 'ko'))];
+const yearly = [['seoul-yeongdeungpo', 3], ['seoul-mapo', 2], ['seoul-gangnam', 1]].map(([k, n]) => ({ n: areas[k].n, times: n, far: demoStarts.map((s) => mins(s.at, areas[k].at) * n) }));
+const yearSum = [0, 1].map((i) => yearly.reduce((x, h) => x + h.far[i], 0)), yearTop = Math.max(...yearSum), yearGap = spread(yearSum), yearNext = choose(areas, demoStarts.map((s) => s.at), USUAL, yearSum);
+page({
+  path: 'year/',
+  og: 'og/year.png',
+  title: `${settleYear} 시간 연말정산: 올해 누가 더 멀리 왔을까 | SixPick`,
+  description: `한 해 동안 친구와 만난 동네를 누르면 누가 몇 분을 빚졌는지 한 장으로 셈해요. 노원역과 부천역이 여섯 번 만나면 ${minText(yearGap)}, 커피로 ${worth(yearGap)}어치예요.`,
+  h1: '시간 연말정산', lead: '', out: '', read: true, script: 'year.js',
+  extra: `<section class="fact"><div class="settle" id="settle" data-year="${settleYear}"><div><h2>${settleYear} 시간<br>연말정산</h2>
+<p>올해 둘이 만난 동네를 누르세요. 누가 얼마나 더 멀리 왔는지 셈해 드려요.</p>
+<div class="who">${[['내', '예: 노원역'], ['친구', '예: 부천역']].map(([n, ph], i) => `<div class="row"><label for="y${i}">${n} 출발지</label><div class="box"><input id="y${i}" data-y="${i}" placeholder="${ph}" autocomplete="off" enterkeyhint="search"></div><ul class="sug" id="ys${i}" hidden></ul></div>`).join('')}</div>
+<p class="ask-what">어디서 만났어요? <span>두 번이면 두 번 누르기</span></p>
+<div class="chips spots">${spotKeys.map((k, i) => `<button type="button" data-spot="${k}" data-name="${areas[k].n}" aria-pressed="false"${i >= near.length ? ' class="far"' : ''}>${areas[k].n}<b></b></button>`).join('')}<button type="button" class="else" id="wide" aria-expanded="false">다른 동네</button><button type="button" class="else" id="wipe" hidden>모두 지우기</button></div>
+<p class="msg" id="msg" role="status"></p><noscript><p class="msg">직접 셈하려면 자바스크립트를 켜 주세요. 아래 예시는 그대로 볼 수 있어요.</p></noscript></div>
+<div id="bill"><div class="iou"><p class="no">예시: 노원역과 부천역, 여섯 번</p><h2>너 나한테<br><em>${minText(yearGap)}</em> 빚졌어</h2><p>${yearly.map((h) => `${h.n} ${h.times}번`).join(', ')}. 커피로는 <b>${worth(yearGap)}어치</b>예요.</p>${seal(false)}</div>
+<div class="tally"><ul>${demoStarts.map((p, i) => `<li><p><b>${p.n}</b><span>6번에 ${minText(yearSum[i])}</span></p><div class="bar" aria-hidden="true">${yearly.map((h) => { const w = (h.far[i] / yearTop) * 100; return `<i class="old" style="width:${w.toFixed(1)}%">${w > 24 ? `${h.n} ${Math.round(h.far[i])}` : w > 11 ? Math.round(h.far[i]) : ''}</i>`; }).join('')}</div></li>`).join('')}</ul></div>
+<p class="road">다음에 <b>${yearNext.name}</b>에서 만나면 빚이 줄어요. 거기 갈 만한 카페는 AI ${bits(yearNext.shops.at(-1)[0].bits)}곳이 추천한 ${esc(yearNext.shops.at(-1)[0].name)}. <a href="${proof(yearNext.shops.at(-1)[0].cat, yearNext.slug)}" target="_blank" rel="noopener">GenRank.com 근거</a></p></div>
+<p class="week">걸린 시간은 전철 시간표로 어림하고, 커피값은 2027년 최저임금 시간당 10,700원으로 셈했어요. 추천은 <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정</p></div></section>`,
 });
 
 // 93%의 근거: 지역마다 AI들이 맨 처음 부른 카페를 모두 싣는다. 같은 집끼리 묶어 갈린 집이 많은 순서로
@@ -403,7 +427,9 @@ fs.writeFileSync('dist/style.css', text('src/style.css'));
 fs.copyFileSync('data/rail.json', 'dist/data/rail.json');
 fs.writeFileSync('dist/rail.js', text('src/rail.mjs'));
 fs.writeFileSync('dist/meet.js', text('src/meet.mjs').replace("'./rail.mjs'", `'./rail.js?v=${v}'`));
-fs.writeFileSync('dist/app.js', text('src/app.js').replace("'./meet.mjs'", `'./meet.js?v=${v}'`).replace("'./rail.mjs'", `'./rail.js?v=${v}'`).replace('data/${file}`', `data/\${file}?v=${v}\``));
+const linked = (f) => text(f).replace("'./card.mjs'", `'./card.js?v=${v}'`).replace("'./meet.mjs'", `'./meet.js?v=${v}'`).replace("'./rail.mjs'", `'./rail.js?v=${v}'`).replace('data/${file}`', `data/\${file}?v=${v}\``);
+for (const f of ['card.mjs', 'year.js']) fs.writeFileSync(`dist/${f.split('.')[0]}.js`, linked(`src/${f}`));
+fs.writeFileSync('dist/app.js', linked('src/app.js'));
 fs.cpSync('public', 'dist', { recursive: true });
 // 옛 주소로 온 사람은 첫 화면으로 보낸다
 const gone = `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">

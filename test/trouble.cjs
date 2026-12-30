@@ -22,6 +22,7 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
 
 (async () => {
   const browser = await chromium.launch();
+  const sizes = []; // 화면마다 잰 값: docs/screens.md로 남긴다
   // map: 'fake' 가짜 지도, 'off' 지도 서버가 안 됨
   const open = async ({ map = 'off', walk = true, url = '/', store, todo = true, ...opt } = {}) => {
     const c = await browser.newContext({ viewport: { width: 390, height: 844 }, ...opt });
@@ -170,10 +171,26 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
       for (const u of ['/', '/meet/gg-bundang--gg-ilsan/', '/q/places-cafes--jinju/']) { const p = await open({ url: u, javaScriptEnabled: false }); const t = await out(p); ok(`자바스크립트 없이도 결과 ${u}`, /에서 만나요.*AI \d곳이 추천/.test(t), t); }
       for (const u of ['/g/gym/', '/new/', '/local/jinju/']) { const p = await open({ url: u }); await p.waitForSelector('#people .row'); ok(`옛 주소 ${u}`, new URL(p.url()).pathname === `${BASE}/`, p.url()); }
     },
+    async () => { // 시간 연말정산
+      const p = await open({ todo: false, url: '/year/' }), sees = async () => (await p.textContent('#bill')).replace(/\s+/g, ' ');
+      ok('연말정산 예시가 처음부터 있음', /1?\d?시간? ?\d*분? ?빚졌어/.test(await sees()), (await sees()).slice(0, 80));
+      await p.click('[data-spot=seoul-gangnam]'); ok('출발지가 없으면 무엇을 넣을지 알려 줌', /내 출발지/.test(await p.textContent('#msg')), await p.textContent('#msg'));
+      await p.fill('#y0', '분당'); await p.click('#ys0 button'); await p.fill('#y1', '노원'); await p.waitForSelector('#ys1 button'); await p.press('#y1', 'Enter'); await p.waitForSelector('#share');
+      const one = await p.textContent('#bill em'), n = (t) => +(t.match(/(\d+)시간/)?.[1] ?? 0) * 60 + +(t.match(/(\d+)분/)?.[1] ?? 0);
+      for (let i = 0; i < 2; i++) await p.click('[data-spot=seoul-gangnam]'); await p.waitForFunction((t) => document.querySelector('#bill em').textContent !== t, one); await p.waitForTimeout(150); const three = await p.textContent('#bill em');
+      ok('세 번 만나면 빚도 세 배', Math.abs(n(three) - n(one) * 3) <= 2, `${one} → ${three}`);
+      await p.evaluate(() => { navigator.share = async (o) => { window.sent = o; }; }); await p.click('#share'); const sent = await p.evaluate(() => window.sent);
+      const f = await open({ todo: false, url: `/year/${new URL(sent.url).search}` }); await f.waitForSelector('#share'); ok('받은 친구도 같은 빚을 보고 처지가 뒤바뀜', await f.textContent('#bill em') === three && (await f.textContent('#bill h2')).slice(0, 2) !== (await p.textContent('#bill h2')).slice(0, 2), await f.textContent('#bill h2'));
+      const pay = new URL(await p.getAttribute('.paynow', 'href'), p.url()); const g = await open({ todo: false, url: `/${pay.search}` }); await g.waitForSelector('.sendbar'); ok('연말정산의 빚을 이어서 약속을 잡음', /까지 합쳐서|지난번/.test(await g.textContent('#trip')), (await g.textContent('.tally')).slice(0, 120));
+      const y = await p.getAttribute('#settle', 'data-year'), met = [1, 2].map((d) => ({ area: '종로', shops: ['a'], t: `${y}-03-0${d}T18:30`, url: `${d}`, u: 'm', people: [{ n: '노원', at: [127.062, 37.655] }, { n: '분당', at: [127.123, 37.385] }], far: [37, 58] }));
+      const b = await open({ todo: false, url: '/year/', store: { met, start: { n: '분당', at: [127.123, 37.385] } } }); await b.waitForSelector('#share'); ok('시간 장부가 있으면 알아서 채움', await b.textContent('[data-spot=seoul-jongno] b') === '2번' && await b.inputValue('#y0') === '분당', await b.textContent('#msg'));
+      await b.click('#wipe'); ok('모두 지우기', await b.locator('[data-spot][aria-pressed=true]').count() === 0 && !(await b.textContent('#bill')), await b.textContent('#msg'));
+      const x = await open({ todo: false, url: '/year/' }); await x.route('**/data/meet.json*', (r) => r.abort()); await x.click('[data-spot=seoul-gangnam]'); await x.waitForFunction(() => /인터넷/.test(document.querySelector('#msg').textContent)); ok('연말정산에서 자료를 못 받음', true, await x.textContent('#msg'));
+    },
     ...[320, 390, 768, 1280].map((width) => async () => {
-      for (const url of ['/', '/?p=분당~127.11~37.38&p=도봉~127.04~37.66', '/six/', '/meet/gg-bundang--gg-ilsan/', '/q/places-cafes--jinju/', '/list/', '/first/']) {
+      for (const url of ['/', '/?p=분당~127.11~37.38&p=도봉~127.04~37.66', '/six/', '/meet/gg-bundang--gg-ilsan/', '/q/places-cafes--jinju/', '/list/', '/first/', '/year/']) {
         const p = await open({ map: 'fake', url, todo: false, viewport: { width, height: 800 } });
-        if (!/\/(q|six|list|first)\//.test(url)) await p.waitForSelector('.pin.start');
+        if (!/\/(q|six|list|first|year)\//.test(url)) await p.waitForSelector('.pin.start');
         if (width === 390 && url === '/') { const top = await p.evaluate(() => Math.round(document.querySelector('#out').getBoundingClientRect().top + scrollY)); ok('휴대폰 첫 화면(844px)에서 약속이 보이기 시작', top < 690, `${top}px`); const even = await p.evaluate(() => Math.round(document.querySelector('.tally ul').getBoundingClientRect().bottom + scrollY)); ok('휴대폰 첫 화면(844px)에서 두 사람의 거리 막대까지 보임', even < 844, `${even}px`); }
         if (!/\/(six|list)\//.test(url)) for (const f of ['todo', 'when']) if (await p.isVisible('#tune')) await p.click(`[data-fold=${f}]`);
         const m = await p.evaluate(() => {
@@ -184,14 +201,19 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
           scrollTo(0, document.body.scrollHeight);
           const box = [...document.querySelectorAll('main > *')].map((e) => [e.className || e.tagName, e.getBoundingClientRect()]).filter(([, r]) => r.height);
           const cross = box.flatMap(([n, a], i) => box.slice(i + 1).filter(([, b]) => Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1).map(([m]) => `${n}×${m}`));
-          return { cross, over: document.documentElement.scrollWidth - innerWidth, small, font };
+          const tap = Math.floor(Math.min(...[...document.querySelectorAll('button,input,summary,main a')].filter((e) => seen(e) && !e.closest('.foot,.week,.pin,#osm')).map((e) => (e.closest('.box') ?? e).getBoundingClientRect().height)));
+          return { cross, over: document.documentElement.scrollWidth - innerWidth, small, font, tap };
         });
+        sizes.push([url, width, m.over > 0 ? m.over : 0, m.cross.length, m.tap, m.font]);
         ok(`폭 ${width} ${url}: 겹침 0, 넘침 0, 누르는 곳 44px, 글자 13px 이상`, !m.cross.length && m.over <= 0 && !m.small.length && m.font >= 13, JSON.stringify(m));
         await p.context().close();
       }
     }),
   ];
   await Promise.all(jobs.map((j) => j().catch((e) => ok('검사 중 멈춤', false, e.message))));
+  const NAME = { '/': '첫 화면', '/six/': '여섯 AI가 모두 꼽은 가게', '/meet/gg-bundang--gg-ilsan/': '두 동네 약속', '/q/places-cafes--jinju/': '동네 카페 약속', '/list/': '모든 목록', '/first/': 'AI마다 첫 카페', '/year/': '시간 연말정산' };
+  sizes.sort((x, y) => x[0].localeCompare(y[0]) || x[1] - y[1]);
+  if (!fail) require('fs').writeFileSync('docs/screens.md', `# 화면을 브라우저로 잰 값\n\n\`node test/trouble.cjs\`가 실제 크로미움에서 화면을 열어 재고, 모두 통과했을 때만 이 파일을 씁니다. 손으로 고치지 않습니다.\n\n| 화면 | 폭 | 가로 넘침 | 겹친 덩어리 | 가장 낮은 누르는 곳 | 가장 작은 글씨 |\n|---|---|---|---|---|---|\n${sizes.map(([u, w, ...m]) => `| ${NAME[u] ?? '정해진 약속'} | ${w}px | ${m[0]}px | ${m[1]} | ${m[2]}px | ${m[3]}px |`).join('\n')}\n`);
   await browser.close(); server.close();
   console.log(fail ? `${fail}개 실패` : '모두 통과');
   process.exit(fail ? 1 : 0);

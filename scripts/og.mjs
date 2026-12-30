@@ -32,6 +32,11 @@ await home.screenshot({ path: 'public/og.png' });
 for (const [c, h] of [['n', '네일 받고 만나요'], ['h', '머리 하고 만나요'], ['g', '운동하고 만나요'], ['s', '같이 공부해요']]) await shot(`og/cat-${c}`, h, '동네마다 AI 여섯 곳이 많이 추천한 곳');
 await page.waitForTimeout(800);
 await shot('og/six', '여섯 AI가 모두 꼽은 가게', '12,000곳 넘는 추천 가게 중에서');
+{ // 연말정산도 첫 화면처럼 차용증 한 장으로
+  const [, year, owe] = fs.readFileSync('dist/year/index.html', 'utf8').match(/data-year="(\d+)"[\s\S]*?<em>([^<]+)<\/em>/);
+  await home.evaluate(([y, o]) => { document.querySelector('p').textContent = `${y} 시간 연말정산`; document.querySelector('em').textContent = o; document.querySelector('h1').style.fontSize = '122px'; document.querySelector('p:last-of-type').textContent = '올해 만난 동네만 누르면 셈해 드려요'; }, [year, owe]);
+  await home.screenshot({ path: 'public/og/year.png' });
+}
 await shot('og/list', '너와 나, 어디서 만나?', '수도권 두 동네 990쌍의 만날 곳');
 if (process.argv[2] === 'main') { await browser.close(); process.exit(); }
 for (const slug in areas) await shot(`og/${slug}`, `${areas[slug].n}에서 만나요`, '가운데 동네의 밥집과 걸어갈 카페');

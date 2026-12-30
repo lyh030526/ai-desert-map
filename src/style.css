@@ -1,3 +1,6 @@
+/* 휴대폰 먼저: 한 줄 배치가 바탕이고, 900px부터 두 단. 누르는 곳은 44px 이상, 글씨는 13px 이상.
+   붉은색(--seal)은 빚과 "다 갚음"에만, 여섯 색은 여섯 AI에만 쓴다. 제목은 Black Han Sans, 나머지는 Noto Sans KR.
+   폭 320, 390, 768, 1280에서 잰 값: docs/screens.md */
 /* 색·글꼴 값과 휴대폰 바탕 배치는 page.html의 첫 <style>에 있다 */
 a { color: inherit; }
 button { font: 700 16px var(--body); color: var(--ink); cursor: pointer; }
@@ -342,3 +345,25 @@ figcaption { font-size: 13px; color: var(--sub); }
 .payby button:focus-visible { outline-offset: -5px; }
 .pays { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
 .pays .pay { padding: 0 6px; }
+
+/* 시간 연말정산 */
+.stay a, .road a { display: inline-flex; align-items: center; min-height: 44px; color: var(--ink); font-weight: 700; }
+.fact:has(.settle) { display: block; }
+.settle { display: grid; gap: 14px; }
+.settle .seal { width: 60px; height: 60px; font-size: 17px; right: 13px; top: 12px; }
+@media (min-width: 900px) { .settle { grid-template-columns: 1fr 1fr; gap: 20px 60px; } }
+.settle .who { margin-top: 26px; }
+.settle .row label { min-height: 23px; }
+.settle .chips { margin-top: 8px; }
+.settle .spots b { width: auto; height: auto; margin: 0 0 0 6px; background: none; color: inherit; font-size: 14px; }
+.settle .spots b:empty { display: none; }
+.settle:not(.all) .spots .far[aria-pressed='false'] { display: none; }
+.settle .iou h2 { margin: 2px 0 6px; font-size: clamp(36px, 10.5vw, 52px); line-height: 1.12; }
+.settle .iou h2 em { font-style: normal; color: var(--seal); }
+.settle .iou p { margin: 0; }
+.settle .week { grid-column: 1 / -1; }
+.settle .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 16px; }
+.settle .two button, .paynow { display: grid; place-items: center; min-height: 52px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; font: 700 16px var(--body); text-decoration: none; }
+.settle .two .main { background: var(--ink); color: #fff; }
+.paynow { margin-top: 8px; }
+.settle .shot img { display: block; width: 100%; height: auto; margin-top: 14px; }
