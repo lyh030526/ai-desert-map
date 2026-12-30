@@ -297,6 +297,14 @@ export const dayText = (t) => { const d = new Date(t); return `${d.getMonth() + 
  * then = repay() 결과(첫 약속일 때 다음에 비길 동네).
  * starts [{n}], last = {n:지난번 만난 곳, far:[저마다 걸린 시간(분)], sum:여러 번 합친 값인지}, pick = choose() 결과, stops = 들를 가게 [{name,bits,cat,slug,url?,addr?,at?}], when = '2027-01-09T18:30' 또는 ''
  */
+/** AI 한 곳에만 물었다면: 그 AI가 맨 처음 부른 집이 앞선 3주엔 부른 적 없는 이름이면 알린다. area.u = { 업종: [[AI, 이름]] } */
+export function solo(areas, stops) {
+  for (const s of [...stops].sort((a, b) => (b.cat === 'k') - (a.cat === 'k'))) {
+    const hit = s.bits && areas[s.slug]?.u?.[s.cat]?.find(([, name]) => !name.includes(s.name) && !s.name.includes(name));
+    if (hit) return `<div class="solo"><p><b>${AI[hit[0]]}에게만 물었다면</b></p><p>${esc(areas[s.slug].n)} ${CAT_NAME[s.cat]}${josa(CAT_NAME[s.cat], '은', '는')} ${esc(hit[1])}. ${AI[hit[0]]}${josa(AI[hit[0]], '이', '가')} 앞선 3주엔 부른 적 없는 이름이에요. ${esc(s.name)}${josa(s.name, '은', '는')} AI ${votes(s.bits)}곳이 함께 꼽았어요.</p><p class="src"><a href="${proof(s.cat, s.slug)}" target="_blank" rel="noopener">${esc(areas[s.slug].n)} ${CAT_NAME[s.cat]} GenRank.com 근거</a></p></div>`;
+  }
+  return '';
+}
 /** 이 동네에서 각자 AI에게 물었다면: 여섯 AI의 첫 가게가 몇 집으로 갈리는지. area.f = { 업종: [서로 다른 첫 가게, 답한 AI] } */
 export function apart(areas, stops, starts = [], pick = null, last = null) {
   const cafe = stops.find((x) => x.cat === 'k' && x.bits);
@@ -314,7 +322,7 @@ export function apart(areas, stops, starts = [], pick = null, last = null) {
   const [d, n] = areas[s.slug].f[s.cat];
   return `<p class="apart">${esc(areas[s.slug].n)} ${CAT_NAME[s.cat]}, 각자 AI에게 물었다면 첫 가게가 <b>${d === n ? `${n}곳 다 달라요.` : `${d}집으로 갈려요.`}</b> SixPick은 AI ${votes(s.bits)}곳이 함께 추천한 ${esc(s.name)}${josa(s.name, '으로', '로')} 정했어요. <a href="${proof(s.cat, s.slug)}" target="_blank" rel="noopener">${esc(areas[s.slug].n)} ${CAT_NAME[s.cat]} GenRank.com 근거</a></p>`;
 }
-export function note({ starts, pick, stops, when = '', week, head = '', why = '', area, last = null, plan = null, then = null, split = '', cup = false }) {
+export function note({ starts, pick, stops, when = '', week, head = '', why = '', area, last = null, plan = null, then = null, split = '', cup = false, act = '' }) {
   let clockAt = 0;
   const from = stops.find((x) => x.bits && x.slug);
   const rough = `<p class="straight">${roughly(starts)}</p>`;
@@ -327,6 +335,6 @@ export function note({ starts, pick, stops, when = '', week, head = '', why = ''
 <p class="links"><a href="${esc(link)}" target="_blank" rel="noopener">${s.url ? '평점·리뷰 보기' : '카카오맵에서 찾기'}</a>${s.bits ? `<a href="${proof(s.cat, s.slug)}" target="_blank" rel="noopener">GenRank.com 근거</a>` : ''}</p></div></li>`;
   }).join('');
   return `<p class="bh">${head || (when ? `${dayText(when)} 약속` : '약속 쪽지')}</p>
-<div class="win"><h2>${esc(pick.name)}에서 만나요</h2>${last ? tally(starts, pick, last, till(stops), cup, plan) : opening(starts, pick, then, till(stops), cup)}${why || pick.kept ? `<p class="why">${why || '지난 약속 때 말한 다음 동네예요.'}</p>${rough}` : pick.moved || starts.length > 1 ? `<details class="because"${!last && Math.max(...pick.far) > LEAN * Math.max(...starts.flatMap((a) => starts.map((b) => mins(a.at, b.at)))) ? ' open' : ''}><summary>왜 ${esc(pick.name)}${josa(pick.name, '이에요', '예요')}?</summary>${reason(pick, starts, last)}${rough}</details>` : `${reason(pick, starts, last)}${rough}`}</div>
+<div class="win"><h2>${esc(pick.name)}에서 만나요</h2>${last ? tally(starts, pick, last, till(stops), cup, plan) : opening(starts, pick, then, till(stops), cup)}${act}${why || pick.kept ? `<p class="why">${why || '지난 약속 때 말한 다음 동네예요.'}</p>${rough}` : pick.moved || starts.length > 1 ? `<details class="because"${!last && Math.max(...pick.far) > LEAN * Math.max(...starts.flatMap((a) => starts.map((b) => mins(a.at, b.at)))) ? ' open' : ''}><summary>왜 ${esc(pick.name)}${josa(pick.name, '이에요', '예요')}?</summary>${reason(pick, starts, last)}${rough}</details>` : `${reason(pick, starts, last)}${rough}`}</div>
 <ol class="stops">${items}</ol>${last && plan && !cup && plan.gap <= Math.max(3, plan.still - 1) ? planned(pick, plan) : ''}${split}<p class="week">AI 추천: ${from ? `<a href="${proof(from.cat, from.slug)}" target="_blank" rel="noopener">${esc(area ?? pick.name)} ${CAT_NAME[from.cat]} GenRank.com 근거</a>` : '<a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a>'} ${weekText(week)} 측정</p>`;
 }

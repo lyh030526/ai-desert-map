@@ -2,7 +2,7 @@
 //   SITE_URL=https://lyh030526.github.io/sixpick node scripts/build.mjs
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
-import { AI as AI_NAME, CAT, CAT_NAME, NAMED, USUAL, ahead, apart, repay, field, seal, choose, inside, note, km, votes as bits, proof, pin, esc, josa, minText, EVEN, weekText, worth } from '../src/meet.mjs';
+import { AI as AI_NAME, CAT, CAT_NAME, NAMED, USUAL, ahead, apart, solo, repay, field, seal, choose, inside, note, km, votes as bits, proof, pin, esc, josa, minText, EVEN, weekText, worth } from '../src/meet.mjs';
 import { rails, mins } from '../src/rail.mjs';
 
 const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -40,7 +40,8 @@ const listed = new Map(); // 동네의 가게마다 추천한 AI. 여러 업종 
 const total = {};
 let week = '';
 const firstOf = {};
-const gptNew = []; // 동네 카페마다 GPT의 이번 주 추천 중 새 이름이 몇 곳인지: 근거를 바로 열어 볼 예시를 고른다
+const cafeNew = AI_NAME.map(() => []); // 동네 카페마다 그 AI의 이번 주 추천 중 새 이름이 몇 곳인지: 비율 옆에 근거를 바로 열어 볼 동네를 고른다
+const alone = []; // AI 한 곳의 맨 처음 추천이, 그 AI가 앞선 3주에 부른 적 없는 이름인 경우
 const said4 = AI_NAME.map(() => ({ all: 0, fresh: 0, steady: 0 })), top4 = { all: 0, fresh: 0 }, one4 = { all: 0, fresh: 0 }; // AI마다 이번 주 추천이 앞선 3주에도 나온 이름인지
 
 for (const file of fs.readdirSync('data/raw/region')) {
@@ -71,9 +72,9 @@ for (const file of fs.readdirSync('data/raw/region')) {
     if (ai < 0) continue;
     const heard = new Map(answer.entities.map(([, name]) => [sameName(name), weeks(answer.model_id, sameName(name))]));
     for (const n of heard.values()) { said4[ai].all++; if (n <= 1) said4[ai].fresh++; if (n >= 4) said4[ai].steady++; }
-    if (AI_NAME[ai] === 'GPT' && letter[category] === 'k') gptNew.push({ slug, all: heard.size, fresh: [...heard.values()].filter((n) => n <= 1).length });
+    if (letter[category] === 'k') cafeNew[ai].push({ slug, all: heard.size, fresh: [...heard.values()].filter((n) => n <= 1).length });
     const lead = [...answer.entities].sort((x, y) => x[2] - y[2])[0];
-    if (lead) { one4.all++; if (heard.get(sameName(lead[1])) <= 1) one4.fresh++; }
+    if (lead) { one4.all++; if (heard.get(sameName(lead[1])) <= 1) { one4.fresh++; alone.push({ slug, cat: letter[category], ai, name: lead[1] }); } }
     for (const [id, name] of answer.entities) {
       const key = sameName(name);
       const shop = shops.get(key) ?? { name, votes: 0, ids: new Set(), steady: 0, most: 0 };
@@ -191,7 +192,7 @@ function page({ path, title, description, og = 'og.png', talk = '', h1, lead, ou
   write(`${decodeURI(path)}index.html`, html);
 }
 const firsts = (pick) => pick.shops.map((l) => ({ ...l[0] }));
-const card = (starts, pick, more) => note({ starts, pick, plan: more?.last ? ahead(areas, starts.map((x) => x.at), USUAL, pick, more.last.far) : null, then: more?.last ? null : repay(areas, starts.map((x) => x.at), USUAL, pick), stops: firsts(pick), split: apart(areas, firsts(pick), starts, pick, more?.last), week, area: pick.name, ...more });
+const card = (starts, pick, more) => note({ starts, pick, plan: more?.last ? ahead(areas, starts.map((x) => x.at), USUAL, pick, more.last.far) : null, then: more?.last ? null : repay(areas, starts.map((x) => x.at), USUAL, pick), stops: firsts(pick), split: solo(areas, firsts(pick)) + apart(areas, firsts(pick), starts, pick, more?.last), week, area: pick.name, ...more });
 const shopText = (pick) => firsts(pick).map((s) => `${CAT_NAME[s.cat]} ${s.name}(AI ${bits(s.bits)}곳 추천)`).join(', ');
 const ogOf = (slug) => { if (!fs.existsSync(`public/og/${slug}.png`)) throw new Error(`공유 그림이 없어요: ${slug}`); return `og/${slug}.png`; }; // 동네 그림이 하나라도 없으면 올리지 않는다
 
@@ -251,12 +252,14 @@ const seoulBest = Math.max(...seoulCafe.map(cafeAi)), seoulTop6 = seoulBest === 
 const asked = Object.values(firstOf).flatMap(({ shops }) => shops.flatMap((x, i) => shops.slice(i + 1).map((y) => x[2] === y[2])));
 const samePct = Math.round((asked.filter(Boolean).length / asked.length) * 100), allDiffer = Object.keys(firstOf).filter((k) => firstOf[k].shops.length === 6 && new Set(firstOf[k].shops.map((x) => x[2])).size === 6);
 const pc = (x) => Math.round((x.fresh / x.all) * 100), freshOf = (i) => pc(said4[i]), sayAll = said4.reduce((n, x) => n + x.all, 0), freshPct = pc({ fresh: said4.reduce((n, x) => n + x.fresh, 0), all: sayAll });
-const freshTable = `<table class="cost fresh"><thead><tr><td></td><th>이번 주 처음</th><th>4주 내내</th></tr></thead><tbody>${said4.map((x, i) => ({ n: AI_NAME[i], a: pc(x), b: Math.round((x.steady / x.all) * 100) })).sort((x, y) => y.a - x.a).map((x, i) => `<tr${i ? '' : ' class="on"'}><th>${x.n}</th><td>${x.a}%</td><td>${x.b}%</td></tr>`).join('')}</tbody></table>`;
-const gptSee = gptNew.filter((x) => areas[x.slug]?.s === '서울' && x.all >= 4).sort((a, b) => b.fresh / b.all - a.fresh / a.all || b.all - a.all || a.slug.localeCompare(b.slug))[0];
+// 비율이 그 AI의 전체 비율에 가장 가까운 서울 동네를 예로 든다(튀는 곳을 고르지 않는다)
+const seeOf = (i) => cafeNew[i].filter((x) => areas[x.slug]?.s === '서울' && !areas[x.slug].sido && x.all >= 5).sort((a, b) => Math.abs(a.fresh / a.all - said4[i].fresh / said4[i].all) - Math.abs(b.fresh / b.all - said4[i].fresh / said4[i].all) || a.slug.localeCompare(b.slug))[0];
+const freshTable = `<table class="cost fresh"><thead><tr><td></td><th>이번 주 처음</th><th>4주 내내</th></tr></thead><tbody>${said4.map((x, i) => ({ n: AI_NAME[i], see: seeOf(i), a: pc(x), b: Math.round((x.steady / x.all) * 100) })).sort((x, y) => y.a - x.a).map((x, i) => `<tr${i ? '' : ' class="on"'}><th>${x.n}<a href="${proof('k', x.see.slug)}" target="_blank" rel="noopener" aria-label="${esc(firstOf[x.see.slug].place)} 카페 GenRank.com 근거">${esc(firstOf[x.see.slug].place)} 카페 ${x.see.all}곳 중 ${x.see.fresh}곳</a></th><td>${x.a}%</td><td>${x.b}%</td></tr>`).join('')}</tbody></table>`;
+const aloneSee = alone.filter((x) => x.cat === 'k' && areas[x.slug]?.s === '서울' && !areas[x.slug].sido).sort((a, b) => bits(areas[b.slug].q.k[0][1]) - bits(areas[a.slug].q.k[0][1]) || a.slug.localeCompare(b.slug))[0];
 const naverSee = Object.entries(firstOf).filter(([k, { shops }]) => areas[k]?.s === '서울' && [4, 5].every((ai) => shops.some((x) => x[0] === ai)) && !shops.find((x) => x[0] === 4)[2].includes(shops.find((x) => x[0] === 5)[2])).sort(([a], [b]) => (b === 'seoul-jongno') - (a === 'seoul-jongno'))[0];
 const sourceOf = (k) => `<a href="${proof('k', k)}" target="_blank" rel="noopener">${esc(firstOf[k].place)} 카페 GenRank.com 근거</a>`;
-const freshSee = `<p class="week">예: ${esc(firstOf[gptSee.slug].place)} 카페에서 GPT가 이번 주 부른 ${gptSee.all}곳 중 ${gptSee.fresh}곳이 새 이름. ${sourceOf(gptSee.slug)}</p>`;
 const naverSay = `<p class="week">예: ${esc(naverSee[1].place)} 카페에서 AI 탭은 ${esc(naverSee[1].shops.find((x) => x[0] === 4)[1])}, 브리핑은 ${esc(naverSee[1].shops.find((x) => x[0] === 5)[1])}. ${sourceOf(naverSee[0])}</p>`;
+const aloneSay = `<p class="week">예: ${esc(firstOf[aloneSee.slug].place)} 카페에서 ${AI_NAME[aloneSee.ai]}${josa(AI_NAME[aloneSee.ai], '이', '가')} 맨 처음 부른 ${esc(aloneSee.name)}${josa(aloneSee.name, '은', '는')} 이번 주 처음, SixPick 1위 ${esc(areas[aloneSee.slug].q.k[0][0])}${josa(areas[aloneSee.slug].q.k[0][0], '은', '는')} AI ${bits(areas[aloneSee.slug].q.k[0][1])}곳이 추천. ${sourceOf(aloneSee.slug)}</p>`;
 const topFresh = top4.fresh ? `${((top4.fresh / top4.all) * 100).toFixed(1)}%` : '0%';
 // 네이버의 두 AI(AI 탭, 브리핑)가 같은 지역에서 같은 카페를 먼저 부르는지. 이름이 일부만 같아도 같은 집으로 친다
 const naver = Object.values(firstOf).map(({ shops }) => [4, 5].map((ai) => shops.find((x) => x[0] === ai)?.[2])).filter(([a, b]) => a && b).map(([a, b]) => a.includes(b) || b.includes(a));
@@ -282,6 +285,7 @@ const metroSix = metro.filter((k) => topAi(k) === 6), nearSix = metroSix[0], seo
 const rare = [0, 4, 5, 6].map((v) => ({ v, list: metro.filter((k) => topAi(k) >= v) })).filter((x) => x.list.length).map((x) => ({ ...x, owe: mean(always(x.list).map((y) => y.owe / 10)) }));
 
 const homes = (k) => { const m = new Map(); for (const [ai, n, id] of firstOf[k].shops) m.set(id, { n, bits: (m.get(id)?.bits ?? 0) | (1 << ai) }); return [...m.values()].sort((a, b) => bits(b.bits) - bits(a.bits)); };
+for (const x of alone) if (areas[x.slug]) ((areas[x.slug].u ??= {})[x.cat] ??= []).push([x.ai, x.name]);
 const looseSame = Object.values(firstOf).flatMap(({ shops }) => shops.flatMap((x, i) => shops.slice(i + 1).map((y) => x[2].includes(y[2]) || y[2].includes(x[2])))); // 이름 하나가 다른 이름에 들어 있으면 같은 집으로 후하게
 const loosePct = ((looseSame.filter(Boolean).length / looseSame.length) * 100).toFixed(1), splitOrder = Object.keys(firstOf).sort((a, b) => homes(b).length - homes(a).length || firstOf[a].place.localeCompare(firstOf[b].place, 'ko'));
 
@@ -292,6 +296,7 @@ const owed = minText(spread(demoLast.far)); // 첫 화면 제목의 빚은 아�
 const demo = choose(areas, demoStarts.map((s) => s.at), USUAL, demoLast.far);
 // 첫 화면에 펼칠 지역: 예시로 정한 동네에서 답이 다 갈렸으면 그곳, 아니면 다 갈린 다른 곳
 // 같은 두 사람이라도 지난번에 만난 곳이 다르면 이번 동네가 달라진다
+const goTo = (q) => `<a class="goto" href="${base}/?${esc(new URLSearchParams(q))}">이 약속 열어서 친구에게 보내기</a>`;
 const lasts = [null, 'seoul-yeongdeungpo', 'seoul-seongdong', 'seoul-mapo'].map((k) => {
   const at = demoStarts.map((s) => s.at), far = k && at.map((x) => mins(x, areas[k].at)), to = choose(areas, at, USUAL, far);
   const q = [...demoStarts.map((x) => ['p', `${x.n}~${x.at.join('~')}`]), ...(k ? [['l', `${areas[k].n}~${areas[k].at.join('~')}`]] : [])];
@@ -302,7 +307,7 @@ const lasts = [null, 'seoul-yeongdeungpo', 'seoul-seongdong', 'seoul-mapo'].map(
     k: k ?? '', n: k ? `${areas[k].n}${josa(areas[k].n, '이었', '였')}다면` : '처음이면', to: to.name,
     iou: k ? `<p class="no">시간 차용증 예시: 오는 시간 차이가 빚</p><h1>${far[0] >= far[1] ? '너 나한테' : '내가 너한테'}<br><em>${minText(gap)}</em> 빚졌어</h1><p class="owes">지난번 ${last.n}까지 ${spent(far)}</p>${press(false)}` : `<p class="no">시간 장부 예시: 처음 만나는 날</p><h1>아직 서로<br>빚이 없어</h1><p class="owes">이번 ${to.name}까지 ${spent(to.far)}</p>`,
     paid: k ? `<p class="no">시간 완납증 예시: 두 번 합치면 비슷</p><h1>${done ? '지금 서로<br>빚이 없어' : `빚이 ${minText(left)}<br>남았어`}</h1><p class="owes">이번에 ${to.name}, 더하면 ${Math.round(sum[0])}분과 ${Math.round(sum[1])}분.</p>${press(true)}` : '',
-    out: `${card(demoStarts, to, k ? { head: `예시: 위의 ${minText(gap)} 빚, 이번에 갚으면`, last } : { head: '예시: 처음 만나는 노원역과 부천역' })}<div class="try" id="try"><a href="${base}/?${esc(new URLSearchParams(q))}">이 예시로 해 보기</a>${k ? `<div class="kept"><p><b>보낸 약속은 시간 장부에 쌓여요</b></p><ol><li><b>1</b><span>${last.n}</span><em>${demoStarts[far[0] >= far[1] ? 1 : 0].n} 빚 ${minText(gap)}</em></li><li><b>2</b><span>${to.name}</span><i>${done ? '다 갚음' : `남은 빚 ${minText(left)}`}</i></li></ol><p>다시 열면 맨 위에 지금 빚부터 떠요. 친구 휴대폰에도 쌓이고, 휴대폰을 바꿔도 링크 하나로 옮겨 가요.</p></div>` : ''}</div>`,
+    out: `${card(demoStarts, to, k ? { head: `예시: 위의 ${minText(gap)} 빚, 이번에 갚으면`, last, act: goTo(q) } : { head: '예시: 처음 만나는 노원역과 부천역', act: goTo(q) })}${k ? `<div class="try" id="try"><div class="kept"><p><b>보낸 약속은 시간 장부에 쌓여요</b></p><ol><li><b>1</b><span>${last.n}</span><em>${demoStarts[far[0] >= far[1] ? 1 : 0].n} 빚 ${minText(gap)}</em></li><li><b>2</b><span>${to.name}</span><i>${done ? '다 갚음' : `남은 빚 ${minText(left)}`}</i></li></ol><p>다시 열면 맨 위에 지금 빚부터 떠요. 친구 휴대폰에도 쌓이고, 휴대폰을 바꿔도 링크 하나로 옮겨 가요.</p></div></div>` : ''}`,
     last: last && { n: last.n, at: last.at },
   };
 });
@@ -331,9 +336,9 @@ page({
 <p class="ways"><a class="six" href="${base}/year/">우리 연말정산 하기</a></p></div>
 <div><h2>GPT가 추천한 가게<br>${freshOf(2)}%는 새 이름</h2>
 <p>같은 질문인데, 앞선 3주 동안 GPT가 한 번도 부르지 않던 집이 이번 주에 이만큼 나왔어요. 여섯 AI를 합치면 추천 ${sayAll.toLocaleString('ko')}번 중 ${freshPct}%가 그래요.</p>
-${freshTable}${freshSee}
+${freshTable}
 <p><b>네이버 AI 둘</b>도 ${naver.length}개 지역 중 ${naver.filter((x) => !x).length}곳에서 첫 카페가 달라요.</p>${naverSay}
-<p>AI 한 곳이 맨 처음 부른 집은 <b>${pc(one4)}%</b>가 새 이름인데, 여럿이 함께 꼽은 SixPick 1위는 <b>${topFresh}</b>예요.</p>
+<p>AI 한 곳이 맨 처음 부른 집은 <b>${pc(one4)}%</b>가 새 이름인데, 여럿이 함께 꼽은 SixPick 1위는 <b>${topFresh}</b>예요.</p>${aloneSay}
 <p class="week"><a href="${base}/first/">지역마다 답과 GenRank.com 근거</a> ${weekText(week)} 측정</p>
 <h3>지도 가운데는 시간 가운데가 아니에요</h3>
 <p>${areas[seen.a].n}${josa(areas[seen.a].n, '과', '와')} ${areas[seen.b].n}, 전철로 걸리는 시간이에요.</p>
@@ -374,7 +379,7 @@ page({
 <p>${splitOrder.length}개 지역에서 AI를 둘씩 짝지어 ${asked.length.toLocaleString('ko')}번 견주니 같은 집은 ${asked.filter(Boolean).length}번이었어요. 여섯 곳이 모두 다른 지역은 ${allDiffer.length}곳이에요.</p>
 <p>띄어쓰기와 괄호만 다르면 같은 집으로 셌어요. 이름 한쪽이 다른 쪽에 들어 있는 것까지 후하게 합쳐도 같은 집은 ${loosePct}%예요.</p>
 <p class="week"><a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정. 핀의 색칠된 칸이 그 집을 맨 처음 부른 AI예요.</p></div>
-<div><h2>이번 주에 처음 나온 이름</h2><p>같은 질문에 AI마다 이번 주 추천한 가게 중, 앞선 3주 동안 그 AI가 부른 적 없는 이름과 4주 내내 부른 이름이에요. 질문 ${used}개, 추천 ${sayAll.toLocaleString('ko')}번을 셌어요.</p>${freshTable}${freshSee}<p class="week">이름이 일부만 같아도 같은 집으로 후하게 합쳤어요. <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정</p></div>
+<div><h2>이번 주에 처음 나온 이름</h2><p>같은 질문에 AI마다 이번 주 추천한 가게 중, 앞선 3주 동안 그 AI가 부른 적 없는 이름과 4주 내내 부른 이름이에요. 질문 ${used}개, 추천 ${sayAll.toLocaleString('ko')}번을 셌어요.</p>${freshTable}<p class="week">이름이 일부만 같아도 같은 집으로 후하게 합쳤어요. <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정</p></div>
 <div class="split">${splitOrder.map((k, i) => `<details${i < 3 ? ' open' : ''}><summary>${esc(firstOf[k].place)} <span>${homes(k).length === 1 ? '모두 같은 집' : `${homes(k).length}집으로 갈림`}</span></summary><ul>${homes(k).map((h) => `<li>${pin(h.bits)}<b>${esc(h.n)}</b><span>${AI_NAME.filter((_, i) => (h.bits >> i) & 1).join(', ')}</span></li>`).join('')}</ul><a href="${proof('k', k)}" target="_blank" rel="noopener" aria-label="${esc(firstOf[k].place)} 카페 GenRank.com 근거">GenRank.com 근거</a></details>`).join('')}</div></section>`,
 });
 

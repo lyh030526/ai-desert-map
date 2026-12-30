@@ -400,3 +400,11 @@ figcaption { font-size: 13px; color: var(--sub); }
 .was b { display: block; font: 400 19px/1.15 var(--big); letter-spacing: 0; }
 .was [aria-pressed='true'] { background: var(--ink); color: #fff; }
 .back .was, .ask.done > .was { display: none; }
+.goto { display: flex; align-items: center; justify-content: center; min-height: 52px; margin: 10px 0 6px; border-radius: 6px; background: var(--ink); color: #fff; font-weight: 700; text-decoration: none; }
+.solo { padding: 14px 16px 12px; border-top: 1px solid var(--rule); font-size: 15px; }
+.solo p { margin: 0; }
+.solo p + p { margin-top: 4px; }
+.solo a { display: inline-flex; align-items: center; min-height: 44px; }
+.cost.fresh th a { display: flex; align-items: center; min-height: 44px; margin-bottom: -10px; font-size: 14px; color: var(--sub); }
+@media (min-width: 900px) { .solo { padding-left: 24px; padding-right: 24px; } }
+.try > .kept:first-child { margin-top: 0; padding-top: 0; border-top: 0; }

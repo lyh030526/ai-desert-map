@@ -96,16 +96,16 @@ GENRANK_API_KEY=발급받은_키 node scripts/fetch.mjs
 
 같은 질문을 매주 물어도 AI가 부르는 가게는 계속 바뀝니다. 질문 472개에서 이번 주 추천 19,220번을, 같은 AI의 앞선 3주 답과 모두 견주었습니다 (2026년 12월 27일 주, [GenRank.com](https://www.genrank.com/ko-kr) 최근 4주 언급).
 
-| AI | 이번 주 처음 나온 이름 | 4주 내내 부른 이름 |
-|---|---|---|
-| **GPT** | **48%** | 9% |
-| 구글 AI 개요 | 37% | 21% |
-| 제미나이 | 34% | 21% |
-| 네이버 브리핑 | 32% | 24% |
-| Claude | 28% | 30% |
-| 네이버 AI 탭 | 24% | 33% |
+| AI | 이번 주 처음 나온 이름 | 4주 내내 부른 이름 | 직접 확인: 평균에 가까운 동네 |
+|---|---|---|---|
+| **GPT** | **48%** | 9% | [건대 카페 5곳 중 3곳](https://www.genrank.com/ko-kr/q/places-cafes--seoul-gwangjin) |
+| 구글 AI 개요 | 37% | 21% | [노원 카페 8곳 중 3곳](https://www.genrank.com/ko-kr/q/places-cafes--seoul-nowon) |
+| 제미나이 | 34% | 21% | [종로 카페 6곳 중 2곳](https://www.genrank.com/ko-kr/q/places-cafes--seoul-jongno) |
+| 네이버 브리핑 | 32% | 24% | [강서 카페 7곳 중 2곳](https://www.genrank.com/ko-kr/q/places-cafes--seoul-gangseo) |
+| Claude | 28% | 30% | [사당 카페 11곳 중 3곳](https://www.genrank.com/ko-kr/q/places-cafes--seoul-dongjak) |
+| 네이버 AI 탭 | 24% | 33% | [건대 카페 5곳 중 1곳](https://www.genrank.com/ko-kr/q/places-cafes--seoul-gwangjin) |
 
-- **직접 확인:** 송파 카페를 물으면 GPT가 이번 주 부른 4곳이 모두 새 이름입니다 ([GenRank.com 근거](https://www.genrank.com/ko-kr/q/places-cafes--seoul-songpa)).
+- **내 약속에도 나옵니다.** 만날 동네가 정해지면 "GPT에게만 물었다면 건대 카페는 쎈느 건국, GPT가 앞선 3주엔 부른 적 없는 이름"처럼, 그 동네에서 AI 한 곳만 믿었을 때의 답을 GenRank.com 근거 링크와 함께 보여 줍니다.
 - **한 AI에게만 물으면 답이 자주 바뀝니다.** AI 한 곳이 맨 처음 부른 집도 18%가 새 이름입니다.
 - **여러 AI가 함께 꼽은 집은 다릅니다.** SixPick이 고르는 1위 가게 472곳 중 앞선 3주에 어느 AI도 부르지 않던 이름은 0곳입니다. 가게마다 "AI 5곳이 추천, 3곳은 4주 내내"처럼 적습니다.
 - **네이버 안에서도 갈립니다.** 네이버 AI 탭과 네이버 브리핑은 75개 지역 중 72곳에서 첫 카페가 다릅니다.
