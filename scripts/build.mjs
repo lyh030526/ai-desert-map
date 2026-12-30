@@ -283,7 +283,7 @@ page({
   h1: `너 나한테<br><em>${owed}</em> 빚졌어`,
   iou: `지난번 ${lastAt.n}까지 나 ${minText(demoLast.far[0])}, 친구 ${minText(demoLast.far[1])}.`,
   lead: '출발지 두 곳만 넣으면, 만날 동네와 가게, 시간 빚 갚는 법까지 정해 드려요.',
-  out: `${card(demoStarts, demo, { head: `예시: 위의 ${owed} 빚, 이번에 갚으면`, last: demoLast })}<div class="try" id="try"><a href="${base}/?${esc(new URLSearchParams([...demoStarts.map((x) => ['p', `${x.n}~${x.at.join('~')}`]), ['l', `${lastAt.n}~${lastAt.at.join('~')}`]]))}">이 예시로 해 보기</a><div class="kept"><p><b>보낸 약속은 시간 장부에 쌓여요</b></p><ol><li><b>1</b><span>${lastAt.n}</span><em>${demoStarts[1].n} 빚 ${owed}</em></li><li><b>2</b><span>${demo.name}</span><i>${spread(demo.far.map((d, i) => d + demoLast.far[i])) <= EVEN ? '다 갚음' : `남은 빚 ${minText(spread(demo.far.map((d, i) => d + demoLast.far[i])))}`}</i></li></ol><p>친구가 링크를 열면 친구 휴대폰에도 남고, 다시 열면 맨 위에 지금 빚부터 떠요.</p></div><p><b>지난번만 바꿔 보기</b></p><p class="swapto">${lasts.map(([n, to, url]) => `<a href="${url}">${n} <b>${to}</b></a>`).join('')}</p></div>`,
+  out: `${card(demoStarts, demo, { head: `예시: 위의 ${owed} 빚, 이번에 갚으면`, last: demoLast })}<div class="try" id="try"><a href="${base}/?${esc(new URLSearchParams([...demoStarts.map((x) => ['p', `${x.n}~${x.at.join('~')}`]), ['l', `${lastAt.n}~${lastAt.at.join('~')}`]]))}">이 예시로 해 보기</a><div class="kept"><p><b>보낸 약속은 시간 장부에 쌓여요</b></p><ol><li><b>1</b><span>${lastAt.n}</span><em>${demoStarts[1].n} 빚 ${owed}</em></li><li><b>2</b><span>${demo.name}</span><i>${spread(demo.far.map((d, i) => d + demoLast.far[i])) <= EVEN ? '다 갚음' : `남은 빚 ${minText(spread(demo.far.map((d, i) => d + demoLast.far[i])))}`}</i></li></ol><p>다시 열면 맨 위에 지금 빚부터 떠요. 친구 휴대폰에도 쌓이고, 휴대폰을 바꿔도 링크 하나로 옮겨 가요.</p></div><p><b>지난번만 바꿔 보기</b></p><p class="swapto">${lasts.map(([n, to, url]) => `<a href="${url}">${n} <b>${to}</b></a>`).join('')}</p></div>`,
   data: { starts: demoStarts, last: lastAt, demo: true },
   extra: `<section class="fact"><div><h2>올해 만난 곳만 누르면<br>시간 연말정산</h2>
 <p>노원역과 부천역이 올해 ${yearly.map((h) => `${h.n}에서 ${h.times}번`).join(', ')} 만났다면, 부천역이 <b>${minText(yearGap)}</b>을 빚졌어요. 커피로는 <b>${worth(yearGap)}어치</b>예요.</p>
@@ -460,4 +460,29 @@ fs.writeFileSync('dist/.nojekyll', '');
 console.log(`모인 카페를 찾아가면: ${rare.map((x) => `${x.v}곳 ${x.list.length} ${x.owe.toFixed(1)}분`).join(', ')}`);
 console.log(`지도 가운데가 시간 가운데가 아닌 짝 ${missed.length} (${missPct}%), 평균 ${missMin.toFixed(1)}분 손해`);
 console.log(`열 번 만나면: ${ways.map((w) => `${w.n} 빚 ${w.owe.toFixed(1)}분 밥 ${w.food.toFixed(1)} 카페 ${w.cafe.toFixed(1)} 한 번 ${w.trip.toFixed(1)}분`).join(' | ')} | 유명한 동네 ${famous.length}`);
+// 화면과 README에 적은 숫자를 어디서 어떻게 셌는지. 새 측정이 나오면 같이 바뀐다
+const aiSum = splitOrder.map((k) => `| [${firstOf[k].place}](${proof('k', k)}) | ${[0, 1, 2, 3, 4, 5].map((i) => firstOf[k].shops.find(([ai]) => ai === i)?.[1].replaceAll('|', '/') ?? '').join(' | ')} |`);
+fs.writeFileSync('docs/numbers.md', `# 숫자를 센 방법
+
+\`node scripts/build.mjs\`가 저장된 답(\`data/raw/region/\`)과 전철 자료(\`data/rail.json\`)로 다시 세어 쓰는 파일입니다. 손으로 고치지 않습니다. GenRank.com ${weekText(week)} 측정.
+
+| 숫자 | 값 | 센 방법 | 자료 |
+|---|---|---|---|
+| 두 AI의 첫 카페가 다른 비율 | ${100 - samePct}% | ${splitOrder.length}개 지역에서 AI를 둘씩 견준 ${asked.length}번 중 ${asked.length - asked.filter(Boolean).length}번 | GenRank.com, 아래 표 |
+| 이름이 일부만 같아도 같은 집으로 칠 때 | ${(100 - loosePct).toFixed(1)}% | 위와 같음 | GenRank.com |
+| 지도 가운데와 시간 가운데가 다른 짝 | ${missPct}% | 수도권 ${metro.length}개 동네의 ${pairs.length}쌍 중 ${missed.length}쌍 | 전철 자료 |
+| 지도만 보고 정할 때 더 걸리는 시간 | ${missMin.toFixed(1)}분 | 위 ${missed.length}쌍에서 오래 걸리는 사람의 평균 | 전철 자료 |
+| 열 번 만난 뒤 남는 빚 | 가운데에서만 ${Math.round(mid.owe)}분, SixPick ${Math.round(ours.owe)}분 | ${pairs.length}쌍이 열 번씩 만난다고 치고 계산 | GenRank.com과 전철 자료 |
+| 여섯 AI가 모두 꼽은 가게 | ${everyone.length}곳 | AI가 추천한 ${listed.size.toLocaleString('ko')}곳 중 | GenRank.com |
+
+이동 시간은 시간표로 어림한 값이고, 실제 사람들의 이동 기록이 아닙니다.
+
+## 지역마다 여섯 AI가 맨 처음 부른 카페
+
+지역 이름을 누르면 GenRank.com 근거가 열립니다.
+
+| 지역 | ${AI_NAME.join(' | ')} |
+|---|${'---|'.repeat(AI_NAME.length)}
+${aiSum.join('\n')}
+`);
 console.log(`dist/ 페이지 ${urls.length}개 (짝 ${pairs.length}, 질문 ${questions.length}), 지역 ${Object.keys(areas).length}곳, 쓴 질문 ${used}/${allQuestions}, ${week} 주 | ${popular.slice(0, 5).map(([k, l]) => `${areas[k].n} ${l.length}`).join(', ')} | 시간만 잴 때와 다른 짝 ${moved} | 모두 꼽은 ${everyone.length}/${listed.size}, ${byVotes.join(' ')} | 가게 ${shopCount} | 옆 동네까지 견주면 느는 짝 ${steps.length}, ${stepKm.toFixed(1)}분, ${stepFrom.toFixed(1)} → ${stepTo.toFixed(1)} | 열 번 ${tenPlain.toFixed(1)} → ${tenPaid.toFixed(1)}분, 30분 넘는 짝 ${uneven} | 가게당 AI ${aiPlain} → ${aiPaid}, 오는 거리 ${tripPlain} → ${tripPaid} | 두 AI의 첫 카페가 같음 ${samePct}% (${asked.filter(Boolean).length}/${asked.length}), 첫 가게 ${firstAi} → 합치면 ${joinedAi}, 여섯 다 다른 지역 ${allDiffer.length}/${Object.keys(firstOf).length} | 두 번 만날 때 차이 ${plainGap.toFixed(1)} → ${paidGap.toFixed(1)}분 | 예시 ${demo.name}`);
