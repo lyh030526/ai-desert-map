@@ -305,3 +305,12 @@ figcaption { font-size: 13px; color: var(--sub); }
   .pairs { margin-top: 24px; }
   .pairs ul:not(.all6) { display: grid; grid-template-columns: 1fr 1fr; gap: 0 60px; }
 }
+
+.met .fact { display: none; }
+.lead { color: var(--ink); font-weight: 700; }
+.even small { font: 700 14px/1.4 var(--body); display: block; }
+.rare { width: 100%; }
+.rare td:last-child { white-space: nowrap; }
+.rare .on > * { color: var(--ink) !important; font-weight: 700; }
+.rare .on td { font-weight: 400; }
+.rare .on td:last-child { color: var(--seal) !important; }

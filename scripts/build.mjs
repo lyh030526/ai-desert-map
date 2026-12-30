@@ -246,6 +246,9 @@ const [mid, fame, ours] = ways, better = ours.owe < mid.owe && ours.food >= mid.
 const metroSix = metro.filter((k) => topAi(k) === 6), nearSix = metroSix[0], seoulRank = [...seoulCafe].sort((a, b) => cafeAi(b) - cafeAi(a));
 const shownCafe = [...new Set([...metroSix.slice(0, 2), ...seoulRank.slice(0, 2), ...['seoul-jung', 'seoul-gangnam'].filter((k) => seoulCafe.includes(k)), ...seoulLow.slice(0, 2)])].slice(0, 6).sort((a, b) => cafeAi(b) - cafeAi(a));
 
+// 추천이 모인 카페를 찾아갈수록 생기는 빚: 기준을 넘는 카페가 있는 동네 중 시간으로 가장 가운데에서 만날 때 두 사람의 시간 차이
+const rare = [0, 4, 5, 6].map((v) => ({ v, list: metro.filter((k) => topAi(k) >= v) })).filter((x) => x.list.length).map((x) => ({ ...x, owe: mean(always(x.list).map((y) => y.owe / 10)) }));
+
 // 첫 화면
 const demoStarts = [{ n: '노원역', at: [127.063, 37.656] }, { n: '부천역', at: [126.783, 37.484] }]; // 나, 친구
 const lastAt = { n: '영등포', at: areas['seoul-yeongdeungpo'].at }, demoLast = { n: lastAt.n, far: demoStarts.map((s) => mins(s.at, lastAt.at)) };
@@ -262,16 +265,16 @@ page({
   title: `SixPick: 너 나한테 ${owed} 빚졌어. 온 시간을 갚는 약속 장소`,
   description: '지난번에 더 오래 걸린 친구가 이번엔 덜 걸리게, 지금까지 온 시간을 셈해서 만날 동네를 정해 줘요. AI 여섯 곳이 많이 추천한 밥집과 카페, 걸어 다닐 코스까지 한 장으로 보내세요.',
   h1: `너 나한테<br><em>${owed}</em> 빚졌어`,
-  iou: `${demoStarts[+(demoLast.far[1] < demoLast.far[0])].n}은 ${demoStarts[+(demoLast.far[1] > demoLast.far[0])].n}에게. 이번엔 ${demo.name}에서 갚아요.`,
+  iou: `지난번 ${lastAt.n}까지 나는 ${minText(demoLast.far[0])}, 친구는 ${minText(demoLast.far[1])} 걸렸어요. 이번엔 ${demo.name}에서 갚아요.`,
   lead: '이번엔 덜 온 친구가 더 오게, 만날 곳을 정해요.',
   out: `${card(demoStarts, demo, { head: `예시: 위의 ${owed} 빚, 이번에 갚으면`, last: demoLast })}<div class="try" id="try"><a href="${base}/?${esc(new URLSearchParams([...demoStarts.map((x) => ['p', `${x.n}~${x.at.join('~')}`]), ['l', `${lastAt.n}~${lastAt.at.join('~')}`]]))}">이 예시로 해 보기</a><p><b>지난번만 바꿔 보기</b></p><p class="swapto">${lasts.map(([n, to, url]) => `<a href="${url}">${n} <b>${to}</b></a>`).join('')}</p><p>보낸 약속은 두 사람의 시간 장부에 쌓여요. 다음에 열면 누가 갚을 차례인지 먼저 보여요.</p></div>`,
   data: { starts: demoStarts, last: lastAt, demo: true },
-  extra: `<section class="fact"><div>${seoulTop6 || !nearSix ? `<h2>각자 AI에게 물으면<br>${100 - samePct}%는 다른 집</h2>
-<p>${Object.keys(firstOf).length}개 지역에서 AI마다 맨 처음 부른 카페를 견주니 같은 집은 ${samePct}%뿐이었어요.</p>` : `<h2>여섯 AI가 모두 꼽은<br>카페, 서울엔 없어요</h2>
-<p>서울 동네 ${seoulCafe.length}곳의 1위 카페는 많아야 AI ${seoulBest}곳이 추천했어요. 수도권에서 여섯 곳이 모두 꼽은 카페는 ${areas[nearSix].n}의 ${esc(areas[nearSix].q.k[0][0])}${metroSix.length > 1 ? ` 등 ${metroSix.length}곳` : ' 하나'}예요.</p>
-<p>그렇다고 거기까지 가면 한 사람만 멀리 가요. 그래서 SixPick은 추천과 오는 시간을 함께 재고, 남은 빚은 다음 약속에서 갚게 해요.</p>`}</div>
+  extra: `<section class="fact"><div><h2>AI가 입 모은 카페일수록<br>한 사람이 더 가요</h2>
+<p>수도권 ${pairs.length}쌍이 이런 카페가 있는 동네 중 가장 가운데에서 만난다면, 약속 한 번에 생기는 시간 빚이에요.</p>
+<table class="cost rare"><thead><tr><td></td><th>있는 곳</th><th>빚</th></tr></thead><tbody>${rare.map((x) => `<tr${x.v === 6 ? ' class="on"' : ''}><th>${x.v === 6 ? '여섯 AI가 모두 꼽은 카페' : x.v ? `AI ${x.v}곳 이상이 꼽은 카페` : '아무 카페나'}</th><td>${x.list.length}개 동네</td><td>${minText(x.owe)}</td></tr>`).join('')}</tbody></table>
+<p>${seoulTop6 || !nearSix ? '' : `여섯 AI가 모두 꼽은 카페는 서울에 없고, 수도권에서 ${areas[nearSix].n}의 ${esc(areas[nearSix].q.k[0][0])}${metroSix.length > 1 ? ` 등 ${metroSix.length}곳` : ' 하나'}예요. `}그래서 SixPick은 추천과 오는 시간을 함께 재고, 남은 빚은 다음 약속에서 갚게 해요.</p></div>
 <div><ul class="all6">${shownCafe.map((k) => `<li><a href="${base}/q/places-cafes--${k}/"><i>${pin(areas[k].q.k[0][1])}</i><b>${areas[k].n}</b> <span>${esc(areas[k].q.k[0][0])}, AI ${cafeAi(k)}곳</span></a><a class="why6" href="${proof('k', k)}" target="_blank" rel="noopener" aria-label="${areas[k].n} 카페 GenRank.com 근거">근거</a></li>`).join('')}</ul>
-<p class="week">근거: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정</p><p class="ways"><a class="six" href="${base}/six/">동네 모두 보기</a> <a class="six" href="${base}/first/">각자 AI에게 물으면 ${100 - samePct}%는 다른 집</a> <a class="six" href="${base}/list/">공평하면 맛집을 포기해야 할까?</a></p></div></section>`,
+<p class="week">근거: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정</p><p class="ways"><a class="six" href="${base}/six/">서울 동네 모두 보기</a> <a class="six" href="${base}/first/">각자 AI에게 물으면 ${100 - samePct}%는 다른 집</a> <a class="six" href="${base}/list/">공평하면 맛집을 포기해야 할까?</a></p></div></section>`,
 });
 
 // 93%의 근거: 지역마다 AI들이 맨 처음 부른 카페를 모두 싣는다. 같은 집끼리 묶어 갈린 집이 많은 순서로
@@ -409,6 +412,7 @@ if (/^[0-9a-f]{32}$/i.test(kakao)) fs.writeFileSync('dist/data/map.json', JSON.s
 fs.writeFileSync('dist/robots.txt', `User-agent: *\nAllow: /\nSitemap: ${site}/sitemap.xml\n`);
 fs.writeFileSync('dist/sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.map((u) => `<url><loc>${site}/${u}</loc><lastmod>${week}</lastmod></url>`).join('\n')}</urlset>\n`);
 fs.writeFileSync('dist/.nojekyll', '');
+console.log(`모인 카페를 찾아가면: ${rare.map((x) => `${x.v}곳 ${x.list.length} ${x.owe.toFixed(1)}분`).join(', ')}`);
 console.log(`지도 가운데가 시간 가운데가 아닌 짝 ${missed.length} (${missPct}%), 평균 ${missMin.toFixed(1)}분 손해`);
 console.log(`열 번 만나면: ${ways.map((w) => `${w.n} 빚 ${w.owe.toFixed(1)}분 밥 ${w.food.toFixed(1)} 카페 ${w.cafe.toFixed(1)} 한 번 ${w.trip.toFixed(1)}분`).join(' | ')} | 유명한 동네 ${famous.length}`);
 console.log(`dist/ 페이지 ${urls.length}개 (짝 ${pairs.length}, 질문 ${questions.length}), 지역 ${Object.keys(areas).length}곳, 쓴 질문 ${used}/${allQuestions}, ${week} 주 | ${popular.slice(0, 5).map(([k, l]) => `${areas[k].n} ${l.length}`).join(', ')} | 시간만 잴 때와 다른 짝 ${moved} | 모두 꼽은 ${everyone.length}/${listed.size}, ${byVotes.join(' ')} | 가게 ${shopCount} | 옆 동네까지 견주면 느는 짝 ${steps.length}, ${stepKm.toFixed(1)}분, ${stepFrom.toFixed(1)} → ${stepTo.toFixed(1)} | 열 번 ${tenPlain.toFixed(1)} → ${tenPaid.toFixed(1)}분, 30분 넘는 짝 ${uneven} | 가게당 AI ${aiPlain} → ${aiPaid}, 오는 거리 ${tripPlain} → ${tripPaid} | 두 AI의 첫 카페가 같음 ${samePct}% (${asked.filter(Boolean).length}/${asked.length}), 첫 가게 ${firstAi} → 합치면 ${joinedAi}, 여섯 다 다른 지역 ${allDiffer.length}/${Object.keys(firstOf).length} | 두 번 만날 때 차이 ${plainGap.toFixed(1)} → ${paidGap.toFixed(1)}분 | 예시 ${demo.name}`);

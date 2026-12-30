@@ -211,6 +211,7 @@ async function fill(row, items, pick, turn, wish) {
 function fold(done) {
   $('.ask').classList.toggle('done', done);
   $('#trip').hidden = !done;
+  document.body.classList.toggle('met', done); // 약속이 나오면 데이터 이야기는 치운다
   $('#tune').hidden = !now || now.quiet === 'demo';
   if (done) {
     const { people: who, back } = now, many = back && (back.sum || back.hist?.length > 1);
