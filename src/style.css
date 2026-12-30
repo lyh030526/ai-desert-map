@@ -379,3 +379,5 @@ figcaption { font-size: 13px; color: var(--sub); }
 .kept li > b { font: 400 18px/1 var(--big); }
 .kept em, .kept i { font-style: normal; font-weight: 700; }
 .kept em { color: var(--seal); }
+.cost.mid .on :is(th, td) { color: var(--ink); font-weight: 700; }
+.cost.mid .on td { font-weight: 400; }

@@ -166,7 +166,7 @@ const urls = [];
 const write = (file, body) => { fs.mkdirSync(`dist/${file}`.replace(/\/[^/]*$/, ''), { recursive: true }); fs.writeFileSync(`dist/${file}`, body); };
 function page({ path, title, description, og = 'og.png', talk = '', h1, lead, out, extra = '', data = {}, read = false, iou = '', script = '' }) {
   urls.push(path);
-  const fill = { SITE: site, BASE: base, V: v, URL: `${site}/${path}`, TITLE: esc(title), DESC: esc(description), OG: `${site}/${og}`, TALK: talk, H1: h1, IOU: iou ? '<div class="iou"><p class="no">시간 차용증 예시</p>' : '', OWES: iou ? `<p class="owes">${iou}</p>${seal(false)}</div>` : '', LEAD: lead, READ: read ? ' class="read"' : '', GO: read ? `<p class="start"><a href="${base}/">우리는 어디서 만날까요</a></p>` : '', PEOPLE: field(0, '내 출발지', data.demo ? '' : data.starts?.[0].n ?? '', '예: 노원역') + field(1, '친구 출발지', data.demo ? '' : data.starts?.[1].n ?? '', '예: 부천역'), LAST: field('L', '지난번에 만난 곳 <span>처음이면 비워 두세요</span>', '', '예: 영등포'), OUT: out, EXTRA: extra, PIN: pin(63).replace('<svg', '<svg class="hand"'), WEEK: weekText(week), DATA: JSON.stringify(data).replace(/</g, '\\u003c') };
+  const fill = { SITE: site, BASE: base, V: v, URL: `${site}/${path}`, TITLE: esc(title), DESC: esc(description), OG: `${site}/${og}`, TALK: talk, H1: h1, IOU: iou ? '<div class="iou"><p class="no">시간 차용증 예시: 오는 시간 차이가 빚</p>' : '', OWES: iou ? `<p class="owes">${iou}</p>${seal(false)}</div>` : '', LEAD: lead, READ: read ? ' class="read"' : '', GO: read ? `<p class="start"><a href="${base}/">우리는 어디서 만날까요</a></p>` : '', PEOPLE: field(0, '내 출발지', data.demo ? '' : data.starts?.[0].n ?? '', '예: 노원역') + field(1, '친구 출발지', data.demo ? '' : data.starts?.[1].n ?? '', '예: 부천역'), LAST: field('L', '지난번에 만난 곳 <span>처음이면 비워 두세요</span>', '', '예: 영등포'), OUT: out, EXTRA: extra, PIN: pin(63).replace('<svg', '<svg class="hand"'), WEEK: weekText(week), DATA: JSON.stringify(data).replace(/</g, '\\u003c') };
   let html = layout.replace(/__([A-Z0-9]+)__/g, (_, k) => fill[k]);
   // 찾은 것만 싣는 페이지에는 입력칸, 지도, 스크립트가 필요 없다
   if (read) html = html.replace(/<section class="ask">[\s\S]*?<div class="result">[\s\S]*?<\/div>\n(?=<section class="fact">)/, '').replace(/<h2>([\s\S]*?)<\/h2>/, '<h1>$1</h1>').replace(/<script id="page"[\s\S]*?<\/script>\n<script type="module"[^>]*><\/script>\n/, script ? `<script type="module" src="${base}/${script}?v=${v}"></script>\n` : '');
@@ -210,6 +210,11 @@ const [plainGap, paidGap] = [0, 1].map((i) => mean(twice.map((t) => t[i])));
 const heart = (a, b, far) => metro.reduce((x, k) => { const m = Math.max(far(areas[a].at, areas[k].at), far(areas[b].at, areas[k].at)); return m < x[0] ? [m, k] : x; }, [Infinity])[1];
 const missed = pairs.map(({ a, b }) => { const [line, time] = [km, mins].map((f) => heart(a, b, f)), most = (k) => Math.max(mins(areas[a].at, areas[k].at), mins(areas[b].at, areas[k].at)); return line !== time && most(line) - most(time); }).filter(Boolean);
 const missPct = Math.round((missed.length / pairs.length) * 100), missMin = mean(missed);
+// 그 차이가 가장 큰 서울 짝 하나를 첫 화면에 보인다
+const seen = pairs.filter(({ a, b }) => areas[a].s === '서울' && areas[b].s === '서울').map(({ a, b }) => {
+  const at = [km, mins].map((f) => { const k = heart(a, b, f); return { k, n: areas[k].n, far: [a, b].map((x) => mins(areas[x].at, areas[k].at)) }; });
+  return { a, b, line: at[0], time: at[1], more: Math.max(...at[0].far) - Math.max(...at[1].far) };
+}).filter((x) => x.line.k !== x.time.k && areas[x.time.k].q.k?.length).reduce((x, y) => (y.more > x.more ? y : x));
 
 const aiPer = (pick) => mean(pick.shops.map((l) => bits(l[0].bits))); // 들르는 가게마다 추천한 AI 수
 // 지난번을 잊고 늘 같은 동네에서 열 번 만날 때와, 만날 때마다 빚을 갚을 때 한 사람이 더 쓴 시간(분)
@@ -284,7 +289,12 @@ page({
 <p>노원역과 부천역이 올해 ${yearly.map((h) => `${h.n}에서 ${h.times}번`).join(', ')} 만났다면, 부천역이 <b>${minText(yearGap)}</b>을 빚졌어요. 커피로는 <b>${worth(yearGap)}어치</b>예요.</p>
 <p>이 빚을 그대로 이어서 다음엔 ${yearNext.name}에서 만나요. AI ${bits(yearNext.shops.at(-1)[0].bits)}곳이 추천한 ${esc(yearNext.shops.at(-1)[0].name)}도 있어요.</p>
 <p class="week"><a href="${proof(yearNext.shops.at(-1)[0].cat, yearNext.slug)}" target="_blank" rel="noopener">${yearNext.name} 카페 GenRank.com 근거</a> ${weekText(week)} 측정</p>
-<p class="ways"><a class="six" href="${base}/year/">우리 연말정산 하기</a></p></div>
+<p class="ways"><a class="six" href="${base}/year/">우리 연말정산 하기</a></p>
+<h3>지도 가운데는 시간 가운데가 아니에요</h3>
+<p>${areas[seen.a].n}${josa(areas[seen.a].n, '과', '와')} ${areas[seen.b].n}, 전철로 걸리는 시간이에요.</p>
+<table class="cost mid"><thead><tr><td></td><th>${areas[seen.a].n}</th><th>${areas[seen.b].n}</th></tr></thead><tbody>${[['지도 가운데', seen.line], ['시간 가운데', seen.time]].map(([n, x], i) => `<tr${i ? ' class="on"' : ''}><th>${n} ${x.n}</th>${x.far.map((d) => `<td>${minText(d)}</td>`).join('')}</tr>`).join('')}</tbody></table>
+<p>수도권 ${pairs.length}쌍 중 ${missPct}%가 이래요. ${seen.time.n}에는 AI ${bits(areas[seen.time.k].q.k[0][1])}곳이 추천한 카페 ${esc(areas[seen.time.k].q.k[0][0])}도 있어요.</p>
+<p class="week"><a href="${proof('k', seen.time.k)}" target="_blank" rel="noopener">${seen.time.n} 카페 GenRank.com 근거</a> ${weekText(week)} 측정. 시간은 시간표로 어림한 값</p></div>
 <div class="sixsay"><h2>각자 AI에게 물으면<br>${100 - samePct}%는 다른 집</h2>
 <p>${esc(firstOf[shown6].place)} 카페를 물었더니 여섯 AI가 맨 처음 부른 집이 ${new Set(firstOf[shown6].shops.map((x) => x[2])).size === 6 ? '모두 달라요' : '갈려요'}. 그래서 SixPick은 여러 AI가 함께 꼽은 집 하나로 정해요.</p>
 <ul class="said">${firstOf[shown6].shops.map(([ai, n]) => `<li>${pin(1 << ai)}<span>${AI_NAME[ai]}</span><b>${esc(n)}</b></li>`).join('')}</ul>
