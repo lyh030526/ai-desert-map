@@ -259,7 +259,7 @@ const aloneSee = alone.filter((x) => x.cat === 'k' && areas[x.slug]?.s === '서�
 const naverSee = Object.entries(firstOf).filter(([k, { shops }]) => areas[k]?.s === '서울' && [4, 5].every((ai) => shops.some((x) => x[0] === ai)) && !shops.find((x) => x[0] === 4)[2].includes(shops.find((x) => x[0] === 5)[2])).sort(([a], [b]) => (b === 'seoul-jongno') - (a === 'seoul-jongno'))[0];
 const sourceOf = (k) => `<a href="${proof('k', k)}" target="_blank" rel="noopener">${esc(firstOf[k].place)} 카페 GenRank.com 근거</a>`;
 const naverSay = `<p class="week">예: ${esc(naverSee[1].place)} 카페에서 AI 탭은 ${esc(naverSee[1].shops.find((x) => x[0] === 4)[1])}, 브리핑은 ${esc(naverSee[1].shops.find((x) => x[0] === 5)[1])}. ${sourceOf(naverSee[0])}</p>`;
-const aloneSay = `<p class="week">예: ${esc(firstOf[aloneSee.slug].place)} 카페에서 ${AI_NAME[aloneSee.ai]}${josa(AI_NAME[aloneSee.ai], '이', '가')} 맨 처음 부른 ${esc(aloneSee.name)}${josa(aloneSee.name, '은', '는')} 이번 주 처음, SixPick 1위 ${esc(areas[aloneSee.slug].q.k[0][0])}${josa(areas[aloneSee.slug].q.k[0][0], '은', '는')} AI ${bits(areas[aloneSee.slug].q.k[0][1])}곳이 추천. ${sourceOf(aloneSee.slug)}</p>`;
+const aloneSay = `<p class="week">예: ${esc(firstOf[aloneSee.slug].place)} 카페를 물으면 ${AI_NAME[aloneSee.ai]}${josa(AI_NAME[aloneSee.ai], '은', '는')} 이번 주에 처음 부른 ‘${esc(aloneSee.name)}’부터 말해요. SixPick 1위는 AI ${bits(areas[aloneSee.slug].q.k[0][1])}곳이 추천한 ‘${esc(areas[aloneSee.slug].q.k[0][0])}’. ${sourceOf(aloneSee.slug)}</p>`;
 const topFresh = top4.fresh ? `${((top4.fresh / top4.all) * 100).toFixed(1)}%` : '0%';
 // 네이버의 두 AI(AI 탭, 브리핑)가 같은 지역에서 같은 카페를 먼저 부르는지. 이름이 일부만 같아도 같은 집으로 친다
 const naver = Object.values(firstOf).map(({ shops }) => [4, 5].map((ai) => shops.find((x) => x[0] === ai)?.[2])).filter(([a, b]) => a && b).map(([a, b]) => a.includes(b) || b.includes(a));
@@ -325,7 +325,7 @@ page({
   description: '지난번에 더 오래 걸린 친구가 이번엔 덜 걸리게, 지금까지 온 시간을 셈해서 만날 동네를 정해 줘요. AI 여섯 곳이 많이 추천한 밥집과 카페, 걸어 다닐 코스까지 한 장으로 보내세요.',
   h1: `너 나한테<br><em>${owed}</em> 빚졌어`,
   iou: shown.iou,
-  lead: '출발지 두 곳만 넣으면, 만날 동네와 가게, 시간 빚 갚는 법까지 정해 드려요.',
+  lead: '출발지 두 곳만 넣으면 만날 동네와 가게를 정하고, 다시 열면 쌓인 시간 빚부터 보여 드려요.',
   out: shown.out,
   was: `<div class="was" role="group" aria-label="지난번에 만난 곳을 바꿔 보기">${lasts.map((x) => `<button type="button" data-was="${x.k}" aria-pressed="${x === shown}">${x.n} <b>${x.to}</b></button>`).join('')}</div>`,
   data: { starts: demoStarts, last: lastAt, demo: true, was: Object.fromEntries(lasts.map(({ k, iou, paid, out, last }) => [k, { iou, paid, out, last }])) },
@@ -334,10 +334,14 @@ page({
 <p>이 빚을 그대로 이어서 다음엔 ${yearNext.name}에서 만나요. AI ${bits(yearNext.shops.at(-1)[0].bits)}곳이 추천한 ${esc(yearNext.shops.at(-1)[0].name)}도 있어요.</p>
 <p class="week"><a href="${proof(yearNext.shops.at(-1)[0].cat, yearNext.slug)}" target="_blank" rel="noopener">${yearNext.name} 카페 GenRank.com 근거</a> ${weekText(week)} 측정</p>
 <p class="ways"><a class="six" href="${base}/year/">우리 연말정산 하기</a></p></div>
-<div><h2>GPT가 추천한 가게<br>${freshOf(2)}%는 새 이름</h2>
+<div><h2>유명한 카페만 찾아가면<br>열 번에 빚 ${Math.round(fame.owe)}분</h2>
+<p>수도권 두 동네 ${pairs.length}쌍이 열 번씩 만난다고 치고, 전철 시간과 여섯 AI의 추천을 함께 셌어요.</p>
+<table class="cost three"><thead><tr><td></td><th>남은 빚</th><th>밥집 추천</th><th>카페 추천</th></tr></thead><tbody>${ways.map((w) => `<tr${w === ours ? ' class="on"' : ''}><th>${w.n}</th><td>${Math.round(w.owe)}분</td><td>AI ${w.food.toFixed(1)}곳</td><td>AI ${w.cafe.toFixed(1)}곳</td></tr>`).join('')}</tbody></table>
+<p>${better && ours.owe < mid.owe ? `갚으며 만나면 딱 가운데에서만 만날 때보다 빚은 ${Math.round(mid.owe) - Math.round(ours.owe)}분 적고, 가게를 추천한 AI는 오히려 많아요.` : `갚으며 만나면 빚이 ${Math.round(ours.owe)}분 남아요.`}</p>
+<p class="week">AI 5곳 이상이 함께 꼽은 카페가 있는 ${famous.length}개 동네의 GenRank.com 근거: ${famous.map((k) => `<a href="${proof('k', k)}" target="_blank" rel="noopener">${areas[k].n}</a>`).join(', ')}. ${weekText(week)} 측정. 실제 이동 기록이 아니라 시간표로 돌린 계산이에요.</p>
+<h3>GPT가 추천한 가게 ${freshOf(2)}%는 새 이름</h3>
 <p>같은 질문인데, 앞선 3주 동안 GPT가 한 번도 부르지 않던 집이 이번 주에 이만큼 나왔어요. 여섯 AI를 합치면 추천 ${sayAll.toLocaleString('ko')}번 중 ${freshPct}%가 그래요.</p>
-${freshTable}
-<p><b>네이버 AI 둘</b>도 ${naver.length}개 지역 중 ${naver.filter((x) => !x).length}곳에서 첫 카페가 달라요.</p>${naverSay}
+<details class="each"><summary>AI마다 비율과 GenRank.com 근거</summary>${freshTable}</details>
 <p>AI 한 곳이 맨 처음 부른 집은 <b>${pc(one4)}%</b>가 새 이름인데, 여럿이 함께 꼽은 SixPick 1위는 <b>${topFresh}</b>예요.</p>${aloneSay}
 <p class="week"><a href="${base}/first/">지역마다 답과 GenRank.com 근거</a> ${weekText(week)} 측정</p>
 <h3>지도 가운데는 시간 가운데가 아니에요</h3>
@@ -379,7 +383,7 @@ page({
 <p>${splitOrder.length}개 지역에서 AI를 둘씩 짝지어 ${asked.length.toLocaleString('ko')}번 견주니 같은 집은 ${asked.filter(Boolean).length}번이었어요. 여섯 곳이 모두 다른 지역은 ${allDiffer.length}곳이에요.</p>
 <p>띄어쓰기와 괄호만 다르면 같은 집으로 셌어요. 이름 한쪽이 다른 쪽에 들어 있는 것까지 후하게 합쳐도 같은 집은 ${loosePct}%예요.</p>
 <p class="week"><a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정. 핀의 색칠된 칸이 그 집을 맨 처음 부른 AI예요.</p></div>
-<div><h2>이번 주에 처음 나온 이름</h2><p>같은 질문에 AI마다 이번 주 추천한 가게 중, 앞선 3주 동안 그 AI가 부른 적 없는 이름과 4주 내내 부른 이름이에요. 질문 ${used}개, 추천 ${sayAll.toLocaleString('ko')}번을 셌어요.</p>${freshTable}<p class="week">이름이 일부만 같아도 같은 집으로 후하게 합쳤어요. <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정</p></div>
+<div><h2>이번 주에 처음 나온 이름</h2><p>같은 질문에 AI마다 이번 주 추천한 가게 중, 앞선 3주 동안 그 AI가 부른 적 없는 이름과 4주 내내 부른 이름이에요. 질문 ${used}개, 추천 ${sayAll.toLocaleString('ko')}번을 셌어요.</p>${freshTable}<p><b>네이버 AI 둘</b>도 ${naver.length}개 지역 중 ${naver.filter((x) => !x).length}곳에서 첫 카페가 달라요.</p>${naverSay}<p class="week">이름이 일부만 같아도 같은 집으로 후하게 합쳤어요. <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정</p></div>
 <div class="split">${splitOrder.map((k, i) => `<details${i < 3 ? ' open' : ''}><summary>${esc(firstOf[k].place)} <span>${homes(k).length === 1 ? '모두 같은 집' : `${homes(k).length}집으로 갈림`}</span></summary><ul>${homes(k).map((h) => `<li>${pin(h.bits)}<b>${esc(h.n)}</b><span>${AI_NAME.filter((_, i) => (h.bits >> i) & 1).join(', ')}</span></li>`).join('')}</ul><a href="${proof('k', k)}" target="_blank" rel="noopener" aria-label="${esc(firstOf[k].place)} 카페 GenRank.com 근거">GenRank.com 근거</a></details>`).join('')}</div></section>`,
 });
 

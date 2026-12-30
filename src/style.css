@@ -408,3 +408,4 @@ figcaption { font-size: 13px; color: var(--sub); }
 .cost.fresh th a { display: flex; align-items: center; min-height: 44px; margin-bottom: -10px; font-size: 14px; color: var(--sub); }
 @media (min-width: 900px) { .solo { padding-left: 24px; padding-right: 24px; } }
 .try > .kept:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
+.each summary { display: flex; align-items: center; min-height: 44px; font-weight: 700; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
