@@ -372,3 +372,10 @@ figcaption { font-size: 13px; color: var(--sub); }
 .fact .six[href$='/year/'] { display: grid; place-items: center; width: 100%; max-width: 358px; min-height: 52px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; font: 700 16px var(--body); text-decoration: none; }
 .sixsay .said { margin-top: 14px; }
 @media (max-width: 899px) { .fact > .sixsay { margin-top: 30px; padding-top: 22px; border-top: 2px solid var(--ink); } }
+.kept { margin-top: 14px; padding-top: 2px; border-top: 1px solid var(--rule); }
+.kept ol { list-style: none; margin: 8px 0 0; padding: 0; border: 2px solid var(--ink); }
+.kept li { display: grid; grid-template-columns: 24px 1fr auto; align-items: center; min-height: 44px; padding: 0 12px; }
+.kept li + li { border-top: 1px solid var(--rule); }
+.kept li > b { font: 400 18px/1 var(--big); }
+.kept em, .kept i { font-style: normal; font-weight: 700; }
+.kept em { color: var(--seal); }

@@ -37,6 +37,14 @@
 
 폭 320·390·768·1280에서 여덟 화면씩 실제 브라우저로 잽니다. **가로 넘침 0, 겹침 0, 누르는 곳 44px 이상, 글씨 13px 이상**이어야 올라갑니다. 잰 값과 화면마다 읽는 순서, 글씨 크기는 [docs/screens.md](docs/screens.md), 사진은 [docs/course.png](docs/course.png)에 있습니다.
 
+## 페이지마다 주소, 제목, 공유 그림이 따로 있습니다
+
+| 무엇 | 몇 개 | 예시와 그 페이지의 제목 |
+|---|---|---|
+| 두 동네 | 990 | [/meet/gg-bundang--gg-ilsan/](https://lyh030526.github.io/sixpick/meet/gg-bundang--gg-ilsan/) "분당 일산 중간 만남 장소: 을지로 밥집과 카페", 을지로 그림 |
+| 동네와 업종 | 472 | [/q/places-cafes--jinju/](https://lyh030526.github.io/sixpick/q/places-cafes--jinju/) "진주 카페 약속 장소: 로스팅웨어", 진주 그림 |
+| 가게 | 302 | /shop/가산-가온힐조헤어-가산역점/ "가온힐조헤어 가산역점: AI 5곳이 추천한 약속 장소", 미용실 그림 |
+
 ## 데이터에서 찾은 것: 각자 AI에게 물으면 93%는 다른 집
 
 둘이 각자 쓰는 AI에게 "종로 카페 추천해 줘"라고 물으면 맨 처음 부르는 집이 이렇게 다릅니다 (2026년 12월 27일 주, [GenRank.com 근거](https://www.genrank.com/ko-kr/q/places-cafes--seoul-jongno)).

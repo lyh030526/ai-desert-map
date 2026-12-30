@@ -278,7 +278,7 @@ page({
   h1: `너 나한테<br><em>${owed}</em> 빚졌어`,
   iou: `지난번 ${lastAt.n}까지 나 ${minText(demoLast.far[0])}, 친구 ${minText(demoLast.far[1])}.`,
   lead: '출발지 두 곳만 넣으면, 만날 동네와 가게, 시간 빚 갚는 법까지 정해 드려요.',
-  out: `${card(demoStarts, demo, { head: `예시: 위의 ${owed} 빚, 이번에 갚으면`, last: demoLast })}<div class="try" id="try"><a href="${base}/?${esc(new URLSearchParams([...demoStarts.map((x) => ['p', `${x.n}~${x.at.join('~')}`]), ['l', `${lastAt.n}~${lastAt.at.join('~')}`]]))}">이 예시로 해 보기</a><p><b>지난번만 바꿔 보기</b></p><p class="swapto">${lasts.map(([n, to, url]) => `<a href="${url}">${n} <b>${to}</b></a>`).join('')}</p></div>`,
+  out: `${card(demoStarts, demo, { head: `예시: 위의 ${owed} 빚, 이번에 갚으면`, last: demoLast })}<div class="try" id="try"><a href="${base}/?${esc(new URLSearchParams([...demoStarts.map((x) => ['p', `${x.n}~${x.at.join('~')}`]), ['l', `${lastAt.n}~${lastAt.at.join('~')}`]]))}">이 예시로 해 보기</a><div class="kept"><p><b>보낸 약속은 시간 장부에 쌓여요</b></p><ol><li><b>1</b><span>${lastAt.n}</span><em>${demoStarts[1].n} 빚 ${owed}</em></li><li><b>2</b><span>${demo.name}</span><i>${spread(demo.far.map((d, i) => d + demoLast.far[i])) <= EVEN ? '다 갚음' : `남은 빚 ${minText(spread(demo.far.map((d, i) => d + demoLast.far[i])))}`}</i></li></ol><p>친구가 링크를 열면 친구 휴대폰에도 남고, 다시 열면 맨 위에 지금 빚부터 떠요.</p></div><p><b>지난번만 바꿔 보기</b></p><p class="swapto">${lasts.map(([n, to, url]) => `<a href="${url}">${n} <b>${to}</b></a>`).join('')}</p></div>`,
   data: { starts: demoStarts, last: lastAt, demo: true },
   extra: `<section class="fact"><div><h2>올해 만난 곳만 누르면<br>시간 연말정산</h2>
 <p>노원역과 부천역이 올해 ${yearly.map((h) => `${h.n}에서 ${h.times}번`).join(', ')} 만났다면, 부천역이 <b>${minText(yearGap)}</b>을 빚졌어요. 커피로는 <b>${worth(yearGap)}어치</b>예요.</p>
