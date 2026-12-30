@@ -269,9 +269,9 @@ page({
   lead: '이번엔 덜 온 친구가 더 오게, 만날 곳을 정해요.',
   out: `${card(demoStarts, demo, { head: `예시: 위의 ${owed} 빚, 이번에 갚으면`, last: demoLast })}<div class="try" id="try"><a href="${base}/?${esc(new URLSearchParams([...demoStarts.map((x) => ['p', `${x.n}~${x.at.join('~')}`]), ['l', `${lastAt.n}~${lastAt.at.join('~')}`]]))}">이 예시로 해 보기</a><p><b>지난번만 바꿔 보기</b></p><p class="swapto">${lasts.map(([n, to, url]) => `<a href="${url}">${n} <b>${to}</b></a>`).join('')}</p><p>보낸 약속은 두 사람의 시간 장부에 쌓여요. 다음에 열면 누가 갚을 차례인지 먼저 보여요.</p></div>`,
   data: { starts: demoStarts, last: lastAt, demo: true },
-  extra: `<section class="fact"><div><h2>AI가 입 모은 카페일수록<br>한 사람이 더 가요</h2>
-<p>수도권 ${pairs.length}쌍이 이런 카페가 있는 동네 중 가장 가운데에서 만난다면, 약속 한 번에 생기는 시간 빚이에요.</p>
-<table class="cost rare"><thead><tr><td></td><th>있는 곳</th><th>빚</th></tr></thead><tbody>${rare.map((x) => `<tr${x.v === 6 ? ' class="on"' : ''}><th>${x.v === 6 ? '여섯 AI가 모두 꼽은 카페' : x.v ? `AI ${x.v}곳 이상이 꼽은 카페` : '아무 카페나'}</th><td>${x.list.length}개 동네</td><td>${minText(x.owe)}</td></tr>`).join('')}</tbody></table>
+  extra: `<section class="fact"><div><h2>AI가 입 모은 카페는<br>드물어서 멀어요</h2>
+<p>수도권 ${pairs.length}쌍이 이런 카페가 있는 동네 중 가장 가운데에서 만난다면, 약속 한 번에 생기는 시간 빚이에요. 외진 곳이라서가 아니라 그런 동네가 몇 없어서 멀어져요.</p>
+<table class="cost rare"><thead><tr><td></td><th>있는 곳</th><th>빚</th></tr></thead><tbody>${rare.map((x) => `<tr${x.v === 5 ? ' class="on"' : ''}><th>${x.v === 6 ? '여섯 AI가 모두 꼽은 카페' : x.v ? `AI ${x.v}곳 이상이 꼽은 카페` : '아무 카페나'}</th><td>${x.list.length}개 동네</td><td>${minText(x.owe)}</td></tr>`).join('')}</tbody></table>
 <p>${seoulTop6 || !nearSix ? '' : `여섯 AI가 모두 꼽은 카페는 서울에 없고, 수도권에서 ${areas[nearSix].n}의 ${esc(areas[nearSix].q.k[0][0])}${metroSix.length > 1 ? ` 등 ${metroSix.length}곳` : ' 하나'}예요. `}그래서 SixPick은 추천과 오는 시간을 함께 재고, 남은 빚은 다음 약속에서 갚게 해요.</p></div>
 <div><ul class="all6">${shownCafe.map((k) => `<li><a href="${base}/q/places-cafes--${k}/"><i>${pin(areas[k].q.k[0][1])}</i><b>${areas[k].n}</b> <span>${esc(areas[k].q.k[0][0])}, AI ${cafeAi(k)}곳</span></a><a class="why6" href="${proof('k', k)}" target="_blank" rel="noopener" aria-label="${areas[k].n} 카페 GenRank.com 근거">근거</a></li>`).join('')}</ul>
 <p class="week">근거: <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정</p><p class="ways"><a class="six" href="${base}/six/">서울 동네 모두 보기</a> <a class="six" href="${base}/first/">각자 AI에게 물으면 ${100 - samePct}%는 다른 집</a> <a class="six" href="${base}/list/">공평하면 맛집을 포기해야 할까?</a></p></div></section>`,
