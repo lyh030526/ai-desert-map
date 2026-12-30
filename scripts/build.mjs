@@ -163,10 +163,12 @@ const text = (file) => fs.readFileSync(file, 'utf8').trim();
 const v = createHash('sha256').update(text('src/app.js') + text('src/meet.mjs') + text('src/rail.mjs') + text('src/card.mjs') + text('src/year.js') + JSON.stringify(railNet.made) + text('src/style.css') + week).digest('hex').slice(0, 8);
 const layout = text('src/page.html');
 const urls = [];
+// 첫 화면 차용증의 도장. 누르면 그 자리에서 빚을 갚아 완납증으로 바뀐다
+const press = (paid) => `<button type="button" class="seal press${paid ? ' paid' : ''}" data-press aria-label="${paid ? '다 갚음. 누르면 차용증으로 돌아가요' : '외상. 누르면 이 빚을 갚아 봐요'}">${paid ? '다<br>갚음' : '외상<small>눌러 갚기</small>'}</button>`;
 const write = (file, body) => { fs.mkdirSync(`dist/${file}`.replace(/\/[^/]*$/, ''), { recursive: true }); fs.writeFileSync(`dist/${file}`, body); };
-function page({ path, title, description, og = 'og.png', talk = '', h1, lead, out, extra = '', data = {}, read = false, iou = '', script = '' }) {
+function page({ path, title, description, og = 'og.png', talk = '', h1, lead, out, extra = '', data = {}, read = false, iou = '', paid = '', script = '' }) {
   urls.push(path);
-  const fill = { SITE: site, BASE: base, V: v, URL: `${site}/${path}`, TITLE: esc(title), DESC: esc(description), OG: `${site}/${og}`, TALK: talk, H1: h1, IOU: iou ? '<div class="iou"><p class="no">시간 차용증 예시: 오는 시간 차이가 빚</p>' : '', OWES: iou ? `<p class="owes">${iou}</p>${seal(false)}</div>` : '', LEAD: lead, READ: read ? ' class="read"' : '', GO: read ? `<p class="start"><a href="${base}/">우리는 어디서 만날까요</a></p>` : '', PEOPLE: field(0, '내 출발지', data.demo ? '' : data.starts?.[0].n ?? '', '예: 노원역') + field(1, '친구 출발지', data.demo ? '' : data.starts?.[1].n ?? '', '예: 부천역'), LAST: field('L', '지난번에 만난 곳 <span>처음이면 비워 두세요</span>', '', '예: 영등포'), OUT: out, EXTRA: extra, PIN: pin(63).replace('<svg', '<svg class="hand"'), WEEK: weekText(week), DATA: JSON.stringify(data).replace(/</g, '\\u003c') };
+  const fill = { SITE: site, BASE: base, V: v, URL: `${site}/${path}`, TITLE: esc(title), DESC: esc(description), OG: `${site}/${og}`, TALK: talk, H1: h1, IOU: iou ? '<div class="iou"><p class="no">시간 차용증 예시: 오는 시간 차이가 빚</p>' : '', OWES: iou ? `<p class="owes">${iou}</p>${press(false)}</div><template id="paid"><p class="no">시간 완납증 예시: 두 번 합치면 비슷</p><h1>지금 서로<br>빚이 없어</h1><p class="owes">${paid}</p>${press(true)}</template>` : '', LEAD: lead, READ: read ? ' class="read"' : '', GO: read ? `<p class="start"><a href="${base}/">우리는 어디서 만날까요</a></p>` : '', PEOPLE: field(0, '내 출발지', data.demo ? '' : data.starts?.[0].n ?? '', '예: 노원역') + field(1, '친구 출발지', data.demo ? '' : data.starts?.[1].n ?? '', '예: 부천역'), LAST: field('L', '지난번에 만난 곳 <span>처음이면 비워 두세요</span>', '', '예: 영등포'), OUT: out, EXTRA: extra, PIN: pin(63).replace('<svg', '<svg class="hand"'), WEEK: weekText(week), DATA: JSON.stringify(data).replace(/</g, '\\u003c') };
   let html = layout.replace(/__([A-Z0-9]+)__/g, (_, k) => fill[k]);
   // 찾은 것만 싣는 페이지에는 입력칸, 지도, 스크립트가 필요 없다
   if (read) html = html.replace(/<section class="ask">[\s\S]*?<div class="result">[\s\S]*?<\/div>\n(?=<section class="fact">)/, '').replace(/<h2>([\s\S]*?)<\/h2>/, '<h1>$1</h1>').replace(/<script id="page"[\s\S]*?<\/script>\n<script type="module"[^>]*><\/script>\n/, script ? `<script type="module" src="${base}/${script}?v=${v}"></script>\n` : '');
@@ -175,7 +177,7 @@ function page({ path, title, description, og = 'og.png', talk = '', h1, lead, ou
 const firsts = (pick) => pick.shops.map((l) => ({ ...l[0] }));
 const card = (starts, pick, more) => note({ starts, pick, plan: more?.last ? ahead(areas, starts.map((x) => x.at), USUAL, pick, more.last.far) : null, then: more?.last ? null : repay(areas, starts.map((x) => x.at), USUAL, pick), stops: firsts(pick), split: apart(areas, firsts(pick), starts, pick, more?.last), week, area: pick.name, ...more });
 const shopText = (pick) => firsts(pick).map((s) => `${CAT_NAME[s.cat]} ${s.name}(AI ${bits(s.bits)}곳 추천)`).join(', ');
-const ogOf = (slug) => (fs.existsSync(`public/og/${slug}.png`) ? `og/${slug}.png` : 'og.png');
+const ogOf = (slug) => { if (!fs.existsSync(`public/og/${slug}.png`)) throw new Error(`공유 그림이 없어요: ${slug}`); return `og/${slug}.png`; }; // 동네 그림이 하나라도 없으면 올리지 않는다
 
 fs.rmSync('dist', { recursive: true, force: true });
 fs.mkdirSync('dist/data', { recursive: true });
@@ -281,6 +283,7 @@ page({
   description: '지난번에 더 오래 걸린 친구가 이번엔 덜 걸리게, 지금까지 온 시간을 셈해서 만날 동네를 정해 줘요. AI 여섯 곳이 많이 추천한 밥집과 카페, 걸어 다닐 코스까지 한 장으로 보내세요.',
   h1: `너 나한테<br><em>${owed}</em> 빚졌어`,
   iou: `지난번 ${lastAt.n}까지 나 ${minText(demoLast.far[0])}, 친구 ${minText(demoLast.far[1])}.`,
+  paid: `이번에 ${demo.name}, 더하면 나 ${Math.round(demo.far[0] + demoLast.far[0])}분, 친구 ${Math.round(demo.far[1] + demoLast.far[1])}분.`,
   lead: '출발지 두 곳만 넣으면, 만날 동네와 가게, 시간 빚 갚는 법까지 정해 드려요.',
   out: `${card(demoStarts, demo, { head: `예시: 위의 ${owed} 빚, 이번에 갚으면`, last: demoLast })}<div class="try" id="try"><a href="${base}/?${esc(new URLSearchParams([...demoStarts.map((x) => ['p', `${x.n}~${x.at.join('~')}`]), ['l', `${lastAt.n}~${lastAt.at.join('~')}`]]))}">이 예시로 해 보기</a><div class="kept"><p><b>보낸 약속은 시간 장부에 쌓여요</b></p><ol><li><b>1</b><span>${lastAt.n}</span><em>${demoStarts[1].n} 빚 ${owed}</em></li><li><b>2</b><span>${demo.name}</span><i>${spread(demo.far.map((d, i) => d + demoLast.far[i])) <= EVEN ? '다 갚음' : `남은 빚 ${minText(spread(demo.far.map((d, i) => d + demoLast.far[i])))}`}</i></li></ol><p>다시 열면 맨 위에 지금 빚부터 떠요. 친구 휴대폰에도 쌓이고, 휴대폰을 바꿔도 링크 하나로 옮겨 가요.</p></div><p><b>지난번만 바꿔 보기</b></p><p class="swapto">${lasts.map(([n, to, url]) => `<a href="${url}">${n} <b>${to}</b></a>`).join('')}</p></div>`,
   data: { starts: demoStarts, last: lastAt, demo: true },

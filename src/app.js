@@ -559,6 +559,14 @@ document.addEventListener('keydown', (e) => {
 });
 $('#f').onsubmit = (e) => { e.preventDefault(); const a = document.activeElement; if (a?.id === 'own' && a.value.trim()) return addOwn(); if (a?.matches('[data-i]') && !$(`#s${a.dataset.i}`).hidden && !spotOf(a.dataset.i)?.at) return take(a.dataset.i, $(`#s${a.dataset.i}`).found[0]); cup = false; go(); };
 document.addEventListener('click', async (e) => {
+  if (e.target.closest('[data-press]')) { // 첫 화면 차용증의 도장을 누르면 그 자리에서 갚아 본다
+    const box = $('.iou'), pay = !$('.press').classList.contains('paid');
+    sample ||= box.innerHTML;
+    box.innerHTML = pay ? $('#paid').innerHTML : sample;
+    $('.press').classList.add('slam');
+    $('.press').focus({ preventScroll: true });
+    return;
+  }
   const b = e.target.closest('button');
   if (!b) { if (!e.target.closest('.row')) shut(); return; }
   if (b.dataset.k) return take(b.closest('.sug').id.slice(1), b.closest('.sug').found[+b.dataset.k]);
