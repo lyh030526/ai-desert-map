@@ -562,6 +562,7 @@ document.addEventListener('click', async (e) => {
   if (e.target.closest('[data-press]')) { // 첫 화면 차용증의 도장을 누르면 그 자리에서 갚아 본다
     const box = $('.iou'), pay = !$('.press').classList.contains('paid');
     sample ||= box.innerHTML;
+    box.style.minHeight = pay ? `${box.getBoundingClientRect().height}px` : ''; // 글이 짧아져도 아래 칸이 밀리지 않게
     box.innerHTML = pay ? $('#paid').innerHTML : sample;
     $('.press').classList.add('slam');
     $('.press').focus({ preventScroll: true });
