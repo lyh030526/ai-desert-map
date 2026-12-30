@@ -2,7 +2,7 @@
 //   SITE_URL=https://lyh030526.github.io/sixpick node scripts/build.mjs
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
-import { AI as AI_NAME, CAT, CAT_NAME, NAMED, USUAL, ahead, apart, repay, field, seal, choose, inside, note, km, votes as bits, proof, pin, esc, josa, minText, EVEN, weekText } from '../src/meet.mjs';
+import { AI as AI_NAME, CAT, CAT_NAME, NAMED, USUAL, ahead, apart, repay, field, seal, choose, inside, note, km, votes as bits, proof, pin, esc, josa, minText, EVEN, weekText, worth } from '../src/meet.mjs';
 import { rails, mins } from '../src/rail.mjs';
 
 const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -270,8 +270,8 @@ page({
   title: `SixPick: 너 나한테 ${owed} 빚졌어. 온 시간을 갚는 약속 장소`,
   description: '지난번에 더 오래 걸린 친구가 이번엔 덜 걸리게, 지금까지 온 시간을 셈해서 만날 동네를 정해 줘요. AI 여섯 곳이 많이 추천한 밥집과 카페, 걸어 다닐 코스까지 한 장으로 보내세요.',
   h1: `너 나한테<br><em>${owed}</em> 빚졌어`,
-  iou: `지난번 ${lastAt.n}까지 나는 ${minText(demoLast.far[0])}, 친구는 ${minText(demoLast.far[1])} 걸렸어요. 이번엔 ${demo.name}에서 갚아요.`,
-  lead: '이번엔 덜 온 친구가 더 오게, 만날 곳을 정해요.',
+  iou: `지난번 ${lastAt.n}까지 나는 ${minText(demoLast.far[0])}, 친구는 ${minText(demoLast.far[1])}. 이번에 더 오거나 커피 ${worth(spread(demoLast.far))}어치로 갚아.`,
+  lead: '만날 곳과 빚 갚는 법을 정해 드려요.',
   out: `${card(demoStarts, demo, { head: `예시: 위의 ${owed} 빚, 이번에 갚으면`, last: demoLast })}<div class="try" id="try"><a href="${base}/?${esc(new URLSearchParams([...demoStarts.map((x) => ['p', `${x.n}~${x.at.join('~')}`]), ['l', `${lastAt.n}~${lastAt.at.join('~')}`]]))}">이 예시로 해 보기</a><p><b>지난번만 바꿔 보기</b></p><p class="swapto">${lasts.map(([n, to, url]) => `<a href="${url}">${n} <b>${to}</b></a>`).join('')}</p></div>`,
   data: { starts: demoStarts, last: lastAt, demo: true },
   extra: `<section class="fact"><div><h2>각자 AI에게 물으면<br>${100 - samePct}%는 다른 집</h2>

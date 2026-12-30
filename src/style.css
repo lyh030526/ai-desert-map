@@ -329,3 +329,16 @@ figcaption { font-size: 13px; color: var(--sub); }
 .said span { font-size: 14px; color: var(--sub); }
 .said + .week { margin-top: 12px; }
 @media (min-width: 900px) { .prior { padding: 16px 24px 18px; } }
+
+/* 빚 갚는 방법 두 가지. 커피로 갚은 칸만 붉다 */
+.bar .cup { background: var(--seal); color: #fff; }
+.payby { display: grid; grid-template-columns: 1fr 1fr; clear: both; margin: 14px 0 4px; border: 2px solid var(--ink); border-radius: 6px; overflow: hidden; }
+.payby button { min-height: 62px; padding: 8px 10px; border: 0; border-radius: 0; background: #fff; text-align: left; font-weight: 400; line-height: 1.35; }
+.payby button + button { border-left: 2px solid var(--ink); }
+.payby b { display: block; font-size: 16px; }
+.payby span { font-size: 14px; color: var(--sub); }
+.payby [aria-pressed='true'] { background: var(--ink); color: #fff; }
+.payby [aria-pressed='true'] span { color: #dfe5ea; }
+.payby button:focus-visible { outline-offset: -5px; }
+.pays { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 8px; }
+.pays .pay { padding: 0 6px; }

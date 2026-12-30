@@ -1,5 +1,5 @@
 // 화면 조작: 출발지 고르기, 카카오 지도, 친구에게 보내기, 달력, 지난 약속
-import { past4, dayText, ITEMS, FOODS, USUAL, item, aiShops, ahead, repay, promised, field, debt, choose, note, km, minText, EVEN, NONE, gapText, votes, pin, esc, josa, apart, seal } from './meet.mjs';
+import { past4, dayText, ITEMS, FOODS, USUAL, item, aiShops, ahead, repay, promised, field, debt, choose, note, km, minText, EVEN, NONE, gapText, votes, pin, esc, josa, apart, seal, treat, till, worth } from './meet.mjs';
 import { rails, mins } from './rail.mjs';
 
 const $ = (s) => document.querySelector(s);
@@ -98,7 +98,7 @@ function forget() { goal = null; noLast = false; if (last?.far) { last = null; i
 function take(i, o) {
   typing++;
   const spot = { n: o.n, at: o.at.map((v) => +v.toFixed(3)) };
-  goal = null;
+  goal = null; cup = false;
   if (i === 'L') { last = spot; lastRow(); } else { people[i] = spot; forget(); }
   if (+i === mine()) store.set('start', spot);
   $(`#p${i}`).value = o.n;
@@ -121,10 +121,11 @@ function ledger(who, skip = '') {
     const at = who.map((p) => m.people.findIndex((q) => q.n === p.n && km(q.at, p.at) < 1.5));
     if (new Set(at).size < who.length || at.includes(-1)) continue;
     const mine = (f) => at.map((k) => f[k]);
+    if (m.cup) hist.unshift({ n: '커피', far: mine(m.cup), cup: true }); // 사서 갚은 만큼은 덜 걸린 사람의 시간에 더한다
     hist.unshift({ n: m.area, far: mine(m.far) }); met.push({ ...m, far: mine(m.far) });
     if (m.base) { hist.unshift({ n: m.base.n, far: mine(m.base.far) }); break; }
   }
-  return hist.length ? { n: hist.at(-1).n, far: who.map((_, i) => hist.reduce((x, h) => x + h.far[i], 0)), hist, sum: hist.length > 1, auto: true, met } : null;
+  return hist.length ? { times: hist.filter((h) => !h.cup).length, n: hist.findLast((h) => !h.cup).n, far: who.map((_, i) => hist.reduce((x, h) => x + h.far[i], 0)), hist, sum: hist.length > 1, auto: true, met } : null;
 }
 const recall = (who) => ledger(who, when());
 /** 지난번 칸을 저마다 걸린 시간으로 바꾼다 */
@@ -221,6 +222,7 @@ function fold(done) {
     $('#out').append($('#past'));
   } else $('#f').before($('#past'));
 }
+let cup = false; // 이번 약속의 빚을 커피로 갚기로 했는지
 let now = null, run = 0; // now = {pick, list, k, area, week}
 let slow = 0;
 async function go(wish, quiet, who = people, prev = null) {
@@ -260,7 +262,10 @@ async function decide(wish, quiet, who, prev) {
   const back = travelled(quiet ? prev : last, ready);
   $('#go').setAttribute('aria-busy', 'true');
   try {
-    const { areas, week } = await load(), pick = (!quiet && goal && back && promised(areas, ready.map((p) => p.at), course, back.far, goal)) || choose(areas, ready.map((p) => p.at), quiet ? USUAL : course, back?.far);
+    const { areas, week } = await load(), way = (!quiet && goal && back && promised(areas, ready.map((p) => p.at), course, back.far, goal)) || choose(areas, ready.map((p) => p.at), quiet ? USUAL : course, back?.far);
+    // 사서 갚기로 하면 멀리 갈 까닭이 없다: 가운데에서 만나고 남는 시간만 산다
+    const near = cup && back && way && choose(areas, ready.map((p) => p.at), quiet ? USUAL : course), pick = near && treat(near.far, back) ? { ...near, via: way.name } : way;
+    if (back && pick === way && !treat(way.far, back)) cup = false;
     if (!pick) return tell('none');
     const area = areas[pick.slug], items = (quiet ? USUAL : course).map(item), list = await courses(pick.slug, area, items);
     if (my !== run) return;
@@ -283,16 +288,19 @@ const link = (invite) => {
   if (!invite && back) q.set('b', [...(asked && back.far.length > 1 ? [back.far[1], back.far[0], ...back.far.slice(2)] : back.far).map((d) => d.toFixed(1)), back.sum ? 1 : 0, back.n].join('~'));
   else for (const s of last?.at ? [...earlier, last] : earlier) q.append('l', `${s.n}~${s.at.join('~')}`);
   if (!invite && now?.pick.kept) q.set('g', now.pick.slug);
+  if (!invite && cup && owing()) q.set('c', '1');
   q.set('k', (now && !invite ? now.items.map((x) => x.code) : course).join(','));
   if (when()) q.set('t', when());
   if (!invite && now) q.set('s', now.stops.map((s) => s.name).join('~'));
   return `${location.origin}${base}/?${q}`;
 };
+/** 이번 약속까지의 빚을 사서 갚는다면 막대에 더할 시간 */
+const owing = () => (now && till(now.stops) ? treat(now.pick.far, now.back) : null);
 function draw() {
   document.body.classList.remove('back');
   const { pick, stops, area, week } = now;
   fold(false);
-  $('#out').innerHTML = `${note({ starts: now.people, pick, stops, when: now.quiet === 'demo' ? '' : when(), head: now.quiet === 'demo' ? $('#out .bh').textContent : '', week, area: area.n, last: now.back, plan: now.plan, then: now.then, split: apart(now.areas, stops, now.people, pick, now.back) })}${now.quiet === 'demo' ? $('#try')?.outerHTML ?? '' : `<div class="sendbar"><p class="done" id="done" role="status"></p><button type="button" class="main" data-act="send">친구에게 보내기</button></div><div class="acts"><button type="button" data-act="pic">시간 차용증</button><button type="button" data-act="cal">달력에 넣기</button>${turns() > 1 ? '<button type="button" data-act="next">다른 가게로</button>' : ''}</div><div class="snap" id="snap"></div>`}`;
+  $('#out').innerHTML = `${note({ starts: now.people, pick, stops, when: now.quiet === 'demo' ? '' : when(), head: now.quiet === 'demo' ? $('#out .bh').textContent : '', week, area: area.n, last: now.back, plan: now.plan, then: now.then, cup, split: cup && owing() ? '' : apart(now.areas, stops, now.people, pick, now.back) })}${now.quiet === 'demo' ? $('#try')?.outerHTML ?? '' : `<div class="sendbar"><p class="done" id="done" role="status"></p><button type="button" class="main" data-act="send">친구에게 보내기</button></div><div class="acts"><button type="button" data-act="pic">${cup && owing() ? '시간 완납증' : '시간 차용증'}</button><button type="button" data-act="cal">달력에 넣기</button>${turns() > 1 ? '<button type="button" data-act="next">다른 가게로</button>' : ''}</div><div class="snap" id="snap"></div>`}`;
   if (now.quiet !== 'demo' && !now.back && now.people.length > 1) $('#out .win').insertAdjacentHTML('afterend', prior());
   if (!now.quiet) fold(true);
   if (!now.quiet) history.replaceState(null, '', link());
@@ -331,8 +339,8 @@ async function picture(title, who, hist, box) {
     text(p.n, 100, y, "700 42px 'Noto Sans KR'"); text(minText(sum[i]), W - 100, y, "700 42px 'Noto Sans KR'", '#16181d', true);
     let x = 100;
     hist.forEach((h, k) => {
-      const w = (h.far[i] / top) * (W - 200), now = k === hist.length - 1;
-      g.fillStyle = now ? '#16181d' : '#c6ced7'; g.fillRect(x, y + 24, Math.max(0, w - 5), 76);
+      const w = (h.far[i] / top) * (W - 200), now = h.cup || k === hist.findLastIndex((x) => !x.cup);
+      g.fillStyle = h.cup ? '#d3261c' : now ? '#16181d' : '#c6ced7'; g.fillRect(x, y + 24, Math.max(0, w - 5), 76);
       g.save(); g.beginPath(); g.rect(x, y + 24, Math.max(0, w - 12), 76); g.clip();
       text(w > 210 ? `${h.n} ${n(h.far[i])}` : w > 70 ? `${n(h.far[i])}` : '', x + 18, y + 76, "700 36px 'Noto Sans KR'", now ? '#fff' : '#16181d'); g.restore();
       x += w;
@@ -343,7 +351,7 @@ async function picture(title, who, hist, box) {
     g.save(); g.translate(W - 190, 235); g.rotate(-0.2); g.strokeStyle = g.fillStyle = even ? '#d3261c' : '#16181d'; g.lineWidth = 9; g.beginPath(); g.arc(0, 0, 88, 0, 7); g.stroke();
     g.textAlign = 'center'; g.font = "54px 'Black Han Sans'"; if (even) { g.fillText('다', 0, -6); g.fillText('갚음', 0, 48); } else g.fillText('외상', 0, 19); g.restore();
   }
-  text(two ? (even ? '다음 약속도 가운데에서' : '갚는 방법: 다음엔 더 가기') : '이번엔 누가 덜 올까?', 100, H - 170, "700 38px 'Noto Sans KR'", '#565c66');
+  text(two ? (even ? '다음 약속도 가운데에서' : `갚는 방법: 다음엔 더 오기, 아니면 커피 ${worth(gap)}어치`) : '이번엔 누가 덜 올까?', 100, H - 170, "700 38px 'Noto Sans KR'", '#565c66');
   text('SixPick', 54, H - 45, "50px 'Black Han Sans'"); text(document.querySelector('link[rel=canonical]').href.replace(/^https?:\/\//, '').split('/').slice(0, 2).join('/'), W - 54, H - 48, "700 32px 'Noto Sans KR'", '#565c66', true);
   const blob = await new Promise((r) => c.toBlob(r, 'image/png')), file = new File([blob], 'sixpick.png', { type: 'image/png' }), url = URL.createObjectURL(blob);
   box.innerHTML = `<img class="card" src="${url}" width="${W}" height="${H}" alt="${esc(`${title}. ${end}. ${who.map((p, i) => `${p.n} ${minText(sum[i])}`).join(', ')}`)}">`;
@@ -352,12 +360,14 @@ async function picture(title, who, hist, box) {
   box.insertAdjacentHTML('afterbegin', '<p>그림을 내려받았어요.</p>');
 }
 /** 이번 약속을 기억한다: 간 가게, 그리고 이번까지 저마다 걸린 시간(분) */
-const keep = () => {
+const keep = (again) => {
   const { stops, people: who, pick, back } = now, same = (m) => m.t === when() && m.people?.map((p) => p.n).sort().join() === who.map((p) => p.n).sort().join();
   const met = (store.get('met') ?? []).filter((m) => m.url !== link() && !same(m));
+  const before = again && (store.get('met') ?? []).find((m) => same(m) && m.cup); // 받은 약속을 다시 열어도, 커피로 갚아 둔 것은 지우지 않는다
+  const paid = cup && owing() ? owing().map((d) => +d.toFixed(1)) : before ? who.map((p) => before.cup[before.people.findIndex((q) => q.n === p.n)] ?? 0) : null;
   kept = when();
   const base = back && !back.auto ? { n: back.n, far: back.far.map((d) => +d.toFixed(1)) } : null;
-  store.set('met', [{ area: pick.name, shops: stops.map((s) => s.name), t: when(), url: link(), people: who.map(({ n, at }) => ({ n, at })), far: pick.far.map((d) => +d.toFixed(1)), base, then: now.then?.slug, u: 'm' }, ...met].slice(0, 30));
+  store.set('met', [{ area: pick.name, shops: stops.map((s) => s.name), t: when(), url: link(), people: who.map(({ n, at }) => ({ n, at })), far: pick.far.map((d) => +d.toFixed(1)), base, then: paid ? undefined : now.then?.slug, u: 'm', ...(paid ? { cup: paid } : {}) }, ...met].slice(0, 30));
   past();
 };
 /** 장부가 있으면 맨 위 예시 차용증을 내 진짜 차용증으로 바꾼다 */
@@ -368,7 +378,7 @@ function mine1() {
   sample ||= box.innerHTML;
   if (!b) { box.innerHTML = sample; return; }
   const me = store.get('start')?.n, owe = debt(b.who.map((p) => p.n), b.far), even = owe.gap < NONE || (owe.gap <= EVEN && b.hist.length > 1);
-  box.innerHTML = `<p class="no">${even ? '시간 완납증' : '시간 차용증'}</p><h1>${even ? '지금 서로<br>빚이 없어' : `${owe.from === me ? '내가 너한테' : '너 나한테'}<br><em>${minText(owe.gap)}</em> 빚졌어`}</h1><p class="owes">${even ? `${b.who.map((p) => esc(p.n)).join(' · ')} ${b.hist.length}번 만났어요.` : `${esc(owe.from)}${josa(owe.from, '은', '는')} ${esc(owe.to)}에게. 지금까지 ${b.hist.length}번 만났어요.`}</p><button type="button" class="pay" data-next="${books.indexOf(b)}">${even ? '다음 약속 잡기' : '빚 갚을 곳 정하기'}</button>${seal(even)}`;
+  box.innerHTML = `<p class="no">${even ? '시간 완납증' : '시간 차용증'}</p><h1>${even ? '지금 서로<br>빚이 없어' : `${owe.from === me ? '내가 너한테' : '너 나한테'}<br><em>${minText(owe.gap)}</em> 빚졌어`}</h1><p class="owes">${even ? `${b.who.map((p) => esc(p.n)).join(' · ')} ${b.times}번 만났어요.` : `${esc(owe.from)}${josa(owe.from, '은', '는')} ${esc(owe.to)}에게. ${b.times}번 만났고, 커피로는 ${worth(owe.gap)}어치예요.`}</p><div class="pays"><button type="button" class="pay" data-next="${books.indexOf(b)}">${even ? '다음 약속 잡기' : '빚 갚을 곳 정하기'}</button>${even ? '' : `<button type="button" class="pay" data-settle="${esc(b.met[0].url)}">커피로 갚았어요</button>`}</div>${seal(even)}`;
 }
 /** 시간 장부 보여 주기: 함께 만난 사람들마다 누가 얼마나 더 왔는지, 다음 약속 잡기, 안 만난 약속 빼기 */
 let books = [];
@@ -378,9 +388,9 @@ function past() {
   $('#past').hidden = !books.length;
   document.body.classList.toggle('back', !!books.length && (!now || now.quiet === 'demo')); // 장부가 있는 사람에게는 예시를 숨긴다
   mine1();
-  $('#past').innerHTML = `<details class="ledger"${now ? ' open' : ''}><summary><b>시간 장부</b> ${books.length === 1 ? `${books[0].hist.length}번 만남` : `친구 ${books.length}팀`}</summary>${books.slice(0, 3).map((b, k) => {
+  $('#past').innerHTML = `<details class="ledger"${now ? ' open' : ''}><summary><b>시간 장부</b> ${books.length === 1 ? `${books[0].times}번 만남` : `친구 ${books.length}팀`}</summary>${books.slice(0, 3).map((b, k) => {
     const top = Math.max(...b.far), gap = top - Math.min(...b.far), day = (t) => { const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()}`; };
-    return `<div class="book"><p><b>${b.who.map((p) => esc(p.n)).join(' · ')}</b> ${b.hist.length}번. ${gap < NONE || (gap <= EVEN && b.hist.length > 1) ? '지금 서로 빚이 없어요.' : b.who.length === 2 ? `${debt(b.who.map((p) => p.n), b.far).who} <b>${minText(gap)}</b> 빚졌어요.` : `${esc(b.who[b.far.indexOf(top)].n)} 쪽이 <b>${minText(gap)}</b> 더 걸렸어요.`}</p><div class="two"><button type="button" class="main" data-next="${k}">다음 약속 잡기</button><button type="button" data-pic="${k}">차용증 보내기</button></div><div class="shot"></div><details><summary>만난 곳 ${b.met.length}번 보기</summary><ul>${b.met.map((m) => `<li><a href="${esc(m.url)}">${m.t ? day(m.t) : ''} ${esc(m.area)} <span>${m.far.map((d) => Math.round(d)).join(' · ')}분</span></a><button type="button" data-undo="${esc(m.url)}">안 만났어요</button></li>`).join('')}</ul></details></div>`;
+    return `<div class="book"><p><b>${b.who.map((p) => esc(p.n)).join(' · ')}</b> ${b.times}번. ${gap < NONE || (gap <= EVEN && b.hist.length > 1) ? '지금 서로 빚이 없어요.' : b.who.length === 2 ? `${debt(b.who.map((p) => p.n), b.far).who} <b>${minText(gap)}</b> 빚졌어요.` : `${esc(b.who[b.far.indexOf(top)].n)} 쪽이 <b>${minText(gap)}</b> 더 걸렸어요.`}</p><div class="two"><button type="button" class="main" data-next="${k}">다음 약속 잡기</button><button type="button" data-pic="${k}">차용증 보내기</button></div><div class="shot"></div><details><summary>만난 곳 ${b.met.length}번 보기</summary><ul>${b.met.map((m) => `<li><a href="${esc(m.url)}">${m.t ? day(m.t) : ''} ${esc(m.area)} <span>${m.far.map((d) => Math.round(d)).join(' · ')}분${m.cup ? ', 커피로 갚음' : ''}</span></a>${m.cup ? `<button type="button" data-unsettle="${esc(m.url)}">커피 취소</button>` : ''}<button type="button" data-undo="${esc(m.url)}">안 만났어요</button></li>`).join('')}</ul></details></div>`;
   }).join('')}<button type="button" class="move" data-move>다른 휴대폰으로 장부 옮기기</button></details>`;
 }
 /** 장부를 다른 휴대폰으로: 주소의 # 뒤에 담아서 서버로는 가지 않는다 */
@@ -394,7 +404,7 @@ function arrive() {
   if (!location.hash.startsWith('#book=')) return;
   try {
     const nums = (l, n) => Array.isArray(l) && l.length === n && l.every(Number.isFinite);
-    const good = (m) => (m?.base == null || (typeof m.base.n === 'string' && nums(m.base.far, m.far?.length))) && Array.isArray(m?.shops) && m.shops.every((s) => typeof s === 'string') && typeof m?.url === 'string' && m.url.startsWith(`${location.origin}${base}/`) && typeof m.area === 'string' && Array.isArray(m.people) && Array.isArray(m.far) && m.far.length === m.people.length && m.far.every(Number.isFinite) && m.people.every((p) => typeof p?.n === 'string' && Array.isArray(p.at) && p.at.every(Number.isFinite));
+    const good = (m) => (m?.base == null || (typeof m.base.n === 'string' && nums(m.base.far, m.far?.length))) && (m?.cup == null || nums(m.cup, m.far?.length)) && Array.isArray(m?.shops) && m.shops.every((s) => typeof s === 'string') && typeof m?.url === 'string' && m.url.startsWith(`${location.origin}${base}/`) && typeof m.area === 'string' && Array.isArray(m.people) && Array.isArray(m.far) && m.far.length === m.people.length && m.far.every(Number.isFinite) && m.people.every((p) => typeof p?.n === 'string' && Array.isArray(p.at) && p.at.every(Number.isFinite));
     const mine = store.get('met') ?? [], more = JSON.parse(decodeURIComponent(location.hash.slice(6))).filter((m) => good(m) && !mine.some((x) => x.url === m.url));
     if (more.length) store.set('met', [...mine, ...more].sort((x, y) => String(y.t).localeCompare(String(x.t))).slice(0, 30));
   } catch { /* 잘린 주소면 그대로 둔다 */ }
@@ -521,7 +531,7 @@ function chips() {
 /** 장부에서 다음 약속 잡기: 같은 사람들을 채우고, 지난 약속보다 뒤인 토요일로 */
 function again(book) {
   const me = store.get('start')?.n, who = book.who.map((p) => ({ ...p }));
-  asked = false; kept = ''; last = null; noLast = false; earlier = [];
+  asked = false; cup = false; kept = ''; last = null; noLast = false; earlier = [];
   people = who.sort((a, b) => (b.n === me) - (a.n === me));
   const late = Math.max(...book.met.map((m) => +new Date(m.t) || 0));
   let d = new Date(saturday());
@@ -558,6 +568,7 @@ function open() {
   const o = (q.get('b') ?? q.get('o') ?? '').split('~'), far = o.slice(0, from.length).map((v) => num(v, -0.01, 50000)).map((v) => (v == null || q.has('b') ? v : v * PER)); // o = 거리로 적던 옛 링크
   if (from.length > 1 && o.length === from.length + 2 && !far.includes(null) && o.at(-1)) last = { n: o.at(-1).slice(0, 30), far, sum: o.at(-2) === '1' };
   goal = q.get('g');
+  cup = q.get('c') === '1';
   if (from.length) {
     asked = true;
     people = from.length > 1 ? from : [from[0], { n: '' }];
@@ -570,7 +581,7 @@ function open() {
   } else { const saved = store.get('start'); if (saved?.at) people[0] = saved; }
   arrive(); renew(); chips(); rows(); past();
   // 받은 약속은 친구 쪽에서도 기억해야 다음번에 시간을 이어서 셈한다
-  if (from.length > 1) return go(q.get('s')?.split('~')).then(() => { if (q.get('s') && now && !now.quiet) keep(); });
+  if (from.length > 1) return go(q.get('s')?.split('~')).then(() => { if (q.get('s') && now && !now.quiet) keep(true); });
   // 짝 페이지는 그 두 곳으로 채우고, 첫 화면은 예시 약속에 지도만 붙인다
   const page = JSON.parse($('#page').textContent);
   if (!page.starts || asked) return;
@@ -588,7 +599,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown' && !list.hidden) { e.preventDefault(); list.querySelector('button').focus(); }
   if (e.key === 'Escape') shut();
 });
-$('#f').onsubmit = (e) => { e.preventDefault(); const a = document.activeElement; if (a?.id === 'own' && a.value.trim()) return addOwn(); if (a?.matches('[data-i]') && !$(`#s${a.dataset.i}`).hidden && !spotOf(a.dataset.i)?.at) return take(a.dataset.i, $(`#s${a.dataset.i}`).found[0]); go(); };
+$('#f').onsubmit = (e) => { e.preventDefault(); const a = document.activeElement; if (a?.id === 'own' && a.value.trim()) return addOwn(); if (a?.matches('[data-i]') && !$(`#s${a.dataset.i}`).hidden && !spotOf(a.dataset.i)?.at) return take(a.dataset.i, $(`#s${a.dataset.i}`).found[0]); cup = false; go(); };
 document.addEventListener('click', async (e) => {
   const b = e.target.closest('button');
   if (!b) { if (!e.target.closest('.row')) shut(); return; }
@@ -616,18 +627,34 @@ document.addEventListener('click', async (e) => {
   if (b.dataset.act === 'next') { const at = now; at.k = (at.k + 1) % turns(); const stops = await fill(at.list[at.k % at.list.length], at.items, at.pick, at.k); if (now === at) { at.stops = stops; draw(); } return; }
   if ('before' in b.dataset) { earlier.push({ n: last.n, at: last.at }); last = null; noLast = true; lastRow(); return $('#pL').focus(); }
   if ('last' in b.dataset) { openL = true; lastRow(); return $('#pL').focus(); }
+  if (b.dataset.pay) {
+    const was = kept, demo = now?.quiet === 'demo';
+    if (!now) return;
+    cup = b.dataset.pay === 'cup';
+    if (now.back) await go(null, demo ? 'demo' : '', demo ? now.people : people, demo ? now.back : null); else draw();
+    if (was && !demo) keep();
+    return $(`[data-pay=${b.dataset.pay}]`)?.focus({ preventScroll: true });
+  }
+  if (b.dataset.settle || b.dataset.unsettle) {
+    const url = b.dataset.settle ?? b.dataset.unsettle, met = store.get('met') ?? [], m = met.find((x) => x.url === url), k = books.find((x) => x.met.some((y) => y.url === url));
+    if (!m || !k) return;
+    if (b.dataset.unsettle) delete m.cup;
+    else { const owe = debt(k.who.map((p) => p.n), k.far); m.cup = m.people.map((p, i) => +((m.cup?.[i] ?? 0) + (p.n === owe.from ? owe.gap : 0)).toFixed(1)); }
+    store.set('met', met); if (last?.auto) last = null;
+    return past();
+  }
   if ('prior' in b.dataset) {
     const a = now.areas[b.dataset.prior];
     if (!a) { openL = true; fold(false); lastRow(); return $('#pL').focus(); }
-    last = { n: a.n, at: a.at.map((v) => +v.toFixed(3)) }; noLast = false; lastRow();
+    last = { n: a.n, at: a.at.map((v) => +v.toFixed(3)) }; noLast = false; cup = false; lastRow();
     return go();
   }
   if ('clear' in b.dataset) { earlier = []; lastRow(); return go(); }
   if (b.dataset.pic) { const k = books[+b.dataset.pic]; return picture(`시간 장부, 지금까지 ${k.hist.length}번`, k.who, past4(k), b.closest('.book').querySelector('.shot')); }
-  if (b.dataset.act === 'pic') return picture(`${dayText(when())} ${now.pick.name}`, now.people, [...(now.back ? past4(now.back) : []), { n: now.pick.name, far: now.pick.far }], $('#snap'));
+  if (b.dataset.act === 'pic') return picture(`${dayText(when())} ${now.pick.name}`, now.people, [...(now.back ? past4(now.back) : []), { n: now.pick.name, far: now.pick.far }, ...(cup && owing() ? [{ n: till(now.stops).n, far: owing(), cup: true }] : [])], $('#snap'));
   if (b.dataset.act === 'cal') { calendar(); keep(); $('#done').textContent = '달력 파일을 만들었어요. 장부에 적었어요.'; }
   if (b.dataset.act === 'send') {
-    const stops = now.stops, r = await send(link(), `${now.pick.name}에서 만나자! ${now.back ? `지난번까지 합치면 ${now.people.map((p, i) => `${p.n} ${minText(now.pick.far[i] + now.back.far[i])}`).join(', ')}. ` : ''}${stops.map((s) => s.name).join(' → ')}`);
+    const stops = now.stops, r = await send(link(), `${now.pick.name}에서 만나자! ${cup && owing() ? `${now.people[owing()[0] ? 0 : 1].n}${josa(now.people[owing()[0] ? 0 : 1].n, '이', '가')} ${till(now.stops).n} 살 차례(${minText(Math.max(...owing()))} 빚). ` : ''}${now.back ? `지난번까지 합치면 ${now.people.map((p, i) => `${p.n} ${minText(now.pick.far[i] + now.back.far[i])}`).join(', ')}. ` : ''}${stops.map((s) => s.name).join(' → ')}`);
     if (r) { keep(); $('#done').textContent = `${r === 'copy' ? '약속을 복사했어요. 카톡에 붙여 넣으세요. ' : ''}장부에 적었어요.`; }
   }
 });

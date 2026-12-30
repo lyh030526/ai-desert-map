@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { CAT, FOODS, ITEMS, aiShops, choose, inside, item, km, votes } from '../src/meet.mjs';
+import { CAT, FOODS, ITEMS, aiShops, choose, inside, item, km, treat, votes, worth } from '../src/meet.mjs';
 import { rails, mins } from '../src/rail.mjs';
 
 const net = JSON.parse(fs.readFileSync('dist/data/rail.json', 'utf8'));
@@ -140,4 +140,14 @@ test('키가 어디에도 없다', () => {
     if (key) assert.ok(!s.includes(key), `${f}에 GenRank 키`);
     assert.doesNotMatch(s, /Bearer [A-Za-z0-9_-]{20,}|appkey=[0-9a-f]{32}/i, f);
   }
+});
+
+test('사서 갚기: 덜 걸린 사람에게 빚만큼 더하고 최저임금으로 어림한다', () => {
+  assert.deepEqual(treat([57, 45]), [0, 12]);
+  assert.deepEqual(treat([30, 70], { far: [58, 26] }), null); // 합쳐서 10분 안이면 이미 갚은 것
+  assert.deepEqual(treat([40, 40], { far: [58, 26] }), [0, 32]);
+  assert.equal(treat([50, 48]), null);
+  assert.equal(treat([50, 40, 30]), null);
+  assert.equal(worth(60), '10,700원');
+  assert.equal(worth(32), '5,710원');
 });
