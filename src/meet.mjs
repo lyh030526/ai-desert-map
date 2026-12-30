@@ -219,7 +219,7 @@ export function past4(last) {
   return all.length > 4 ? [{ n: '그전', far: last.far.map((_, i) => all.slice(0, -3).reduce((x, h) => x + h.far[i], 0)) }, ...all.slice(-3)] : all;
 }
 /** 시간을 무엇으로 어림했는지 */
-const roughly = (starts) => `${starts.every((s) => railed(s.at)) ? '전철' : '버스'} 시간을 어림했어요. 10분 안이면 갚은 셈이에요.`;
+const roughly = (starts) => `${starts.every((s) => railed(s.at)) ? '전철' : '버스'} 시간을 어림했어요. 두 사람 차이가 10분 안이면 갚은 셈이에요.`;
 /** 시간 장부: 만난 곳마다 한 칸씩, 사람마다 이어 붙인 막대. 검은 칸이 이번 약속 */
 function tally(starts, pick, last) {
   const both = pick.far.map((d, i) => d + last.far[i]), top = Math.max(...both, 1), gap = top - Math.min(...both);
@@ -228,7 +228,7 @@ function tally(starts, pick, last) {
   const cell = (h, i, cls) => { const w = (h.far[i] / top) * 100; return `<i class="${cls}" style="width:${w.toFixed(1)}%">${w > 24 ? `${esc(h.n)} ` : ''}${w > 9 ? n(h.far[i]) : ''}</i>`; };
   const two = starts.length === 2, names = starts.map((s) => s.n), owe = two && debt(names, both), was = two && debt(names, last.far);
   return `<div class="tally"><ul>${starts.map((s, i) => `<li><p><b>${esc(s.n)}</b> <span class="sr">${till} ${n(last.far[i])} + 이번 ${n(pick.far[i])}</span> <b>합쳐서 ${minText(n(last.far[i]) + n(pick.far[i]))}</b></p><div class="bar" aria-hidden="true">${old.map((h) => cell(h, i, 'old')).join('')}${cell({ n: pick.name, far: pick.far }, i, 'new')}</div></li>`).join('')}</ul>
-${two && (gap <= EVEN ? first >= NONE && gap < first : gap >= NONE) ? seal(gap <= EVEN) : ''}<p class="even">${two ? (gap <= EVEN ? (first >= NONE && gap < first ? `${minText(first)}, 다 갚았어요.${gap >= 1 ? ` <small>합치면 ${minText(gap)} 차이</small>` : ''}` : '서로 빚이 없어요.') : gap < first && owe.from === was.from ? `${minText(first)} 빚이 ${minText(gap)}으로 줄었어요. 다음에 마저 갚아요.` : `${owe.who} ${minText(gap)} 빚졌어요. 다음에 갚아요.`) : gap <= EVEN ? '합치면 비겼어요.' : `${gap < first ? `${minText(first)}이던 차이가 ${minText(gap)}으로 줄었어요.` : `${esc(starts[both.indexOf(top)].n)} 쪽이 ${minText(gap)} 더 걸린 셈이에요.`} 다음엔 ${esc(starts[both.indexOf(top)].n)} 쪽으로 당길게요.`}</p>${plainly(starts, pick, last)}</div>`;
+${two && (gap <= EVEN ? first >= NONE && gap < first : gap >= NONE) ? seal(gap <= EVEN) : ''}<p class="even">${two ? (gap <= EVEN ? (first >= NONE && gap < first ? `${minText(first)}, 다 갚았어요.${gap >= 1 ? ` <small>합치면 ${minText(gap)} 차이, 10분 안이면 갚은 셈</small>` : ''}` : '서로 빚이 없어요.') : gap < first && owe.from === was.from ? `${minText(first)} 빚이 ${minText(gap)}으로 줄었어요. 다음에 마저 갚아요.` : `${owe.who} ${minText(gap)} 빚졌어요. 다음에 갚아요.`) : gap <= EVEN ? '합치면 비겼어요.' : `${gap < first ? `${minText(first)}이던 차이가 ${minText(gap)}으로 줄었어요.` : `${esc(starts[both.indexOf(top)].n)} 쪽이 ${minText(gap)} 더 걸린 셈이에요.`} 다음엔 ${esc(starts[both.indexOf(top)].n)} 쪽으로 당길게요.`}</p>${plainly(starts, pick, last)}</div>`;
 }
 
 /** 여섯 칸 핀: 추천한 AI의 칸만 색을 칠한다 */
