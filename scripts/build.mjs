@@ -2,7 +2,7 @@
 //   SITE_URL=https://lyh030526.github.io/sixpick node scripts/build.mjs
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
-import { call, fate, weekly, backing, AI as AI_NAME, CAT, CAT_NAME, NAMED, USUAL, ahead, apart, news, trend, repay, field, seal, choose, inside, note, km, votes as bits, proof, pin, esc, josa, minText, EVEN, weekText, worth } from '../src/meet.mjs';
+import { call, fate, weekly, reply, backing, AI as AI_NAME, CAT, CAT_NAME, NAMED, USUAL, ahead, apart, news, trend, repay, field, seal, choose, inside, note, km, votes as bits, proof, pin, esc, josa, minText, EVEN, weekText, worth } from '../src/meet.mjs';
 import { rails, mins } from '../src/rail.mjs';
 
 const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -208,10 +208,10 @@ const sourcesOf = (html) => [...new Set([...html.matchAll(/genrank\.com\/ko-kr\/
 const cards = [], ownCards = process.env.CARDS === '1';
 const cardOf = (file, spare, data) => { if (!ownCards) return spare; cards.push({ file: `og/${file}.png`, ...data }); return `og/${file}.png`; };
 const made = []; // docs/pages.md에 싣는 페이지 목록
-function page({ path, title, description, og = 'og.png', talk = '', h1, lead, out, extra = '', data = {}, read = false, iou = '', was = '', script = '', tick = '', sum = '' }) {
+function page({ path, title, description, og = 'og.png', talk = '', h1, lead, out, extra = '', data = {}, read = false, iou = '', was = '', script = '', tick = '', sum = '', top = '' }) {
   urls.push(path);
   made.push({ path, title, description, og });
-  const fill = { SITE: site, BASE: base, V: v, URL: `${site}/${path}`, TITLE: esc(title), DESC: esc(description), OG: `${site}/${og}`, TALK: talk, HEAD: iou ? `<p class="lead">${lead}</p><div class="iou">${iou}</div>` : `<h1>${h1}</h1>`, LEAD: iou ? '' : `<p class="lead">${lead}</p>`, LIVE: iou ? ' live' : '', TICK: tick, WAS: was, SUM: sum, READ: read ? ' class="read"' : '', GO: read ? `<p class="start"><a href="${base}/">우리는 어디서 만날까요</a></p>` : '', PEOPLE: field(0, '<i>내 출발지</i><u aria-hidden="true">나</u>', data.demo ? '' : data.starts?.[0].n ?? '', '예: 노원역') + field(1, '<i>친구 출발지</i><u aria-hidden="true">친구</u>', data.demo ? '' : data.starts?.[1].n ?? '', '예: 부천역'), LAST: field('L', '지난번<em> 만난 곳</em> <span>처음이면 비워 두세요</span>', '', '예: 영등포'), OUT: out, EXTRA: extra, PIN: pin(63).replace('<svg', '<svg class="hand"'), SRC: sourcesOf(`${out}${extra}`), WEEK: weekText(week), DATA: JSON.stringify(data).replace(/</g, '\\u003c') };
+  const fill = { SITE: site, BASE: base, V: v, URL: `${site}/${path}`, TITLE: esc(title), DESC: esc(description), OG: `${site}/${og}`, TALK: talk, HEAD: iou ? `${top}<p class="lead">${lead}</p><div class="iou">${iou}</div>` : `<h1>${h1}</h1>`, LEAD: iou ? '' : `<p class="lead">${lead}</p>`, LIVE: iou ? ' live' : '', TICK: tick, WAS: was, SUM: sum, READ: read ? ' class="read"' : '', GO: read ? `<p class="start"><a href="${base}/">우리는 어디서 만날까요</a></p>` : '', PEOPLE: field(0, '<i>내 출발지</i><u aria-hidden="true">나</u>', data.demo ? '' : data.starts?.[0].n ?? '', '예: 노원역') + field(1, '<i>친구 출발지</i><u aria-hidden="true">친구</u>', data.demo ? '' : data.starts?.[1].n ?? '', '예: 부천역'), LAST: field('L', '지난번<em> 만난 곳</em> <span>처음이면 비워 두세요</span>', '', '예: 영등포'), OUT: out, EXTRA: extra, PIN: pin(63).replace('<svg', '<svg class="hand"'), SRC: sourcesOf(`${out}${extra}`), WEEK: weekText(week), DATA: JSON.stringify(data).replace(/</g, '\\u003c') };
   let html = layout.replace(/__([A-Z0-9]+)__/g, (_, k) => fill[k]);
   // 찾은 것만 싣는 페이지에는 입력칸, 지도, 스크립트가 필요 없다
   if (read) html = html.replace(/<section class="ask[^"]*">[\s\S]*?<div class="result">[\s\S]*?<\/div>\n(?=<section class="fact">)/, '').replace(/<h2>([\s\S]*?)<\/h2>/, '<h1>$1</h1>').replace(/<script id="page"[\s\S]*?<\/script>\n<script type="module"[^>]*><\/script>\n/, script ? `<script type="module" src="${base}/${script}?v=${v}"></script>\n` : '');
@@ -340,8 +340,8 @@ const lasts = [null, 'seoul-yeongdeungpo', 'seoul-seongdong', 'seoul-mapo'].map(
   if (k && Math.round(gap) !== Math.abs(Math.round(far[0]) - Math.round(far[1]))) throw new Error(`첫 화면 예시 ${areas[k].n}: 적힌 분을 빼면 빚과 1분 어긋나요. 다른 동네를 골라 주세요`);
   const spent = (l) => `나 ${Math.round(l[0])}분, 친구 ${Math.round(l[1])}분.`;
   return {
-    k: k ?? '', n: k ? `${areas[k].n}${josa(areas[k].n, '이었', '였')}다면` : '처음이면', to: to.name,
-    iou: k ? `<p class="no">예시: 빈칸을 바꿔 보세요</p><h1>${far[0] >= far[1] ? '너 나한테' : '내가 너한테'}<br><em>${minText(gap)}</em> 빚졌어</h1><p class="owes">${last.n}까지 나 ${Math.round(far[0])}분, 너 ${Math.round(far[1])}분 걸렸어.</p>${call(to, far)}${press(false)}` : `<p class="no">시간 장부 예시: 처음 만나는 날</p><h1>아직 서로<br>빚이 없어</h1><p class="owes">이번 ${to.name}까지 ${spent(to.far)}</p>${call(to)}`,
+    k: k ?? '', n: k ? `${areas[k].n}${josa(areas[k].n, '이었', '였')}다면` : '처음이면', to: to.name, toward: to, far,
+    iou: k ? `<p class="no">예시: 빈칸을 바꿔 보세요</p><h1>${far[0] >= far[1] ? '너 나한테' : '내가 너한테'}<br><em>${minText(gap)}</em> 빚졌어</h1><p class="owes">${last.n}까지 나 ${Math.round(far[0])}분, 너 ${Math.round(far[1])}분. 차이가 빚이야.</p>${call(to, far)}${press(false)}` : `<p class="no">시간 장부 예시: 처음 만나는 날</p><h1>아직 서로<br>빚이 없어</h1><p class="owes">이번 ${to.name}까지 ${spent(to.far)}</p>${call(to)}`,
     paid: k ? `<p class="no">시간 완납증 예시: 두 번 합치면 비슷</p><h1>${done ? '지금 서로<br>빚이 없어' : `빚이 ${minText(left)}<br>남았어`}</h1><p class="owes">이번에 ${to.name}, 더하면 ${Math.round(sum[0])}분과 ${Math.round(sum[1])}분.</p><p class="call">${done ? '다음엔 다시 가운데부터' : '남은 빚은 다음에 이어서'}</p>${press(true)}` : '',
     out: `${card(demoStarts, to, k ? { head: `예시: 노원역과 부천역의 ${minText(gap)} 빚 갚기`, last, act: goTo(q) } : { head: '예시: 처음 만나는 노원역과 부천역', act: goTo(q) })}${k ? `<div class="try" id="try"><div class="kept"><p><b>보낸 약속은 시간 장부에 쌓여요</b></p><ol><li><b>1</b><span>${last.n}</span><em>${demoStarts[far[0] >= far[1] ? 1 : 0].n} 빚 ${minText(gap)}</em></li><li><b>2</b><span>${to.name}</span><i>${done ? '다 갚음' : `남은 빚 ${minText(left)}`}</i></li></ol><p>다시 열면 지금 빚과 그사이 바뀐 가게부터 떠요.</p></div></div>` : ''}`,
     last: last && { n: last.n, at: last.at },
@@ -363,8 +363,9 @@ page({
   description: '지난번에 더 오래 걸린 친구가 이번엔 덜 걸리게, 지금까지 온 시간을 셈해서 만날 동네를 정해 줘요. AI 여섯 곳이 많이 추천한 밥집과 카페, 걸어 다닐 코스까지 한 장으로 보내세요.',
   h1: `너 나한테<br><em>${owed}</em> 빚졌어`,
   iou: shown.iou,
-  sum: `<p class="sum fatecard" id="lotsay">${fate(far1.n, others, far1.lose, far1.win, `${base}/lot/${far1.k}/`)}</p><div class="sum mytown"><label for="town">우리 동네</label><select id="town">${[...lots].sort((p, q) => p.n.localeCompare(q.n, 'ko')).map((x) => `<option value="${x.k}"${x === far1 ? ' selected' : ''}>${x.n}</option>`).join('')}</select><button type="button" id="telltown">친구에게 보내기</button></div><p class="sum weekly" id="weeksay">${weekly(weekOf(star)[0], ...weekOf(star).slice(1), `${base}/week/`)}</p><p class="week cite" id="cite">${backing([...new Set([far1.k, star])].map((k) => [areas[k].n, k]), week)}</p>`,
-  lead: '누가 더 오래 왔는지 셈해 차용증을 보내면, <br>친구가 도장 찍고 다음에 만날 곳이 정해져요.',
+  top: `<p class="sum weekly" id="weeksay">${weekly(weekOf(star)[0], ...weekOf(star).slice(1), `${base}/week/`)}</p>`,
+  sum: `<div class="sum reply" id="reply">${reply(shown.toward, shown.far)}</div><p class="sum fatecard" id="lotsay">${fate(far1.n, others, far1.lose, far1.win, `${base}/lot/${far1.k}/`)}</p><div class="sum mytown"><label for="town">우리 동네</label><select id="town">${[...lots].sort((p, q) => p.n.localeCompare(q.n, 'ko')).map((x) => `<option value="${x.k}"${x === far1 ? ' selected' : ''}>${x.n}</option>`).join('')}</select><button type="button" id="telltown">친구에게 보내기</button><p class="week cite" id="cite">${backing([...new Set([far1.k, star])].map((k) => [areas[k].n, k]), week)}</p></div>`,
+  lead: '누가 더 오래 왔는지 셈해, 다음에 만날 곳을 정해요.',
   out: shown.out,
   was: `<div class="was" role="group" aria-label="지난번에 만난 곳을 바꿔 보기">${lasts.map((x) => `<button type="button" data-was="${x.k}" aria-pressed="${x === shown}">${x.n} <b>${x.to}</b></button>`).join('')}</div>`,
   data: { starts: demoStarts, last: lastAt, home: true, lot: lots.map((x) => [x.n, ...areas[x.k].at.map((v) => +v.toFixed(3)), x.lose, x.k, x.win, ...weekOf(x.k).slice(1)]), star: weekOf(star), cites: [far1.k, star], week, was: Object.fromEntries(lasts.map(({ k, iou, paid, out, last }) => [k, { iou, paid, out, last }])) },

@@ -253,12 +253,17 @@ export const call = (to, far, none) => {
   return `<p class="call">이번엔 ${!more ? `${n}에서 만나자` : me ? `내가 ${n}까지 갈게` : `네가 ${n}까지 와`}</p>`;
 };
 /** 첫 화면의 이번 주 소식: 그 동네 1위 카페가 지난주와 달라졌는지 이름으로 보여 준다 */
-export const weekly = (n, old, now, url) => `<a href="${url}"><span>이번 주 1위 카페. 다시 열면 내 빚과 함께 떠요</span><b>${esc(n)} ${old ? `${esc(old)} → ${esc(now)}` : `1위는 그대로 ${esc(now)}`}</b></a>`;
+export const weekly = (n, old, now, url) => `<a href="${url}"><span>이번 주 1위</span> <b>${esc(n)} ${old ? `${esc(old)} → ${esc(now)}` : `1위는 그대로 ${esc(now)}`}</b></a>`;
+/** 첫 화면의 답장: 차용증을 받은 친구가 도장을 찍으면 이렇게 돌아온다. far는 지난번 [나, 친구] */
+export const reply = (to, far, none) => {
+  const me = far && far[0] < far[1], more = far && !none && (me ? to.far[0] > to.far[1] : to.far[1] > to.far[0]); // 차용증의 마지막 줄과 같은 셈
+  return `<p><span>보내면 친구가 도장 찍어 답장해요</span><b>${!more ? `좋아, ${esc(to.name)}에서 봐` : me ? `그래, 네가 ${esc(to.name)}까지 와` : `${esc(to.name)}까지 갚으러 갈게`}</b></p><i class="seal paid" aria-hidden="true">약속<br>도장</i>`;
+};
 /** 첫 화면의 손해 카드: 친구 한 명이 한 칸. 친구 동네(rival = [이름, 손해, 이득])까지 적으면 두 동네를 나란히 견준다 */
 const squares = (all, lose, win) => `<span class="fate44" role="img" aria-label="${lose}번은 내가, ${win}번은 친구가 더 오래 가요">${'<i class="lose"></i>'.repeat(lose)}${'<i></i>'.repeat(all - lose - win)}${'<i class="theirs"></i>'.repeat(win)}</span>`;
 export const fate = (n, all, lose, win, url, rival = null) => `<a href="${url}"${rival ? ' class="duel"' : ''}><span>AI 인기 카페에서 만나면${rival ? ` ${all}번 중` : ', 한 칸이 친구 한 명'}</span><b>${rival ? `${esc(n)} <em>${lose}번</em>, <br>${esc(rival[0])} <em>${rival[1]}번</em> 손해` : `${esc(n)} 사람은 <br>${all}번 중 <em>${lose}번</em> 손해`}</b>${squares(all, lose, win)}${rival ? squares(all, rival[1], rival[2]) : ''}</a>`;
 /** 두 카드의 근거: [동네, 질문 주소] */
-export const backing = (list, week) => `GenRank.com 근거: ${list.map(([n, slug]) => `<a href="${proof('k', slug)}" target="_blank" rel="noopener">${esc(n)} 카페</a>`).join(', ')}. ${weekText(week)}`;
+export const backing = (list, week) => `GenRank.com ${list.map(([n, slug]) => `<a href="${proof('k', slug)}" target="_blank" rel="noopener">${esc(n)} 카페</a>`).join(', ')}. ${weekText(week)}`;
 export const WAGE = 10700; // 2027년 최저임금 시간급(고용노동부 고시). 빚진 시간을 돈으로 어림할 때 쓴다
 /** 빚진 시간(분)이 얼마어치인지, 10원 단위 */
 export const worth = (min) => `${(Math.round((Math.round(min) * WAGE) / 600) * 10).toLocaleString('ko')}원`;

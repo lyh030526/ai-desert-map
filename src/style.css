@@ -67,7 +67,7 @@ form { margin-top: 18px; }
 .go { width: 100%; min-height: 58px; border: 0; border-radius: 6px; background: var(--ink); color: #fff; font-size: 19px; }
 .go:hover { background: #30343d; }
 .go[aria-busy='true'] { opacity: 0.65; }
-.ask.done > :is(.sum, .sum.mytown, .cite, .iou, .talk, h1, .lead, .hi, form) { display: none; }
+.ask.done > :is(.sum, .sum.mytown, .iou, .talk, h1, .lead, .hi, form) { display: none; }
 .trip { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 2px solid var(--ink); }
 .trip p { margin: 0; padding: 8px 0; }
 .trip span { margin-left: 4px; color: var(--sub); }
@@ -447,7 +447,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 @media (max-width: 359px) { .iou:has(.press) .owes { min-height: 2lh; } }
 .met .tick { display: none; }
 .sum { margin: 12px 0 0; font-size: 15px; letter-spacing: -.02em; }
-.back .sum, .back .sum.mytown, .back .ask .cite { display: none; }
+.back .sum, .back .sum.mytown, .back .sum.reply { display: none; }
 .result:has(> .was) { row-gap: 0; }
 .was ~ .where { margin-top: 20px; }
 /* 넓은 첫 화면: 지난번을 바꿔 보는 네 칸은 오른쪽 약속 위에 */
@@ -506,10 +506,6 @@ header { display: flex; align-items: center; justify-content: space-between; gap
   .fatecard a { padding: 6px 14px 9px; }
   #out:has(.goto) .win { padding-top: 10px; }
 }
-.sum.weekly { margin-top: 0; }
-.weekly a { display: block; padding: 7px 14px 9px; border: 2px solid var(--ink); border-top: 0; background: #fff; color: var(--ink); text-decoration: none; letter-spacing: 0; }
-.weekly span { display: block; font-size: 14px; }
-.weekly b { display: block; font-size: 17px; line-height: 1.35; }
 .more { margin: 22px 0 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
 .more a { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 14px 0; border-bottom: 1px solid var(--line, #b9c0ca); color: var(--ink); text-decoration: none; }
 .more b { font-size: 17px; }
@@ -518,17 +514,15 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .cite a { color: inherit; }
 .fatecard .duel .fate44 { grid-template-columns: repeat(44, minmax(0, 1fr)); gap: 1.5px; margin-top: 6px; }
 .fatecard .duel .fate44 i { aspect-ratio: auto; height: 12px; border-width: 1px; border-radius: 2px; }
-.live .sum.fatecard { margin-top: 12px; }
-.live .fatecard a { padding: 12px 16px 12px; border-bottom: 0; }
+.live .sum.fatecard { margin-top: 10px; }
+.live .fatecard a { padding: 9px 16px 9px; border-bottom: 0; }
 .live .fatecard b { margin: 2px 0 8px; font-size: clamp(33px, 9.6vw, 42px); line-height: 1.14; }
 .live .fatecard .fate44 { margin-top: 0; }
 .live .fatecard .fate44 + .fate44 { margin-top: 5px; }
-body:not(.back) .ask:not(.done) .mytown { display: flex; align-items: center; gap: 8px; margin: 0; padding: 0 16px 14px; border: 2px solid var(--ink); border-top: 0; background: #fff; }
+body:not(.back) .ask:not(.done) .mytown { display: flex; align-items: center; gap: 4px 8px; margin: 0; padding: 0 16px 6px; border: 2px solid var(--ink); border-top: 0; background: #fff; }
 .mytown label { font-weight: 700; white-space: nowrap; }
 .mytown select, .mytown button { min-width: 0; min-height: 46px; flex: 1; padding: 0 8px; border: 2px solid var(--ink); border-radius: 6px; background: #fff; color: var(--ink); font: 700 16px/1.2 var(--body); }
 .mytown button { white-space: nowrap; cursor: pointer; }
-.sum.weekly { margin-top: 12px; }
-.weekly a { border-top: 2px solid var(--ink); }
 .back .live .iou { margin-top: 10px; }
 @media (max-width: 380px) { .mytown label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
 .letter { border-width: 0 0 2px; }
@@ -536,3 +530,18 @@ body:not(.back) .ask:not(.done) .mytown { display: flex; align-items: center; ga
 .seal.blank { border-style: dashed; border-width: 3px; color: var(--sub); font: 700 15px/1.25 var(--body); }
 .seal.slam { animation: slam .32s cubic-bezier(.2, 1.4, .5, 1); }
 @media (prefers-reduced-motion: reduce) { .seal.slam { animation: none; } }
+.sum.weekly { margin: 0 0 6px; }
+.weekly a { display: block; overflow: hidden; margin: -11px 0 -10px; padding: 11px 0 10px; color: var(--ink); font-size: 14px; line-height: 24px; text-decoration: none; text-overflow: ellipsis; white-space: nowrap; letter-spacing: -.01em; }
+.weekly span { margin-right: 4px; padding: 2px 6px; background: var(--ink); color: #fff; font-size: 13px; }
+body:not(.back) .ask:not(.done) .reply { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 8px 0 0 28px; padding: 7px 10px 8px 14px; border: 2px solid var(--ink); background: #fff; }
+.reply::before { content: ''; position: absolute; left: -20px; top: -12px; width: 18px; height: 42px; border: 2px solid var(--ink); border-width: 0 0 2px 2px; }
+.reply p { margin: 0; }
+.reply span { display: block; font-size: 14px; }
+.reply b { font: 400 22px/1.2 var(--big); }
+.reply .seal { flex: none; float: none; width: 54px; height: 54px; margin: 0; border-width: 3px; font-size: 15px; }
+.mytown { flex-wrap: wrap; }
+.ask .mytown .cite { flex: 1 0 100%; margin: 0; }
+@media (max-width: 359px) {
+  #people .row label i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #people .row label u { display: inline; text-decoration: none; }
+}

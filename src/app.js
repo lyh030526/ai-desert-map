@@ -1,5 +1,5 @@
 // 화면 조작: 출발지 고르기, 카카오 지도, 친구에게 보내기, 달력, 지난 약속
-import { call, fate, weekly, backing, past4, dayText, ITEMS, FOODS, USUAL, item, aiShops, ahead, repay, promised, field, debt, choose, note, km, minText, EVEN, NONE, gapText, votes, proof, CAT_NAME, pin, esc, josa, apart, news, trend, seal, treat, till, worth } from './meet.mjs';
+import { call, fate, weekly, reply, backing, past4, dayText, ITEMS, FOODS, USUAL, item, aiShops, ahead, repay, promised, field, debt, choose, note, km, minText, EVEN, NONE, gapText, votes, proof, CAT_NAME, pin, esc, josa, apart, news, trend, seal, treat, till, worth } from './meet.mjs';
 import { rails, mins } from './rail.mjs';
 import { picture, send } from './card.mjs';
 
@@ -92,12 +92,13 @@ function live() {
   lotOf();
   const spot = (i) => { const v = spotOf(i); return v?.at ? v : v?.n && peek[i]?.q === v.n ? peek[i] : null; };
   const mineAt = [0, 1, 'L'].map(spot), box = $('.iou');
-  if (!mineAt.some(Boolean)) { if (box.dataset.live) { delete box.dataset.live; box.innerHTML = was.iou; } return; }
+  if (!mineAt.some(Boolean)) { if (box.dataset.live) { delete box.dataset.live; box.innerHTML = was.iou; $('#reply').innerHTML = was0; } return; }
   const [x, y] = [0, 1].map((i) => mineAt[i] ?? demoPage.starts[i]), at = mineAt[2] ?? was.last, far = at && [x, y].map((s) => mins(s.at, at.at)), gap = at ? Math.abs(Math.round(far[0]) - Math.round(far[1])) : 0, none = gap < NONE, all = mineAt.every(Boolean);
   const to = towns && choose(towns, [x.at, y.at], course, far);
   if (!towns) load().then((d) => { towns = d.areas; live(); }).catch(() => {});
   box.dataset.live = '1';
-  box.innerHTML = `<p class="no">${all ? '우리 시간 차용증' : '남은 빈칸은 예시예요'}</p><h1>${none ? '아직 서로<br>빚이 없어' : `${far[0] > far[1] ? '너 나한테' : '내가 너한테'}<br><em>${minText(gap)}</em> 빚졌어`}</h1><p class="owes">${at ? `${esc(at.n)}까지 ${esc(x.n)} ${Math.round(far[0])}분, ${esc(y.n)} ${Math.round(far[1])}분.` : '지난번에 만난 곳을 적으면 빚이 나와요.'}</p>${to ? call(to, far, none) : '<p class="call">갚을 동네를 찾는 중</p>'}${none ? '' : seal(false)}`;
+  if (to) $('#reply').innerHTML = reply(to, far, none);
+  box.innerHTML = `<p class="no">${all ? '우리 시간 차용증' : '남은 빈칸은 예시예요'}</p><h1>${none ? '아직 서로<br>빚이 없어' : `${far[0] > far[1] ? '너 나한테' : '내가 너한테'}<br><em>${minText(gap)}</em> 빚졌어`}</h1><p class="owes">${at ? `${esc(at.n)}까지 ${esc(x.n)} ${Math.round(far[0])}분, ${esc(y.n)} ${Math.round(far[1])}분.${none ? '' : ' 차이가 빚이야.'}` : '지난번에 만난 곳을 적으면 빚이 나와요.'}</p>${to ? call(to, far, none) : '<p class="call">갚을 동네를 찾는 중</p>'}${none ? '' : seal(false)}`;
 }
 /** 내 출발지를 적으면, 우리 동네가 친구들보다 더 오래 가는 동네인지 알려 준다 */
 function lotOf() {
@@ -110,6 +111,7 @@ function lotOf() {
   $('#cite').innerHTML = backing([...new Set(mine ? [slug, ...(friend ? [friend[4]] : [])] : demoPage.cites)].map((k) => [all.find((t) => t[4] === k)[0], k]), demoPage.week);
   box.innerHTML = mine === 0 ? `우리 동네는 아직 수도권 ${all.length}곳에 없어요` : fate(n, all.length - 1, lose, win, `${base}/lot/${slug}/`, mine && friend && friend !== mine ? [friend[0], friend[3], friend[5]] : null);
 }
+const was0 = $('#reply')?.innerHTML; // 적기 전의 예시 답장
 const early = $('#town')?.selectedOptions[0]; // 스크립트가 열리기 전에 먼저 고른 동네
 // 적지 않고 동네만 골라도 카드와 차용증이 함께 바뀐다
 $('#town')?.addEventListener('change', (e) => {
@@ -653,7 +655,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown' && !list.hidden) { e.preventDefault(); list.querySelector('button').focus(); }
   if (e.key === 'Escape') shut();
 });
-$('#f').onsubmit = (e) => { e.preventDefault(); const a = document.activeElement; if (a?.id === 'own' && a.value.trim()) return addOwn(); if (a?.matches('[data-i]') && !$(`#s${a.dataset.i}`).hidden && !spotOf(a.dataset.i)?.at) return take(a.dataset.i, $(`#s${a.dataset.i}`).found[0]); cup = false; if (living() && !people.some((p) => p.n.trim()) && !last) { trial = true; people = demoPage.starts.map((p) => ({ ...p })); last = was.last && { ...was.last }; noLast = !last; rows(); } go(); };
+$('#f').onsubmit = (e) => { e.preventDefault(); const a = document.activeElement; if (a?.id === 'own' && a.value.trim()) return addOwn(); if (a?.matches('[data-i]') && !$(`#s${a.dataset.i}`).hidden && !spotOf(a.dataset.i)?.at) { take(a.dataset.i, $(`#s${a.dataset.i}`).found[0]); const gap = people.findIndex((p) => !p.at); return gap < 0 ? undefined : say(`${label(gap)} 출발지를 적어 주세요.`); } cup = false; if (living() && !people.some((p) => p.n.trim()) && !last) { trial = true; people = demoPage.starts.map((p) => ({ ...p })); last = was.last && { ...was.last }; noLast = !last; rows(); } go(); };
 document.addEventListener('click', async (e) => {
   if (e.target.closest('[data-was]')) { // 같은 두 사람도 지난번에 만난 곳이 다르면 빚과 이번 동네가 달라진다
     const on = e.target.closest('[data-was]');
