@@ -256,7 +256,7 @@ export const call = (to, far, none) => {
 export const weekly = (n, old, now, url) => `<a href="${url}"><span>이번 주 1위 카페. 다시 열면 내 빚과 함께 떠요</span><b>${esc(n)} ${old ? `${esc(old)} → ${esc(now)}` : `1위는 그대로 ${esc(now)}`}</b></a>`;
 /** 첫 화면의 손해 카드: 친구 한 명이 한 칸. 친구 동네(rival = [이름, 손해, 이득])까지 적으면 두 동네를 나란히 견준다 */
 const squares = (all, lose, win) => `<span class="fate44" role="img" aria-label="${lose}번은 내가, ${win}번은 친구가 더 오래 가요">${'<i class="lose"></i>'.repeat(lose)}${'<i></i>'.repeat(all - lose - win)}${'<i class="theirs"></i>'.repeat(win)}</span>`;
-export const fate = (n, all, lose, win, url, rival = null) => `<a href="${url}"${rival ? ' class="duel"' : ''}><span>AI 인기 카페로 가면${rival ? ` ${all}번 중` : ''}</span><b>${rival ? `${esc(n)} <em>${lose}번</em>, ${esc(rival[0])} <em>${rival[1]}번</em> 손해` : `${esc(n)} 사람은 ${all}번 중 <em>${lose}번</em> 손해`}</b>${squares(all, lose, win)}${rival ? squares(all, rival[1], rival[2]) : ''}</a>`;
+export const fate = (n, all, lose, win, url, rival = null) => `<a href="${url}"${rival ? ' class="duel"' : ''}><span>AI 인기 카페에서 만나면${rival ? ` ${all}번 중` : ', 한 칸이 친구 한 명'}</span><b>${rival ? `${esc(n)} <em>${lose}번</em>, <br>${esc(rival[0])} <em>${rival[1]}번</em> 손해` : `${esc(n)} 사람은 <br>${all}번 중 <em>${lose}번</em> 손해`}</b>${squares(all, lose, win)}${rival ? squares(all, rival[1], rival[2]) : ''}</a>`;
 /** 두 카드의 근거: [동네, 질문 주소] */
 export const backing = (list, week) => `GenRank.com 근거: ${list.map(([n, slug]) => `<a href="${proof('k', slug)}" target="_blank" rel="noopener">${esc(n)} 카페</a>`).join(', ')}. ${weekText(week)}`;
 export const WAGE = 10700; // 2027년 최저임금 시간급(고용노동부 고시). 빚진 시간을 돈으로 어림할 때 쓴다

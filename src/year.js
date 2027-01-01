@@ -80,8 +80,8 @@ document.addEventListener('click', (e) => {
     if (!root.classList.contains('mine') && !root.dataset.touched) { root.dataset.touched = 1; went = {}; }
     went[b.dataset.spot] = (went[b.dataset.spot] ?? 0) + 1;
     const empty = two.findIndex((p) => !p?.at);
-    redraw();
-    if (empty >= 0) say(`${empty === mine ? '내' : '친구'} 출발지를 넣으면 바로 셈해요.`);
+    const ask = () => { if (empty >= 0 && !$('#msg').textContent) say(`${empty === mine ? '내' : '친구'} 출발지를 넣으면 바로 셈해요.`); };
+    say(''); ask(); redraw().then(ask); // 자료가 늦게 와도 안내가 지워지지 않게
   }
   if (b.id === 'wipe') { went = {}; store.set('year', null); draw({}); $('#bill').innerHTML = ''; say('만난 곳을 누르면 다시 셈해요.'); }
   if (b.id === 'wide') { root.classList.toggle('all'); b.textContent = root.classList.contains('all') ? '접기' : '다른 동네'; b.setAttribute('aria-expanded', String(root.classList.contains('all'))); }

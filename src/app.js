@@ -106,9 +106,19 @@ function lotOf() {
   const town = (at) => at && ((t) => (km(at, [t[1], t[2]]) > 12 ? 0 : t))(all.reduce((a, b) => (km(at, [b[1], b[2]]) < km(at, [a[1], a[2]]) ? b : a)));
   const mine = town(seen(0)), friend = town(seen(1)), [n, , , lose, slug, win, old, now] = mine || all[0];
   $('#weeksay').innerHTML = weekly(...(mine ? [n, old, now] : demoPage.star), `${base}/week/`);
+  if (mine !== 0) $('#town').value = slug;
   $('#cite').innerHTML = backing([...new Set(mine ? [slug, ...(friend ? [friend[4]] : [])] : demoPage.cites)].map((k) => [all.find((t) => t[4] === k)[0], k]), demoPage.week);
   box.innerHTML = mine === 0 ? `우리 동네는 아직 수도권 ${all.length}곳에 없어요` : fate(n, all.length - 1, lose, win, `${base}/lot/${slug}/`, mine && friend && friend !== mine ? [friend[0], friend[3], friend[5]] : null);
 }
+// 적지 않고 동네만 골라도 카드와 차용증이 함께 바뀐다
+$('#town')?.addEventListener('change', (e) => {
+  const t = demoPage.lot.find((x) => x[4] === e.target.value);
+  people[0] = { n: t[0], at: [t[1], t[2]] }; $('#p0').value = t[0]; goal = null; trial = false; forget(); live();
+});
+$('#telltown')?.addEventListener('click', async () => {
+  const t = demoPage.lot.find((x) => x[4] === $('#town').value);
+  if (await send(`${location.origin}${base}/lot/${t[4]}/`, `${t[0]} 사람은 ${demoPage.lot.length - 1}번 중 ${t[3]}번 손해래. 너희 동네는?`) === 'copy') $('#msg').textContent = '복사했어요. 카톡에 붙여 넣으세요.';
+});
 /** 지난번에 만난 곳까지 적었으면 보내지 않아도 장부에 남긴다. 다음에 열면 그 빚부터 보인다 */
 function jot(who, back) {
   const met = store.get('met') ?? [], key = who.map((p) => p.n).sort().join(), ours = (m) => m.people?.map((p) => p.n).sort().join() === key;
