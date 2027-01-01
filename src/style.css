@@ -428,7 +428,7 @@ figcaption { font-size: 13px; color: var(--sub); }
 .try .news { margin-top: 10px; }
 .try .news a { width: auto; padding: 0; border: 0; background: none; font-weight: 400; text-decoration: underline; text-underline-offset: 4px; }
 header { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.tick { display: inline-flex; align-items: center; gap: 5px; min-height: 44px; font-size: 14px; text-underline-offset: 4px; }
+.tick { display: inline-block; padding: 12px 0; margin: -12px 0; font-weight: 700; text-underline-offset: 4px; }
 .row label i { font-style: normal; }
 .row label u { display: none; }
 /* 둘이 쓸 때는 나, 친구, 지난번 세 칸이 한 줄 */
@@ -446,7 +446,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 /* 도장을 눌러 글이 짧아져도 아래 입력칸이 움직이지 않게 자리를 남긴다 */
 @media (max-width: 359px) { .iou:has(.press) .owes { min-height: 2lh; } }
 .met .tick { display: none; }
-.sum { margin: 10px 0 0; font-size: 14px; }
+.sum { margin: 12px 0 0; font-size: 15px; letter-spacing: -.02em; }
 .back .sum { display: none; }
 .result:has(> .was) { row-gap: 0; }
 .was ~ .where { margin-top: 20px; }
@@ -472,7 +472,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .live .trio [data-before] { display: none; }
 .lead + .iou { margin-top: 10px; }
 .live .lead + .iou { margin-top: 0; }
-.sum + .sum { margin-top: 2px; }
+.sum + .sum { margin-top: 6px; }
 .cost.lot tbody th a { display: inline-flex; align-items: center; min-height: 44px; }
 .cost.lot tbody :is(th, td) { padding-block: 2px; }
 .cost.lot tbody td:nth-child(2) { color: var(--ink); }
