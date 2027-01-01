@@ -208,10 +208,10 @@ const made = []; // docs/pages.md에 싣는 페이지 목록
 function page({ path, title, description, og = 'og.png', talk = '', h1, lead, out, extra = '', data = {}, read = false, iou = '', was = '', script = '', tick = '', sum = '' }) {
   urls.push(path);
   made.push({ path, title, description, og });
-  const fill = { SITE: site, BASE: base, V: v, URL: `${site}/${path}`, TITLE: esc(title), DESC: esc(description), OG: `${site}/${og}`, TALK: talk, HEAD: iou ? `<div class="iou">${iou}</div>` : `<h1>${h1}</h1>`, LEAD: lead, TICK: tick, WAS: was, SUM: sum, READ: read ? ' class="read"' : '', GO: read ? `<p class="start"><a href="${base}/">우리는 어디서 만날까요</a></p>` : '', PEOPLE: field(0, '<i>내 출발지</i><u aria-hidden="true">나</u>', data.demo ? '' : data.starts?.[0].n ?? '', '예: 노원역') + field(1, '<i>친구 출발지</i><u aria-hidden="true">친구</u>', data.demo ? '' : data.starts?.[1].n ?? '', '예: 부천역'), LAST: field('L', '지난번에 만난 곳 <span>처음이면 비워 두세요</span>', '', '예: 영등포'), OUT: out, EXTRA: extra, PIN: pin(63).replace('<svg', '<svg class="hand"'), SRC: sourcesOf(`${out}${extra}`), WEEK: weekText(week), DATA: JSON.stringify(data).replace(/</g, '\\u003c') };
+  const fill = { SITE: site, BASE: base, V: v, URL: `${site}/${path}`, TITLE: esc(title), DESC: esc(description), OG: `${site}/${og}`, TALK: talk, HEAD: iou ? `<p class="lead">${lead}</p><div class="iou">${iou}</div>` : `<h1>${h1}</h1>`, LEAD: iou ? '' : `<p class="lead">${lead}</p>`, LIVE: iou ? ' live' : '', TICK: tick, WAS: was, SUM: sum, READ: read ? ' class="read"' : '', GO: read ? `<p class="start"><a href="${base}/">우리는 어디서 만날까요</a></p>` : '', PEOPLE: field(0, '<i>내 출발지</i><u aria-hidden="true">나</u>', data.demo ? '' : data.starts?.[0].n ?? '', '예: 노원역') + field(1, '<i>친구 출발지</i><u aria-hidden="true">친구</u>', data.demo ? '' : data.starts?.[1].n ?? '', '예: 부천역'), LAST: field('L', '지난번<em> 만난 곳</em> <span>처음이면 비워 두세요</span>', '', '예: 영등포'), OUT: out, EXTRA: extra, PIN: pin(63).replace('<svg', '<svg class="hand"'), SRC: sourcesOf(`${out}${extra}`), WEEK: weekText(week), DATA: JSON.stringify(data).replace(/</g, '\\u003c') };
   let html = layout.replace(/__([A-Z0-9]+)__/g, (_, k) => fill[k]);
   // 찾은 것만 싣는 페이지에는 입력칸, 지도, 스크립트가 필요 없다
-  if (read) html = html.replace(/<section class="ask">[\s\S]*?<div class="result">[\s\S]*?<\/div>\n(?=<section class="fact">)/, '').replace(/<h2>([\s\S]*?)<\/h2>/, '<h1>$1</h1>').replace(/<script id="page"[\s\S]*?<\/script>\n<script type="module"[^>]*><\/script>\n/, script ? `<script type="module" src="${base}/${script}?v=${v}"></script>\n` : '');
+  if (read) html = html.replace(/<section class="ask[^"]*">[\s\S]*?<div class="result">[\s\S]*?<\/div>\n(?=<section class="fact">)/, '').replace(/<h2>([\s\S]*?)<\/h2>/, '<h1>$1</h1>').replace(/<script id="page"[\s\S]*?<\/script>\n<script type="module"[^>]*><\/script>\n/, script ? `<script type="module" src="${base}/${script}?v=${v}"></script>\n` : '');
   write(`${decodeURI(path)}index.html`, html);
 }
 const firsts = (pick) => pick.shops.map((l) => ({ ...l[0], run: trend(areas, { slug: pick.slug, ...l[0] }) }));
@@ -327,9 +327,9 @@ const lasts = [null, 'seoul-yeongdeungpo', 'seoul-seongdong', 'seoul-mapo'].map(
   const spent = (l) => `나 ${Math.round(l[0])}분, 친구 ${Math.round(l[1])}분.`;
   return {
     k: k ?? '', n: k ? `${areas[k].n}${josa(areas[k].n, '이었', '였')}다면` : '처음이면', to: to.name,
-    iou: k ? `<p class="no">예시: 지난번 ${last.n}에서 만난 두 사람</p><h1>${far[0] >= far[1] ? '너 나한테' : '내가 너한테'}<br><em>${minText(gap)}</em> 빚졌어</h1><p class="owes">나 ${Math.round(far[0])}분, 너 ${Math.round(far[1])}분 걸렸어. 더 오거나 커피로 갚아.</p>${press(false)}` : `<p class="no">시간 장부 예시: 처음 만나는 날</p><h1>아직 서로<br>빚이 없어</h1><p class="owes">이번 ${to.name}까지 ${spent(to.far)}</p>`,
+    iou: k ? `<p class="no">예시: 빈칸을 바꿔 보세요</p><h1>${far[0] >= far[1] ? '너 나한테' : '내가 너한테'}<br><em>${minText(gap)}</em> 빚졌어</h1><p class="owes">${last.n}까지 나 ${Math.round(far[0])}분, 너 ${Math.round(far[1])}분 걸렸어.</p>${press(false)}` : `<p class="no">시간 장부 예시: 처음 만나는 날</p><h1>아직 서로<br>빚이 없어</h1><p class="owes">이번 ${to.name}까지 ${spent(to.far)}</p>`,
     paid: k ? `<p class="no">시간 완납증 예시: 두 번 합치면 비슷</p><h1>${done ? '지금 서로<br>빚이 없어' : `빚이 ${minText(left)}<br>남았어`}</h1><p class="owes">이번에 ${to.name}, 더하면 ${Math.round(sum[0])}분과 ${Math.round(sum[1])}분.</p>${press(true)}` : '',
-    out: `${card(demoStarts, to, k ? { head: `예시: 위의 ${minText(gap)} 빚, 이번에 갚으면`, last, act: goTo(q) } : { head: '예시: 처음 만나는 노원역과 부천역', act: goTo(q) })}${k ? `<div class="try" id="try"><div class="kept"><p><b>보낸 약속은 시간 장부에 쌓여요</b></p><ol><li><b>1</b><span>${last.n}</span><em>${demoStarts[far[0] >= far[1] ? 1 : 0].n} 빚 ${minText(gap)}</em></li><li><b>2</b><span>${to.name}</span><i>${done ? '다 갚음' : `남은 빚 ${minText(left)}`}</i></li></ol><p>다시 열면 지금 빚과 그사이 바뀐 가게부터 떠요.</p></div>${news(areas, { slug: to.slug, shops: firsts(to).map((s) => s.name) }, choose(areas, at, USUAL, to.far.map((d, i) => d + far[i])), week)}</div>` : ''}`,
+    out: `${card(demoStarts, to, k ? { head: `예시: 노원역과 부천역의 ${minText(gap)} 빚 갚기`, last, act: goTo(q) } : { head: '예시: 처음 만나는 노원역과 부천역', act: goTo(q) })}${k ? `<div class="try" id="try"><div class="kept"><p><b>보낸 약속은 시간 장부에 쌓여요</b></p><ol><li><b>1</b><span>${last.n}</span><em>${demoStarts[far[0] >= far[1] ? 1 : 0].n} 빚 ${minText(gap)}</em></li><li><b>2</b><span>${to.name}</span><i>${done ? '다 갚음' : `남은 빚 ${minText(left)}`}</i></li></ol><p>다시 열면 지금 빚과 그사이 바뀐 가게부터 떠요.</p></div>${news(areas, { slug: to.slug, shops: firsts(to).map((s) => s.name) }, choose(areas, at, USUAL, to.far.map((d, i) => d + far[i])), week)}</div>` : ''}`,
     last: last && { n: last.n, at: last.at },
   };
 });
@@ -348,9 +348,9 @@ page({
   description: '지난번에 더 오래 걸린 친구가 이번엔 덜 걸리게, 지금까지 온 시간을 셈해서 만날 동네를 정해 줘요. AI 여섯 곳이 많이 추천한 밥집과 카페, 걸어 다닐 코스까지 한 장으로 보내세요.',
   h1: `너 나한테<br><em>${owed}</em> 빚졌어`,
   iou: shown.iou,
-  sum: `<a class="sum" href="#ten">유명한 카페만 다니면 열 번에 빚 ${Math.round(fame.owe)}분, <b>갚으면 ${Math.round(ours.owe)}분</b></a>`,
+  sum: '<p class="sum">다시 열면 <b>이 빚</b>과 <b>그사이 바뀐 1위 가게</b>부터 보여 드려요.</p>',
   tick: turnedAt.length ? `<a class="tick" href="#turn"><b>이번 주</b> 1위 바뀐 동네 ${turnedAt.length}곳</a>` : '',
-  lead: '세 칸만 적으면 빚을 셈해 갚을 약속을 잡아요.',
+  lead: '누가 더 오래 왔는지 셈해, 다음에 만날 곳을 정해요.',
   out: shown.out,
   was: `<div class="was" role="group" aria-label="지난번에 만난 곳을 바꿔 보기">${lasts.map((x) => `<button type="button" data-was="${x.k}" aria-pressed="${x === shown}">${x.n} <b>${x.to}</b></button>`).join('')}</div>`,
   data: { starts: demoStarts, last: lastAt, demo: true, was: Object.fromEntries(lasts.map(({ k, iou, paid, out, last }) => [k, { iou, paid, out, last }])) },

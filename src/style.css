@@ -446,7 +446,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 /* 도장을 눌러 글이 짧아져도 아래 입력칸이 움직이지 않게 자리를 남긴다 */
 @media (max-width: 359px) { .iou:has(.press) .owes { min-height: 2lh; } }
 .met .tick { display: none; }
-.sum { display: flex; align-items: center; gap: 4px; min-height: 44px; font-size: 14px; text-underline-offset: 4px; }
+.sum { margin: 10px 0 0; font-size: 14px; }
 .back .sum { display: none; }
 .result:has(> .was) { row-gap: 0; }
 .was ~ .where { margin-top: 20px; }
@@ -458,3 +458,17 @@ header { display: flex; align-items: center; justify-content: space-between; gap
   body:not(.met, .back) .was ~ .ballot { grid-area: 3 / 2 / span 2; margin-top: -20px; }
   body:not(.met, .back) .was ~ .where { grid-area: 4 / 1; margin-top: 0; }
 }
+/* 첫 화면의 채우는 차용증: 제목 아래 세 칸과 단추까지 종이 한 장 */
+.live .lead { margin: 0 0 10px; }
+.live .iou { border-bottom: 0; padding-bottom: 0; }
+.live .iou::before { bottom: 0; border-bottom: 0; }
+.live form { position: relative; margin: 0; padding: 10px 16px 16px; background: #fff; border: 2px solid var(--ink); border-top: 0; }
+.live form::before { content: ''; position: absolute; inset: 0 4px 4px; border: 1px solid var(--ink); border-top: 0; pointer-events: none; }
+.live .box input { font-size: 16px; }
+.live .row { margin-bottom: 12px; }
+.row label em { font-style: normal; }
+@media (max-width: 430px) { .live .trio label em { display: none; } }
+.live .lead { font-size: 15px; }
+.live .trio [data-before] { display: none; }
+.lead + .iou { margin-top: 10px; }
+.live .lead + .iou { margin-top: 0; }

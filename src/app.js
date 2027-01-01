@@ -49,10 +49,10 @@ function rows() {
   lastRow();
 }
 function lastRow() {
-  const trio = people.length === 2 && !earlier.length && !last?.at; // 둘이면 나, 친구, 지난번을 한 줄에
+  const trio = people.length === 2 && !earlier.length && (!last?.at || living()); // 둘이면 나, 친구, 지난번을 한 줄에
   $('#f').classList.toggle('trio', trio);
   $('#last').classList.toggle('shut', !trio && !openL && !last && !earlier.length);
-  $('#last').innerHTML = '<button type="button" class="add-last" data-last>+ 지난번에 만난 곳</button>' + field('L', `지난번에 만난 곳 <span>${earlier.length ? `그전에 ${earlier.map((e) => esc(e.n)).join(', ')}` : '처음이면 비워 두세요'}</span>`, last?.n ?? '', '예: 영등포',
+  $('#last').innerHTML = '<button type="button" class="add-last" data-last>+ 지난번에 만난 곳</button>' + field('L', `지난번<em> 만난 곳</em> <span>${earlier.length ? `그전에 ${earlier.map((e) => esc(e.n)).join(', ')}` : '처음이면 비워 두세요'}</span>`, last?.n ?? '', '예: 영등포',
     last?.at && earlier.length < 9 ? '<button type="button" class="side" data-before>+ 한 번 더</button>' : earlier.length ? '<button type="button" class="side" data-clear>지우기</button>' : '');
 }
 const sq = (s) => s.replace(/\s/g, '').toLowerCase();
@@ -82,13 +82,36 @@ async function suggest(text) {
   return out;
 }
 let typing = 0;
+// ---- 첫 화면의 채우는 차용증: 한 칸만 바꿔도 빚이 그 자리에서 바뀐다. 비운 칸은 예시로 셈한다 ----
+const peek = {}; // 적는 동안 가장 그럴듯한 곳 {칸: {n, at}}
+let trial = false; // 빈칸 그대로 눌러 예시로 해 보는 중
+const living = () => demoPage.demo && !asked && !books.length && people.length === 2;
+function live() {
+  if (!living()) return;
+  const spot = (i) => { const v = spotOf(i); return v?.at ? v : v?.n && peek[i]?.q === v.n ? peek[i] : null; };
+  const mineAt = [0, 1, 'L'].map(spot), box = $('.iou');
+  if (!mineAt.some(Boolean)) { if (box.dataset.live) { delete box.dataset.live; box.innerHTML = was.iou; } return; }
+  const [x, y] = [0, 1].map((i) => mineAt[i] ?? demoPage.starts[i]), at = mineAt[2] ?? was.last, far = at && [x, y].map((s) => mins(s.at, at.at)), gap = at ? Math.abs(Math.round(far[0]) - Math.round(far[1])) : 0, none = gap < NONE, all = mineAt.every(Boolean);
+  box.dataset.live = '1';
+  box.innerHTML = `<p class="no">${all ? '우리 시간 차용증' : '남은 빈칸은 예시예요'}</p><h1>${none ? '아직 서로<br>빚이 없어' : `${far[0] > far[1] ? '너 나한테' : '내가 너한테'}<br><em>${minText(gap)}</em> 빚졌어`}</h1><p class="owes">${at ? `${esc(at.n)}까지 ${esc(x.n)} ${Math.round(far[0])}분, ${esc(y.n)} ${Math.round(far[1])}분.` : '지난번에 만난 곳을 적으면 빚이 나와요.'}</p>${none ? '' : seal(false)}`;
+}
+/** 지난번에 만난 곳까지 적었으면 보내지 않아도 장부에 남긴다. 다음에 열면 그 빚부터 보인다 */
+function jot(who, back) {
+  const met = store.get('met') ?? [], key = who.map((p) => p.n).sort().join(), ours = (m) => m.people?.map((p) => p.n).sort().join() === key;
+  if (asked || trial || who.length !== 2 || met.some((m) => ours(m) && !m.jot) || (!last?.at && !noLast)) return;
+  const rest = met.filter((m) => !ours(m));
+  store.set('met', last?.at && back ? [{ area: last.n, shops: [], t: '', url: link(), people: who.map(({ n, at }) => ({ n, at })), far: back.far.map((d) => +d.toFixed(1)), base: null, u: 'm', jot: 1 }, ...rest].slice(0, 30) : rest);
+  past();
+}
 async function onType(input) {
   const i = input.dataset.i, my = ++typing, list = $(`#s${i}`);
-  goal = null;
+  goal = null; trial = false;
   if (i === 'L') { last = input.value.trim() ? { n: input.value } : null; noLast = !last; } else { people[i] = { n: input.value }; forget(); }
+  live();
   await new Promise((ok) => setTimeout(ok, 180));
   if (my !== typing) return;
   const found = await suggest(input.value).catch(() => []);
+  if (found[0]) { peek[i] = { n: found[0].n, at: found[0].at, q: input.value }; live(); }
   if (my !== typing || document.activeElement !== input) return;
   list.hidden = !found.length;
   input.setAttribute('aria-expanded', String(!!found.length));
@@ -107,7 +130,9 @@ function take(i, o) {
   $(`#p${i}`).value = o.n;
   shut();
   say('');
+  live();
   const next = people.findIndex((p) => !p.at);
+  if (next < 0 && living()) return $(last || noLast ? '#go' : '#pL').focus(); // 첫 화면에서는 바뀐 빚을 먼저 보고 단추로
   if (next < 0) go(); else if (i !== 'L') $(`#p${next}`).focus();
 }
 const PER = 2; // 옛 장부의 1km를 몇 분으로 볼지. 수도권 990쌍에서 거리 차이와 시간 차이를 견준 값
@@ -117,7 +142,7 @@ function renew() {
   if (met.some((m) => m.u !== 'm')) store.set('met', met.map((m) => (m.u === 'm' || !m.far ? m : { ...m, u: 'm', far: turn(m.far), base: m.base && { ...m.base, far: turn(m.base.far) } })));
 }
 /** 시간 장부 읽기: 같은 사람들과 만난 약속을 오래된 순서로 모은다. base는 손으로 적거나 링크로 받은 그 이전 시간 */
-function ledger(who, skip = '') {
+function ledger(who, skip = null) {
   const hist = [], met = [];
   for (const m of store.get('met') ?? []) {
     if (!m.far || m.people?.length !== who.length || m.t === skip) continue;
@@ -276,7 +301,7 @@ async function decide(wish, quiet, who, prev) {
     const stops = await fill(list[0], items, pick, 0, wish);
     if (my !== run) return;
     now = { areas, pick, plan: back ? ahead(areas, ready.map((p) => p.at), quiet ? USUAL : course, pick, back.far) : null, then: back ? null : repay(areas, ready.map((p) => p.at), quiet ? USUAL : course, pick), list, items, k: 0, stops, area, week, people: ready, quiet, back };
-    if (!quiet) say('');
+    if (!quiet) { say(''); jot(ready, back); }
     draw();
     if (!quiet && innerWidth < 900) scrollTo({ top: 0, behavior: calm ? 'auto' : 'smooth' });
   } catch {
@@ -325,7 +350,7 @@ const turns = () => Math.max(Math.min(now.list.length, 12), now.stops.some((s) =
 /** 이번 약속을 기억한다: 간 가게, 그리고 이번까지 저마다 걸린 시간(분) */
 const keep = (again) => {
   const { stops, people: who, pick, back } = now, same = (m) => m.t === when() && m.people?.map((p) => p.n).sort().join() === who.map((p) => p.n).sort().join();
-  const met = (store.get('met') ?? []).filter((m) => m.url !== link() && !same(m));
+  const met = (store.get('met') ?? []).filter((m) => m.url !== link() && !same(m) && !(m.jot && m.people.map((p) => p.n).sort().join() === who.map((p) => p.n).sort().join())); // 적어만 둔 지난번은 이 약속의 base에 합쳐진다
   const before = again && (store.get('met') ?? []).find((m) => same(m) && m.cup); // 받은 약속을 다시 열어도, 커피로 갚아 둔 것은 지우지 않는다
   const paid = cup && owing() ? owing().map((d) => +d.toFixed(1)) : before ? who.map((p) => before.cup[before.people.findIndex((q) => q.n === p.n)] ?? 0) : null;
   kept = when();
@@ -339,9 +364,10 @@ const demoPage = JSON.parse($('#page').textContent);
 let was = demoPage.was?.['seoul-yeongdeungpo']; // 첫 화면 예시에서 고른 지난번
 function mine1() {
   const box = $('.iou'), b = books.find((x) => x.who.length === 2);
+  $('.ask').classList.toggle('live', !!box && !b && !asked);
   if (!box) return;
   sample ||= box.innerHTML;
-  if (!b) { box.innerHTML = sample; return; }
+  if (!b) { box.innerHTML = sample; return live(); }
   const me = store.get('start')?.n, owe = debt(b.who.map((p) => p.n), b.far), even = owe.gap < NONE || (owe.gap <= EVEN && b.hist.length > 1);
   box.innerHTML = `<p class="no">${even ? '시간 완납증' : '시간 차용증'}</p><h1>${even ? '지금 서로<br>빚이 없어' : `${owe.from === me ? '내가 너한테' : '너 나한테'}<br><em>${minText(owe.gap)}</em> 빚졌어`}</h1><p class="owes">${even ? `${b.who.map((p) => esc(p.n)).join(' · ')} ${b.times}번 만났어요.` : `${esc(owe.from)}${josa(owe.from, '은', '는')} ${esc(owe.to)}에게. ${b.times}번 만났고, 커피로는 ${worth(owe.gap)}어치예요.`}</p><div class="pays"><button type="button" class="pay" data-next="${books.indexOf(b)}">${even ? '다음 약속 잡기' : '빚 갚을 곳 정하기'}</button>${even ? '' : `<button type="button" class="pay" data-settle="${esc(b.met[0].url)}">커피로 갚았어요</button>`}</div>${seal(even)}<div id="news"></div>`;
   fresh(b);
@@ -573,7 +599,7 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'ArrowDown' && !list.hidden) { e.preventDefault(); list.querySelector('button').focus(); }
   if (e.key === 'Escape') shut();
 });
-$('#f').onsubmit = (e) => { e.preventDefault(); const a = document.activeElement; if (a?.id === 'own' && a.value.trim()) return addOwn(); if (a?.matches('[data-i]') && !$(`#s${a.dataset.i}`).hidden && !spotOf(a.dataset.i)?.at) return take(a.dataset.i, $(`#s${a.dataset.i}`).found[0]); cup = false; go(); };
+$('#f').onsubmit = (e) => { e.preventDefault(); const a = document.activeElement; if (a?.id === 'own' && a.value.trim()) return addOwn(); if (a?.matches('[data-i]') && !$(`#s${a.dataset.i}`).hidden && !spotOf(a.dataset.i)?.at) return take(a.dataset.i, $(`#s${a.dataset.i}`).found[0]); cup = false; if (living() && !people.some((p) => p.n.trim()) && !last) { trial = true; people = demoPage.starts.map((p) => ({ ...p })); last = was.last && { ...was.last }; noLast = !last; rows(); } go(); };
 document.addEventListener('click', async (e) => {
   if (e.target.closest('[data-was]')) { // 같은 두 사람도 지난번에 만난 곳이 다르면 빚과 이번 동네가 달라진다
     const on = e.target.closest('[data-was]');
@@ -581,6 +607,8 @@ document.addEventListener('click', async (e) => {
     was = demoPage.was[on.dataset.was];
     $('.iou').style.minHeight = '';
     $('.iou').innerHTML = was.iou;
+    $('#pL').placeholder = was.last ? `예: ${was.last.n}` : '처음이면 비움';
+    live();
     $('#out').innerHTML = was.out;
     $('#where').hidden = true; // 새 동네의 지도가 그려질 때까지
     return go(null, 'demo', demoPage.starts, was.last);
