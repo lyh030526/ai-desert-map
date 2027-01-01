@@ -60,7 +60,7 @@
 | 위에서부터 | 시작 | 높이 | 글꼴 | 글씨 색 |
 |---|---|---|---|---|
 | 접힌 입력 한 줄(고치기) | 62px | 46px | Noto Sans KR 16px | #16181d |
-| 만날 동네 | 204px | 41px | Black Han Sans 35px | #16181d |
-| 두 사람의 시간 막대 | 259px | 157px | Noto Sans KR 16px | #16181d |
-| 누가 몇 분 빚졌는지 | 432px | 30px | Black Han Sans 24px | #16181d |
-| 갚는 방법 두 가지 | 505px | 66px | Noto Sans KR 16px | #16181d |
+| 만날 동네 | 225px | 41px | Black Han Sans 35px | #16181d |
+| 두 사람의 시간 막대 | 280px | 157px | Noto Sans KR 16px | #16181d |
+| 누가 몇 분 빚졌는지 | 453px | 30px | Black Han Sans 24px | #16181d |
+| 갚는 방법 두 가지 | 526px | 66px | Noto Sans KR 16px | #16181d |

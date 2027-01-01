@@ -502,7 +502,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .iou .call { font-size: 19px; line-height: 1.35; }
 .iou .call b { font: 400 22px/1.2 var(--big); }
 @media (max-width: 899px) {
-  .bh { padding: 3px 16px; }
+  #out:has(.goto) .bh { padding: 3px 16px; }
   .fatecard a { padding: 6px 14px 9px; }
-  #out .win { padding-top: 3px; }
+  #out:has(.goto) .win { padding-top: 3px; }
 }
