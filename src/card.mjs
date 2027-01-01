@@ -34,7 +34,7 @@ export async function picture(title, who, hist, box, head = '시간 차용증') 
   // 도장
   if (two) {
     g.save(); g.translate(W - 190, 235); g.rotate(-0.2); g.strokeStyle = g.fillStyle = even ? '#d3261c' : '#16181d'; g.lineWidth = 9; g.beginPath(); g.arc(0, 0, 88, 0, 7); g.stroke();
-    g.textAlign = 'center'; g.font = "54px 'Black Han Sans'"; if (even) { g.fillText('다', 0, -6); g.fillText('갚음', 0, 48); } else g.fillText('외상', 0, 19); g.restore();
+    g.textAlign = 'center'; g.font = "54px 'Black Han Sans'"; if (even) { g.fillText('다', 0, -6); g.fillText('갚음', 0, 48); } else { g.fillText('빚', 0, -6); g.fillText('있음', 0, 48); } g.restore();
   }
   text(two ? (even ? '다음 약속도 가운데에서' : `갚는 방법: 다음엔 더 오기, 아니면 커피 ${worth(gap)}어치`) : '이번엔 누가 덜 올까?', 100, H - 170, "700 38px 'Noto Sans KR'", '#565c66');
   text('SixPick', 54, H - 45, "50px 'Black Han Sans'"); text(document.querySelector('link[rel=canonical]').href.replace(/^https?:\/\//, '').split('/').slice(0, 2).join('/'), W - 54, H - 48, "700 32px 'Noto Sans KR'", '#565c66', true);

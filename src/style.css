@@ -67,7 +67,7 @@ form { margin-top: 18px; }
 .go { width: 100%; min-height: 58px; border: 0; border-radius: 6px; background: var(--ink); color: #fff; font-size: 19px; }
 .go:hover { background: #30343d; }
 .go[aria-busy='true'] { opacity: 0.65; }
-.ask.done > :is(.iou, .talk, h1, .lead, .hi, form) { display: none; }
+.ask.done > :is(.sum, .iou, .talk, h1, .lead, .hi, form) { display: none; }
 .trip { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 2px solid var(--ink); }
 .trip p { margin: 0; padding: 8px 0; }
 .trip span { margin-left: 4px; color: var(--sub); }
@@ -394,12 +394,12 @@ figcaption { font-size: 13px; color: var(--sub); }
 .apart .owed { color: var(--seal); }
 @media (max-width: 899px) { .fact > div + div > h2 { margin-top: 30px; } }
 /* 첫 화면: 지난번에 만난 곳만 바꿔 보는 칸. 칸마다 이번에 만날 동네가 적혀 있다 */
-.was { display: flex; border: 2px solid var(--ink); border-top: 0; background: #fff; }
+.was { display: flex; border: 2px solid var(--ink); border-bottom: 0; background: #fff; }
 .was button { flex: 1 1 auto; min-height: 52px; padding: 4px 1px; white-space: nowrap; border: 0; border-left: 1px solid var(--rule); background: none; color: var(--ink); font: 400 13px/1.3 var(--body); letter-spacing: -.03em; cursor: pointer; }
 .was button:first-child { border-left: 0; }
 .was b { display: block; font: 400 19px/1.15 var(--big); letter-spacing: 0; }
 .was [aria-pressed='true'] { background: var(--ink); color: #fff; }
-.back .was, .ask.done > .was { display: none; }
+.back .was, .met .was { display: none; }
 .goto { display: flex; align-items: center; justify-content: center; min-height: 52px; margin: 10px 0 6px; border-radius: 6px; background: var(--ink); color: #fff; font-weight: 700; text-decoration: none; }
 .cost.fresh th a { display: flex; align-items: center; min-height: 44px; margin-bottom: -10px; font-size: 14px; color: var(--sub); }
 .try > .kept:first-child { margin-top: 0; padding-top: 0; border-top: 0; }
@@ -444,6 +444,17 @@ header { display: flex; align-items: center; justify-content: space-between; gap
   .trio #last .sug { left: auto; right: 0; }
 }
 /* 도장을 눌러 글이 짧아져도 아래 입력칸이 움직이지 않게 자리를 남긴다 */
-.iou:has(.press) .owes { min-height: 2lh; }
-@media (max-width: 359px) { .iou:has(.press) .owes { min-height: 3lh; } }
+@media (max-width: 359px) { .iou:has(.press) .owes { min-height: 2lh; } }
 .met .tick { display: none; }
+.sum { display: flex; align-items: center; gap: 4px; min-height: 44px; font-size: 14px; text-underline-offset: 4px; }
+.back .sum { display: none; }
+.result:has(> .was) { row-gap: 0; }
+.was ~ .where { margin-top: 20px; }
+/* 넓은 첫 화면: 지난번을 바꿔 보는 네 칸은 오른쪽 약속 위에 */
+@media (min-width: 900px) {
+  body:not(.met, .back) main:has(.was) { grid-template-rows: auto auto auto 1fr; }
+  body:not(.met, .back) main:has(.was) .ask { grid-area: 2 / 1 / span 2; }
+  body:not(.met, .back) .was { grid-area: 2 / 2; }
+  body:not(.met, .back) .was ~ .ballot { grid-area: 3 / 2 / span 2; margin-top: -20px; }
+  body:not(.met, .back) .was ~ .where { grid-area: 4 / 1; margin-top: 0; }
+}

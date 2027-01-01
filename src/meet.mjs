@@ -240,8 +240,8 @@ export const pin = (bits, label = '') => {
   return `<svg viewBox="16 4 88 112" aria-hidden="true"><path fill="#16181d" d="M60 4c25 0 44 19.500 44 44 0 26-24 43-44 68C40 91 16 74 16 48 16 23.500 35 4 60 4z"/><circle cx="60" cy="48" r="39" fill="#fff"/>${ring}${label === '' ? '' : `<text x="60" y="61.500" text-anchor="middle" font-size="38" font-weight="900" fill="#16181d">${label}</text>`}</svg>`;
 };
 
-/** 도장: 다 갚았으면 붉은 '다 갚음', 남았으면 먹색 '외상' */
-export const seal = (paid) => `<i class="seal${paid ? ' paid' : ''}" aria-hidden="true">${paid ? '다<br>갚음' : '외상'}</i>`;
+/** 도장: 다 갚았으면 붉은 '다 갚음', 남았으면 먹색 '빚 있음' */
+export const seal = (paid) => `<i class="seal${paid ? ' paid' : ''}" aria-hidden="true">${paid ? '다<br>갚음' : '빚<br>있음'}</i>`;
 /** 두 사람 사이의 빚: 덜 걸린 사람이 더 걸린 사람에게 진 시간 */
 export function debt(names, sum) {
   const less = sum[0] <= sum[1] ? 0 : 1, gap = Math.abs(sum[0] - sum[1]);

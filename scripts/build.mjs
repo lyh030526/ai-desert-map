@@ -200,15 +200,15 @@ const v = createHash('sha256').update(text('src/app.js') + text('src/meet.mjs') 
 const layout = text('src/page.html');
 const urls = [];
 // 첫 화면 차용증의 도장. 누르면 그 자리에서 빚을 갚아 완납증으로 바뀐다
-const press = (paid) => `<button type="button" class="seal press${paid ? ' paid' : ''}" data-press aria-label="${paid ? '다 갚음. 누르면 차용증으로 돌아가요' : '외상. 누르면 이 빚을 갚아 봐요'}">${paid ? '다<br>갚음' : '외상<small>눌러 갚기</small>'}</button>`;
+const press = (paid) => `<button type="button" class="seal press${paid ? ' paid' : ''}" data-press aria-label="${paid ? '다 갚음. 누르면 차용증으로 돌아가요' : '빚 있음. 누르면 이 빚을 갚아 봐요'}">${paid ? '다<br>갚음' : '빚<small>눌러 갚기</small>'}</button>`;
 const write = (file, body) => { fs.mkdirSync(`dist/${file}`.replace(/\/[^/]*$/, ''), { recursive: true }); fs.writeFileSync(`dist/${file}`, body); };
 /** 화면에 나온 GenRank.com 질문 페이지들. 맨 아래 출처에서도 그 질문으로 바로 간다 */
 const sourcesOf = (html) => [...new Set([...html.matchAll(/genrank\.com\/ko-kr\/q\/([a-z-]+--[a-z0-9-]+)"/g)].map((m) => m[1]))].filter((s) => areas[s.split('--')[1]]).slice(0, 4).map((s) => { const [c, k] = s.split('--'); return `<a href="${proof(letter[c], k)}" target="_blank" rel="noopener">${esc(areas[k].n)} ${CAT_NAME[letter[c]]}</a>`; }).join(', ');
 const made = []; // docs/pages.md에 싣는 페이지 목록
-function page({ path, title, description, og = 'og.png', talk = '', h1, lead, out, extra = '', data = {}, read = false, iou = '', was = '', script = '', tick = '' }) {
+function page({ path, title, description, og = 'og.png', talk = '', h1, lead, out, extra = '', data = {}, read = false, iou = '', was = '', script = '', tick = '', sum = '' }) {
   urls.push(path);
   made.push({ path, title, description, og });
-  const fill = { SITE: site, BASE: base, V: v, URL: `${site}/${path}`, TITLE: esc(title), DESC: esc(description), OG: `${site}/${og}`, TALK: talk, HEAD: iou ? `<div class="iou">${iou}</div>${was}` : `<h1>${h1}</h1>`, LEAD: lead, TICK: tick, READ: read ? ' class="read"' : '', GO: read ? `<p class="start"><a href="${base}/">우리는 어디서 만날까요</a></p>` : '', PEOPLE: field(0, '<i>내 출발지</i><u aria-hidden="true">나</u>', data.demo ? '' : data.starts?.[0].n ?? '', '예: 노원역') + field(1, '<i>친구 출발지</i><u aria-hidden="true">친구</u>', data.demo ? '' : data.starts?.[1].n ?? '', '예: 부천역'), LAST: field('L', '지난번에 만난 곳 <span>처음이면 비워 두세요</span>', '', '예: 영등포'), OUT: out, EXTRA: extra, PIN: pin(63).replace('<svg', '<svg class="hand"'), SRC: sourcesOf(`${out}${extra}`), WEEK: weekText(week), DATA: JSON.stringify(data).replace(/</g, '\\u003c') };
+  const fill = { SITE: site, BASE: base, V: v, URL: `${site}/${path}`, TITLE: esc(title), DESC: esc(description), OG: `${site}/${og}`, TALK: talk, HEAD: iou ? `<div class="iou">${iou}</div>` : `<h1>${h1}</h1>`, LEAD: lead, TICK: tick, WAS: was, SUM: sum, READ: read ? ' class="read"' : '', GO: read ? `<p class="start"><a href="${base}/">우리는 어디서 만날까요</a></p>` : '', PEOPLE: field(0, '<i>내 출발지</i><u aria-hidden="true">나</u>', data.demo ? '' : data.starts?.[0].n ?? '', '예: 노원역') + field(1, '<i>친구 출발지</i><u aria-hidden="true">친구</u>', data.demo ? '' : data.starts?.[1].n ?? '', '예: 부천역'), LAST: field('L', '지난번에 만난 곳 <span>처음이면 비워 두세요</span>', '', '예: 영등포'), OUT: out, EXTRA: extra, PIN: pin(63).replace('<svg', '<svg class="hand"'), SRC: sourcesOf(`${out}${extra}`), WEEK: weekText(week), DATA: JSON.stringify(data).replace(/</g, '\\u003c') };
   let html = layout.replace(/__([A-Z0-9]+)__/g, (_, k) => fill[k]);
   // 찾은 것만 싣는 페이지에는 입력칸, 지도, 스크립트가 필요 없다
   if (read) html = html.replace(/<section class="ask">[\s\S]*?<div class="result">[\s\S]*?<\/div>\n(?=<section class="fact">)/, '').replace(/<h2>([\s\S]*?)<\/h2>/, '<h1>$1</h1>').replace(/<script id="page"[\s\S]*?<\/script>\n<script type="module"[^>]*><\/script>\n/, script ? `<script type="module" src="${base}/${script}?v=${v}"></script>\n` : '');
@@ -327,7 +327,7 @@ const lasts = [null, 'seoul-yeongdeungpo', 'seoul-seongdong', 'seoul-mapo'].map(
   const spent = (l) => `나 ${Math.round(l[0])}분, 친구 ${Math.round(l[1])}분.`;
   return {
     k: k ?? '', n: k ? `${areas[k].n}${josa(areas[k].n, '이었', '였')}다면` : '처음이면', to: to.name,
-    iou: k ? `<p class="no">시간 차용증 예시: 오는 시간 차이가 빚</p><h1>${far[0] >= far[1] ? '너 나한테' : '내가 너한테'}<br><em>${minText(gap)}</em> 빚졌어</h1><p class="owes">지난번 ${last.n}까지 ${spent(far)} 다음에 더 오거나 커피 ${worth(gap)}어치를 사면 갚아요.</p>${press(false)}` : `<p class="no">시간 장부 예시: 처음 만나는 날</p><h1>아직 서로<br>빚이 없어</h1><p class="owes">이번 ${to.name}까지 ${spent(to.far)}</p>`,
+    iou: k ? `<p class="no">예시: 지난번 ${last.n}에서 만난 두 사람</p><h1>${far[0] >= far[1] ? '너 나한테' : '내가 너한테'}<br><em>${minText(gap)}</em> 빚졌어</h1><p class="owes">나 ${Math.round(far[0])}분, 너 ${Math.round(far[1])}분 걸렸어. 더 오거나 커피로 갚아.</p>${press(false)}` : `<p class="no">시간 장부 예시: 처음 만나는 날</p><h1>아직 서로<br>빚이 없어</h1><p class="owes">이번 ${to.name}까지 ${spent(to.far)}</p>`,
     paid: k ? `<p class="no">시간 완납증 예시: 두 번 합치면 비슷</p><h1>${done ? '지금 서로<br>빚이 없어' : `빚이 ${minText(left)}<br>남았어`}</h1><p class="owes">이번에 ${to.name}, 더하면 ${Math.round(sum[0])}분과 ${Math.round(sum[1])}분.</p>${press(true)}` : '',
     out: `${card(demoStarts, to, k ? { head: `예시: 위의 ${minText(gap)} 빚, 이번에 갚으면`, last, act: goTo(q) } : { head: '예시: 처음 만나는 노원역과 부천역', act: goTo(q) })}${k ? `<div class="try" id="try"><div class="kept"><p><b>보낸 약속은 시간 장부에 쌓여요</b></p><ol><li><b>1</b><span>${last.n}</span><em>${demoStarts[far[0] >= far[1] ? 1 : 0].n} 빚 ${minText(gap)}</em></li><li><b>2</b><span>${to.name}</span><i>${done ? '다 갚음' : `남은 빚 ${minText(left)}`}</i></li></ol><p>다시 열면 지금 빚과 그사이 바뀐 가게부터 떠요.</p></div>${news(areas, { slug: to.slug, shops: firsts(to).map((s) => s.name) }, choose(areas, at, USUAL, to.far.map((d, i) => d + far[i])), week)}</div>` : ''}`,
     last: last && { n: last.n, at: last.at },
@@ -348,8 +348,9 @@ page({
   description: '지난번에 더 오래 걸린 친구가 이번엔 덜 걸리게, 지금까지 온 시간을 셈해서 만날 동네를 정해 줘요. AI 여섯 곳이 많이 추천한 밥집과 카페, 걸어 다닐 코스까지 한 장으로 보내세요.',
   h1: `너 나한테<br><em>${owed}</em> 빚졌어`,
   iou: shown.iou,
+  sum: `<a class="sum" href="#ten">유명한 카페만 다니면 열 번에 빚 ${Math.round(fame.owe)}분, <b>갚으면 ${Math.round(ours.owe)}분</b></a>`,
   tick: turnedAt.length ? `<a class="tick" href="#turn"><b>이번 주</b> 1위 바뀐 동네 ${turnedAt.length}곳</a>` : '',
-  lead: '나, 친구, 지난번 만난 곳만 적으세요. 누가 몇 분 빚졌는지 셈하고 갚을 약속을 잡아 드려요.',
+  lead: '세 칸만 적으면 빚을 셈해 갚을 약속을 잡아요.',
   out: shown.out,
   was: `<div class="was" role="group" aria-label="지난번에 만난 곳을 바꿔 보기">${lasts.map((x) => `<button type="button" data-was="${x.k}" aria-pressed="${x === shown}">${x.n} <b>${x.to}</b></button>`).join('')}</div>`,
   data: { starts: demoStarts, last: lastAt, demo: true, was: Object.fromEntries(lasts.map(({ k, iou, paid, out, last }) => [k, { iou, paid, out, last }])) },
@@ -362,11 +363,11 @@ ${turnedAt.length > 4 ? `<details class="each"><summary>바뀐 동네 ${turnedAt
 <p>이 빚을 그대로 이어서 다음엔 ${yearNext.name}에서 만나요. AI ${bits(yearNext.shops.at(-1)[0].bits)}곳이 추천한 ${esc(yearNext.shops.at(-1)[0].name)}도 있어요.</p>
 <p class="week"><a href="${proof(yearNext.shops.at(-1)[0].cat, yearNext.slug)}" target="_blank" rel="noopener">${yearNext.name} 카페 GenRank.com 근거</a> ${weekText(week)} 측정</p>
 <p class="ways"><a class="six" href="${base}/year/">우리 연말정산 하기</a></p></div>
-<div><h2>유명한 카페만 찾아가면<br>열 번에 빚 ${Math.round(fame.owe)}분</h2>
+<div id="ten"><h2>유명한 카페만 찾아가면<br>열 번에 빚 ${Math.round(fame.owe)}분</h2>
 <p>수도권 두 동네 ${pairs.length}쌍이 열 번씩 만난다고 치고, 전철 시간과 여섯 AI의 추천을 함께 셌어요.</p>
 <table class="cost three"><thead><tr><td></td><th>남은 빚</th><th>밥집 추천</th><th>카페 추천</th></tr></thead><tbody>${ways.map((w) => `<tr${w === ours ? ' class="on"' : ''}><th>${w.n}</th><td>${Math.round(w.owe)}분</td><td>AI ${w.food.toFixed(1)}곳</td><td>AI ${w.cafe.toFixed(1)}곳</td></tr>`).join('')}</tbody></table>
 <p>${better && ours.owe < mid.owe ? `갚으며 만나면 딱 가운데에서만 만날 때보다 빚은 ${Math.round(mid.owe) - Math.round(ours.owe)}분 적고, 가게를 추천한 AI는 오히려 많아요.` : `갚으며 만나면 빚이 ${Math.round(ours.owe)}분 남아요.`}</p>
-<p class="week">AI 5곳 이상이 함께 꼽은 카페가 있는 ${famous.length}개 동네의 GenRank.com 근거: ${famous.map((k) => `<a href="${proof('k', k)}" target="_blank" rel="noopener">${areas[k].n}</a>`).join(', ')}. ${weekText(week)} 측정. 실제 이동 기록이 아니라 시간표로 돌린 계산이에요.</p></div></section>`,
+<p class="week">GenRank.com 근거: AI 5곳 이상이 함께 꼽은 카페가 있는 ${famous.length}개 동네 ${famous.map((k) => `<a href="${proof('k', k)}" target="_blank" rel="noopener">${areas[k].n}</a>`).join(', ')}. ${weekText(week)} 측정. 실제 이동 기록이 아니라 시간표로 돌린 계산이에요.</p></div></section>`,
 });
 
 page({
