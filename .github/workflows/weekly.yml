@@ -25,12 +25,15 @@ jobs:
         env:
           SITE_URL: 'https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}'
           KAKAO_JS_KEY: '${{ secrets.KAKAO_JS_KEY }}'
+          CARDS: '1'
         run: node scripts/build.mjs
+      - name: 두 동네마다 공유 그림 그리기
+        run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium && node scripts/cards.mjs
       - name: 검사
         env: { GENRANK_API_KEY: '${{ secrets.GENRANK_API_KEY }}' }
         run: npm test
       - name: 브라우저 검사 (안 되는 상황, 폭 320~1280)
-        run: npm i --no-save playwright@1 && npx playwright install --with-deps chromium && node test/trouble.cjs
+        run: node test/trouble.cjs
       - name: 새 데이터 저장
         if: github.event_name != 'pull_request'
         run: |

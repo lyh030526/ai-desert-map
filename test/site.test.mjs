@@ -197,3 +197,17 @@ test('손해 보는 동네: 원본 답과 전철 시간에서 다시 세어 45�
   const top = html.match(/<h2>AI 인기 카페로 가면 ([^ ]+)[은는]<br>(\d+)곳 중 (\d+)곳/);
   assert.deepEqual([top[1], +top[2], +top[3]], [rows[0].n, home.length - 1, Math.max(...rows.map((x) => x.lose))]);
 });
+
+test('동네마다 손해 쪽: 제목의 횟수가 줄마다 적힌 시간에서 다시 센 수와 맞고, 줄마다 그 친구와 만날 곳으로 이어진다', () => {
+  const lots = pages.filter(([f]) => f.includes('/lot/'));
+  assert.ok(lots.length >= 40, `${lots.length}쪽`);
+  for (const [f, h] of lots) {
+    const [, all, lose] = h.match(/(\d+)번 중 <em>(\d+)번<\/em> 손해/), me = f.split(path.sep).at(-2);
+    const rows = [...h.matchAll(/<tr><th><a href="[^"]*\/meet\/([^"]+)--([^"]+)\/">[^<]+<\/a><\/th><td>[^<]+<\/td><td>(\d+)분<\/td><td>(\d+)분/g)];
+    assert.equal(rows.length, +all, f);
+    assert.ok(rows.every(([, a, b]) => a === me || b === me), f);
+    const diff = rows.map((r) => r[3] - r[4]); // 반올림한 분이라 5분 언저리는 어긋날 수 있다
+    assert.ok(diff.filter((d) => d > 6).length <= +lose && +lose <= diff.filter((d) => d >= 5).length, `${f} ${lose}`);
+    assert.equal(h.match(/<i class="lose"><\/i>/g)?.length ?? 0, +lose, f);
+  }
+});

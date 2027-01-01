@@ -204,6 +204,9 @@ const press = (paid) => `<button type="button" class="seal press${paid ? ' paid'
 const write = (file, body) => { fs.mkdirSync(`dist/${file}`.replace(/\/[^/]*$/, ''), { recursive: true }); fs.writeFileSync(`dist/${file}`, body); };
 /** 화면에 나온 GenRank.com 질문 페이지들. 맨 아래 출처에서도 그 질문으로 바로 간다 */
 const sourcesOf = (html) => [...new Set([...html.matchAll(/genrank\.com\/ko-kr\/q\/([a-z-]+--[a-z0-9-]+)"/g)].map((m) => m[1]))].filter((s) => areas[s.split('--')[1]]).slice(0, 4).map((s) => { const [c, k] = s.split('--'); return `<a href="${proof(letter[c], k)}" target="_blank" rel="noopener">${esc(areas[k].n)} ${CAT_NAME[letter[c]]}</a>`; }).join(', ');
+// 두 동네마다, 동네마다 따로 그리는 공유 그림. CARDS=1일 때만 그 주소를 적고, 그림은 이어서 node scripts/cards.mjs가 그린다
+const cards = [], ownCards = process.env.CARDS === '1';
+const cardOf = (file, spare, data) => { if (!ownCards) return spare; cards.push({ file: `og/${file}.png`, ...data }); return `og/${file}.png`; };
 const made = []; // docs/pages.md에 싣는 페이지 목록
 function page({ path, title, description, og = 'og.png', talk = '', h1, lead, out, extra = '', data = {}, read = false, iou = '', was = '', script = '', tick = '', sum = '' }) {
   urls.push(path);
@@ -294,9 +297,10 @@ const tenBar = (d, cls) => `<div class="bar" aria-hidden="true"><i class="${cls}
 const foodAi = (k) => Math.max(0, ...Object.entries(areas[k].q).filter(([c]) => c !== 'k').map(([, l]) => bits(l[0]?.[1] ?? 0))), topAi = (k) => (areas[k].q.k?.length ? cafeAi(k) : 0);
 const famous = metro.filter((k) => topAi(k) >= 5);
 // 손해 보는 동네: AI 5곳 이상이 함께 꼽은 카페가 있는 동네 가운데 둘에게 가장 가까운 곳에서 만날 때, 사는 동네마다 친구보다 5분 넘게 더 걸리는 짝이 몇인지
-const lot = Object.fromEntries(metro.map((k) => [k, { k, n: areas[k].n, lose: 0, win: 0, gap: 0 }]));
+const lot = Object.fromEntries(metro.map((k) => [k, { k, n: areas[k].n, lose: 0, win: 0, gap: 0, with: [] }]));
 for (const { a, b } of famous.length ? pairs : []) {
-  const at = [areas[a].at, areas[b].at], [, x, y] = famous.map((k) => { const far = at.map((p) => mins(p, areas[k].at)); return [Math.max(...far), ...far]; }).reduce((p, q) => (q[0] < p[0] ? q : p)), g = x - y;
+  const at = [areas[a].at, areas[b].at], [, x, y, spot] = famous.map((k) => { const far = at.map((p) => mins(p, areas[k].at)); return [Math.max(...far), ...far, k]; }).reduce((p, q) => (q[0] < p[0] ? q : p)), g = x - y;
+  lot[a].with.push({ k: b, spot, far: [x, y], g, url: pairUrl({ a, b }) }); lot[b].with.push({ k: a, spot, far: [y, x], g: -g, url: pairUrl({ a, b }) });
   lot[a].gap += g / (metro.length - 1); lot[b].gap -= g / (metro.length - 1);
   if (Math.abs(g) > 5) { lot[g > 0 ? a : b].lose++; lot[g > 0 ? b : a].win++; }
 }
@@ -358,11 +362,11 @@ page({
   description: '지난번에 더 오래 걸린 친구가 이번엔 덜 걸리게, 지금까지 온 시간을 셈해서 만날 동네를 정해 줘요. AI 여섯 곳이 많이 추천한 밥집과 카페, 걸어 다닐 코스까지 한 장으로 보내세요.',
   h1: `너 나한테<br><em>${owed}</em> 빚졌어`,
   iou: shown.iou,
-  sum: `<p class="sum" id="lotsay">AI 인기 카페로 가면 <b>${far1.n}</b>${josa(far1.n, '은', '는')} ${others}곳 중 ${far1.lose}곳보다 손해예요</p><p class="sum">다시 열면 <b>이 빚</b>과 ${turnedAt.length ? `<a class="tick" href="#turn">이번 주 1위 바뀐 동네 ${turnedAt.length}곳</a>` : '<b>그사이 바뀐 1위 가게</b>'}부터 떠요</p>`,
+  sum: `<p class="sum" id="lotsay"><a class="tick" href="${base}/lot/${far1.k}/">AI 인기 카페로 가면 <b>${far1.n}</b>${josa(far1.n, '은', '는')} ${others}곳 중 ${far1.lose}곳보다 손해예요</a></p><p class="sum">다시 열면 <b>이 빚</b>과 ${turnedAt.length ? `<a class="tick" href="#turn">이번 주 1위 바뀐 동네 ${turnedAt.length}곳</a>` : '<b>그사이 바뀐 1위 가게</b>'}부터 떠요</p>`,
   lead: '누가 더 오래 왔는지 셈해, 다음에 만날 곳을 정해요.',
   out: shown.out,
   was: `<div class="was" role="group" aria-label="지난번에 만난 곳을 바꿔 보기">${lasts.map((x) => `<button type="button" data-was="${x.k}" aria-pressed="${x === shown}">${x.n} <b>${x.to}</b></button>`).join('')}</div>`,
-  data: { starts: demoStarts, last: lastAt, demo: true, lot: lots.map((x) => [x.n, ...areas[x.k].at.map((v) => +v.toFixed(3)), x.lose]), was: Object.fromEntries(lasts.map(({ k, iou, paid, out, last }) => [k, { iou, paid, out, last }])) },
+  data: { starts: demoStarts, last: lastAt, demo: true, lot: lots.map((x) => [x.n, ...areas[x.k].at.map((v) => +v.toFixed(3)), x.lose, x.k]), was: Object.fromEntries(lasts.map(({ k, iou, paid, out, last }) => [k, { iou, paid, out, last }])) },
   extra: `<section class="fact"><div id="lot"><h2>AI 인기 카페로 가면 ${far1.n}${josa(far1.n, '은', '는')}<br>${others}곳 중 ${far1.lose}곳보다 손해</h2>
 <p>AI 5곳 이상이 함께 꼽은 카페는 수도권 ${metro.length}개 동네 중 ${famous.length}곳에만 있어요. 그중 둘에게 가장 가까운 곳에서 만나면, ${far1.n} 사람은 다른 동네 ${others}곳 중 ${far1.lose}곳의 친구보다 더 오래 걸려요. ${near1.n} 사람은 ${near1.lose}곳뿐이에요.</p>
 <table class="cost lot">${lotHead}<tbody>${[...lots.slice(0, 3), ...lots.slice(-2)].map(lotRow).join('')}</tbody></table>
@@ -447,7 +451,7 @@ for (const p of pairs) {
     path: `meet/${p.a}--${p.b}/`,
     title: `${s[0].n} ${s[1].n} 중간 만남 장소: ${pick.name} 밥집과 카페 | SixPick`,
     description: `${s[0].n}${josa(s[0].n, '과', '와')} ${s[1].n}에서 출발하면 ${pick.name}에서 만나요. ${shopText(pick)}. ${weekText(week)} 측정.`,
-    og: ogOf(pick.slug),
+    og: cardOf(`meet/${p.a}--${p.b}`, ogOf(pick.slug), { pair: [areas[p.a].n, areas[p.b].n], to: pick.name, far: pick.far.map(Math.round), shops: firsts(pick).map((s) => [CAT_NAME[s.cat], s.name, bits(s.bits)]) }),
     h1: `${s[0].n}, ${s[1].n}<br>어디서 만나?`,
     lead: '출발지를 역이나 동 이름으로 바꾸면 더 정확해요.',
     out: card(s, pick),
@@ -497,6 +501,31 @@ for (const [path, x] of shopPages) {
   });
 }
 
+// 동네마다 손해 성적표: AI 인기 카페에서 다른 동네 친구와 한 번씩 만나면 누가 더 오래 가는지. 줄마다 그 친구와 공평하게 만날 곳으로 이어진다
+const marks = (x) => `<div class="fate44" role="img" aria-label="${others}번 중 ${x.lose}번은 내가, ${x.win}번은 친구가 더 오래 가요">${'<i class="lose"></i>'.repeat(x.lose)}${'<i></i>'.repeat(others - x.lose - x.win)}${'<i class="theirs"></i>'.repeat(x.win)}</div>`;
+for (const [i, x] of famous.length ? lots.entries() : []) {
+  const near = [...x.with].sort((p, q) => q.g - p.g), worst = near[0], name = `${x.n} 사람은`;
+  const row = (w) => `<tr><th><a href="${w.url}">${areas[w.k].n}</a></th><td>${areas[w.spot].n}</td><td>${Math.round(w.far[0])}분</td><td>${Math.round(w.far[1])}분</td></tr>`;
+  const head = '<thead><tr><td>친구 동네</td><th>만나는 곳</th><th>나</th><th>친구</th></tr></thead>';
+  page({
+    path: `lot/${x.k}/`,
+    og: cardOf(`lot/${x.k}`, ogOf(x.k), { lot: x.n, lose: x.lose, win: x.win, all: others }),
+    title: `${name} ${others}번 중 ${x.lose}번 손해: AI 인기 카페에서 만나면 | SixPick`,
+    description: `${x.n}에서 수도권 ${others}개 동네 친구와 AI 인기 카페에서 한 번씩 만나면 ${x.lose}번은 내가, ${x.win}번은 친구가 더 오래 가요. 친구 동네마다 공평하게 만날 곳도 정해 뒀어요. ${weekText(week)} 측정.`,
+    h1: '', lead: '', out: '', read: true, script: 'lot.js',
+    extra: `<section class="fact"><div class="fate"><h2>${name}<br>${others}번 중 <em>${x.lose}번</em> 손해</h2>
+<p>다른 동네 친구 ${others}명과 AI 인기 카페에서 한 번씩 만날 때, 내가 더 오래 가는 횟수예요. 수도권 ${metro.length}개 동네 중 ${i ? `<b>${i + 1}번째</b>로` : '<b>가장</b>'} 많아요.</p>
+${marks(x)}
+<p class="tell"><b class="lose">내가 더 ${x.lose}</b> <b>비슷 ${others - x.lose - x.win}</b> <b class="theirs">친구가 더 ${x.win}</b></p>
+<button type="button" class="go" id="tell" data-text="${x.n} 사람은 ${others}번 중 ${x.lose}번 손해래. 너희 동네는?">친구에게 보내고 견주기</button><p class="msg" id="msg" role="status"></p>
+<h3>누구를 만날 때 손해일까요</h3><p>${areas[worst.k].n} 친구와 ${areas[worst.spot].n}에서 만나면 ${minText(worst.g)} 더 가요. 동네를 누르면 둘에게 공평한 곳이 나와요.</p>
+<table class="cost lot fates">${head}<tbody>${near.slice(0, 5).map(row).join('')}</tbody></table>
+<details class="each"><summary>친구 동네 ${others}곳 모두 보기</summary><table class="cost lot fates">${head}<tbody>${near.slice(5).map(row).join('')}</tbody></table></details>
+<h3>다른 동네는요?</h3><p class="towns">${[...lots].sort((p, q) => p.n.localeCompare(q.n, 'ko')).map((y) => (y === x ? `<b>${y.n}</b>` : `<a class="six" href="${base}/lot/${y.k}/">${y.n}</a>`)).join(' ')}</p>
+<p class="week">AI 5곳 이상이 함께 꼽은 카페가 있는 ${famous.map((k) => `<a href="${proof('k', k)}" target="_blank" rel="noopener">${areas[k].n}</a>`).join(', ')} 가운데 둘에게 가장 가까운 곳에서 만난다고 쳤어요. 5분 넘게 차이 날 때만 세요. GenRank.com ${weekText(week)} 측정, 시간은 전철 시간표로 어림했어요.</p></div></section>`,
+  });
+}
+
 // 모든 짝
 page({
   path: 'list/',
@@ -524,7 +553,8 @@ fs.copyFileSync('data/rail.json', 'dist/data/rail.json');
 fs.writeFileSync('dist/rail.js', text('src/rail.mjs'));
 fs.writeFileSync('dist/meet.js', text('src/meet.mjs').replace("'./rail.mjs'", `'./rail.js?v=${v}'`));
 const linked = (f) => text(f).replace("'./card.mjs'", `'./card.js?v=${v}'`).replace("'./meet.mjs'", `'./meet.js?v=${v}'`).replace("'./rail.mjs'", `'./rail.js?v=${v}'`).replace('data/${file}`', `data/\${file}?v=${v}\``);
-for (const f of ['card.mjs', 'year.js']) fs.writeFileSync(`dist/${f.split('.')[0]}.js`, linked(`src/${f}`));
+if (ownCards) fs.writeFileSync('dist/data/cards.json', JSON.stringify(cards));
+for (const f of ['card.mjs', 'year.js', 'lot.js']) fs.writeFileSync(`dist/${f.split('.')[0]}.js`, linked(`src/${f}`));
 fs.writeFileSync('dist/app.js', linked('src/app.js'));
 fs.cpSync('public', 'dist', { recursive: true });
 // 옛 주소로 온 사람은 첫 화면으로 보낸다
@@ -545,7 +575,7 @@ console.log(`열 번 만나면: ${ways.map((w) => `${w.n} 빚 ${w.owe.toFixed(1)
 // 화면과 README에 적은 숫자를 어디서 어떻게 셌는지. 새 측정이 나오면 같이 바뀐다
 const aiSum = splitOrder.map((k) => `| [${firstOf[k].place}](${proof('k', k)}) | ${[0, 1, 2, 3, 4, 5].map((i) => firstOf[k].shops.find(([ai]) => ai === i)?.[1].replaceAll('|', '/') ?? '').join(' | ')} |`);
 // 페이지마다 주소, 제목, 설명, 공유 그림이 정말 다른지 저장소에서도 볼 수 있게 적어 둔다
-const kinds = [['첫 화면과 모음', /^(first|list|year|six)?\/?$/], ['두 동네', /^meet\//], ['동네와 업종', /^q\//], ['가게', /^shop\//]].map(([n, re]) => [n, made.filter((p) => re.test(p.path))]);
+const kinds = [['첫 화면과 모음', /^(first|list|year|six)?\/?$/], ['두 동네', /^meet\//], ['동네마다 손해', /^lot\//], ['동네와 업종', /^q\//], ['가게', /^shop\//]].map(([n, re]) => [n, made.filter((p) => re.test(p.path))]);
 const sampleAt = made.find((p) => p.path === 'q/places-cafes--seoul-gwangjin/') ?? kinds[2][1][0], sampleHtml = fs.readFileSync(`dist/${decodeURI(sampleAt.path)}index.html`, 'utf8');
 fs.writeFileSync('docs/pages.md', `# 따로 열리는 페이지 ${made.length}개
 

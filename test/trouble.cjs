@@ -192,9 +192,9 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
       const x = await open({ todo: false, url: '/year/' }); await x.route('**/data/meet.json*', (r) => r.abort()); await x.click('[data-spot=seoul-gangnam]'); await x.waitForFunction(() => /인터넷/.test(document.querySelector('#msg').textContent)); ok('연말정산에서 자료를 못 받음', true, await x.textContent('#msg'));
     },
     ...[320, 390, 768, 1280].map((width) => async () => {
-      for (const url of ['/', '/?p=분당~127.11~37.38&p=도봉~127.04~37.66', '/six/', '/meet/gg-bundang--gg-ilsan/', '/q/places-cafes--jinju/', '/list/', '/first/', '/year/']) {
+      for (const url of ['/', '/?p=분당~127.11~37.38&p=도봉~127.04~37.66', '/six/', '/meet/gg-bundang--gg-ilsan/', '/q/places-cafes--jinju/', '/list/', '/first/', '/year/', '/lot/incheon-songdo/']) {
         const p = await open({ map: 'fake', url, todo: false, viewport: { width, height: 800 } });
-        if (!/\/(q|six|list|first|year)\//.test(url)) await p.waitForSelector('.pin.start');
+        if (!/\/(q|six|list|first|year|lot)\//.test(url)) await p.waitForSelector('.pin.start');
         if (width === 390 && url === '/') { const top = await p.evaluate(() => Math.round(document.querySelector('#out').getBoundingClientRect().top + scrollY)); ok('휴대폰 첫 화면(844px)에서 약속이 보이기 시작', top < 690, `${top}px`); const even = await p.evaluate(() => Math.round(document.querySelector('.tally ul').getBoundingClientRect().bottom + scrollY)); ok('휴대폰 첫 화면(844px)에서 두 사람의 거리 막대까지 보임', even < 844, `${even}px`); }
         if (!/\/(six|list)\//.test(url)) for (const f of ['todo', 'when']) if (await p.isVisible('#tune')) await p.click(`[data-fold=${f}]`);
         const m = await p.evaluate(() => {
@@ -231,7 +231,7 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
     order('/', [['차용증 제목 "너 나한테 32분 빚졌어"', '.iou h1'], ['빚진 시간만 붉게', '.iou h1 em'], ['무엇을 하는 곳인지 한 문장', '.lead'], ['나, 친구, 지난번 만난 곳 칸', '#f'], ['빚 갚을 약속 잡기 단추', '#go'], ['예시 약속의 동네 이름', '.win h2'], ['두 사람의 시간 막대', '.tally ul']]),
     order('/?p=분당~127.11~37.38&p=도봉~127.04~37.66', [['접힌 입력 한 줄(고치기)', '#trip'], ['만날 동네', '.win h2'], ['두 사람의 시간 막대', '.tally ul'], ['누가 몇 분 빚졌는지', '.even'], ['갚는 방법 두 가지', '.payby'], ['첫 가게 이름', '.win h3']]),
   ]);
-  const NAME = { '/': '첫 화면', '/six/': '여섯 AI가 모두 꼽은 가게', '/meet/gg-bundang--gg-ilsan/': '두 동네 약속', '/q/places-cafes--jinju/': '동네 카페 약속', '/list/': '모든 목록', '/first/': 'AI마다 첫 카페', '/year/': '시간 연말정산' };
+  const NAME = { '/': '첫 화면', '/six/': '여섯 AI가 모두 꼽은 가게', '/meet/gg-bundang--gg-ilsan/': '두 동네 약속', '/q/places-cafes--jinju/': '동네 카페 약속', '/list/': '모든 목록', '/first/': 'AI마다 첫 카페', '/year/': '시간 연말정산', '/lot/incheon-songdo/': '우리 동네 손해' };
   sizes.sort((x, y) => x[0].localeCompare(y[0]) || x[1] - y[1]);
   if (!fail) require('fs').writeFileSync('docs/screens.md', `# 화면을 브라우저로 잰 값\n\n\`node test/trouble.cjs\`가 실제 크로미움에서 화면을 열어 재고, 모두 통과했을 때만 이 파일을 씁니다. 손으로 고치지 않습니다.\n\n| 화면 | 폭 | 가로 넘침 | 겹친 덩어리 | 가장 낮은 누르는 곳 | 가장 작은 글씨 |\n|---|---|---|---|---|---|\n${sizes.map(([u, w, ...m]) => `| ${NAME[u] ?? '정해진 약속'} | ${w}px | ${m[0]}px | ${m[1]} | ${m[2]}px | ${m[3]}px |`).join('\n')}\n\n## 폭 390 첫 화면: 한 화면(844px)에 드는 것\n\n${HEAD}${homeOrder}\n\n## 폭 390 약속 화면: 읽는 순서\n\n\"친구에게 보내기\"는 순서와 상관없이 늘 화면 맨 아래에 붙어 있습니다.\n\n${HEAD}${metOrder}\n`);
   await browser.close(); server.close();

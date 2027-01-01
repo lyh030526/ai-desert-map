@@ -100,8 +100,8 @@ function live() {
 function lotOf() {
   const at = people[0].at ?? (people[0].n && peek[0]?.q === people[0].n ? peek[0].at : null), box = $('#lotsay');
   if (!box) return;
-  const all = demoPage.lot, [n, x, y, lose] = at ? all.reduce((a, b) => (km(at, [b[1], b[2]]) < km(at, [a[1], a[2]]) ? b : a)) : all[0], far = at && km(at, [x, y]) > 12;
-  box.innerHTML = far ? `우리 동네는 아직 수도권 ${all.length}곳에 없어요` : `AI 인기 카페로 가면 <b>${esc(n)}</b>${josa(n, '은', '는')} ${all.length - 1}곳 중 ${lose}곳보다 손해예요`;
+  const all = demoPage.lot, [n, x, y, lose, slug] = at ? all.reduce((a, b) => (km(at, [b[1], b[2]]) < km(at, [a[1], a[2]]) ? b : a)) : all[0], far = at && km(at, [x, y]) > 12;
+  box.innerHTML = far ? `우리 동네는 아직 수도권 ${all.length}곳에 없어요` : `<a class="tick" href="${base}/lot/${slug}/">AI 인기 카페로 가면 <b>${esc(n)}</b>${josa(n, '은', '는')} ${all.length - 1}곳 중 ${lose}곳보다 손해예요</a>`;
 }
 /** 지난번에 만난 곳까지 적었으면 보내지 않아도 장부에 남긴다. 다음에 열면 그 빚부터 보인다 */
 function jot(who, back) {
