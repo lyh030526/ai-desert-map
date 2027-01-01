@@ -499,3 +499,10 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .fatecard em { font-style: normal; color: var(--seal); }
 .fatecard .fate44 { grid-template-columns: repeat(22, minmax(0, 1fr)); gap: 3px; max-width: none; margin: 7px 0 0; }
 .fatecard .fate44 i { border-width: 1.5px; border-radius: 3px; }
+.iou .call { font-size: 19px; line-height: 1.35; }
+.iou .call b { font: 400 22px/1.2 var(--big); }
+@media (max-width: 899px) {
+  .bh { padding: 3px 16px; }
+  .fatecard a { padding: 6px 14px 9px; }
+  #out .win { padding-top: 3px; }
+}

@@ -1,5 +1,5 @@
 // 화면 조작: 출발지 고르기, 카카오 지도, 친구에게 보내기, 달력, 지난 약속
-import { fate, past4, dayText, ITEMS, FOODS, USUAL, item, aiShops, ahead, repay, promised, field, debt, choose, note, km, minText, EVEN, NONE, gapText, votes, proof, CAT_NAME, pin, esc, josa, apart, news, trend, seal, treat, till, worth } from './meet.mjs';
+import { call, fate, past4, dayText, ITEMS, FOODS, USUAL, item, aiShops, ahead, repay, promised, field, debt, choose, note, km, minText, EVEN, NONE, gapText, votes, proof, CAT_NAME, pin, esc, josa, apart, news, trend, seal, treat, till, worth } from './meet.mjs';
 import { rails, mins } from './rail.mjs';
 import { picture, send } from './card.mjs';
 
@@ -84,6 +84,7 @@ async function suggest(text) {
 let typing = 0;
 // ---- 첫 화면의 채우는 차용증: 한 칸만 바꿔도 빚이 그 자리에서 바뀐다. 비운 칸은 예시로 셈한다 ----
 const peek = {}; // 적는 동안 가장 그럴듯한 곳 {칸: {n, at}}
+let towns = null; // 동네 자료가 오면 차용증이 갚을 동네까지 부른다
 let trial = false; // 빈칸 그대로 눌러 예시로 해 보는 중
 const living = () => demoPage.demo && !asked && !books.length && people.length === 2;
 function live() {
@@ -93,8 +94,10 @@ function live() {
   const mineAt = [0, 1, 'L'].map(spot), box = $('.iou');
   if (!mineAt.some(Boolean)) { if (box.dataset.live) { delete box.dataset.live; box.innerHTML = was.iou; } return; }
   const [x, y] = [0, 1].map((i) => mineAt[i] ?? demoPage.starts[i]), at = mineAt[2] ?? was.last, far = at && [x, y].map((s) => mins(s.at, at.at)), gap = at ? Math.abs(Math.round(far[0]) - Math.round(far[1])) : 0, none = gap < NONE, all = mineAt.every(Boolean);
+  const to = towns && choose(towns, [x.at, y.at], course, far);
+  if (!towns) load().then((d) => { towns = d.areas; live(); }).catch(() => {});
   box.dataset.live = '1';
-  box.innerHTML = `<p class="no">${all ? '우리 시간 차용증' : '남은 빈칸은 예시예요'}</p><h1>${none ? '아직 서로<br>빚이 없어' : `${far[0] > far[1] ? '너 나한테' : '내가 너한테'}<br><em>${minText(gap)}</em> 빚졌어`}</h1><p class="owes">${at ? `${esc(at.n)}까지 ${esc(x.n)} ${Math.round(far[0])}분, ${esc(y.n)} ${Math.round(far[1])}분.` : '지난번에 만난 곳을 적으면 빚이 나와요.'}</p>${none ? '' : seal(false)}`;
+  box.innerHTML = `<p class="no">${all ? '우리 시간 차용증' : '남은 빈칸은 예시예요'}</p><h1>${none ? '아직 서로<br>빚이 없어' : `${far[0] > far[1] ? '너 나한테' : '내가 너한테'}<br><em>${minText(gap)}</em> 빚졌어`}</h1><p class="owes">${at ? `${esc(at.n)}까지 ${esc(x.n)} ${Math.round(far[0])}분, ${esc(y.n)} ${Math.round(far[1])}분.` : '지난번에 만난 곳을 적으면 빚이 나와요.'}</p>${to ? call(to, far, none) : '<p class="call">갚을 동네를 찾는 중</p>'}${none ? '' : seal(false)}`;
 }
 /** 내 출발지를 적으면, 우리 동네가 친구들보다 더 오래 가는 동네인지 알려 준다 */
 function lotOf() {

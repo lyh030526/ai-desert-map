@@ -2,7 +2,7 @@
 //   SITE_URL=https://lyh030526.github.io/sixpick node scripts/build.mjs
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
-import { fate, AI as AI_NAME, CAT, CAT_NAME, NAMED, USUAL, ahead, apart, news, trend, repay, field, seal, choose, inside, note, km, votes as bits, proof, pin, esc, josa, minText, EVEN, weekText, worth } from '../src/meet.mjs';
+import { call, fate, AI as AI_NAME, CAT, CAT_NAME, NAMED, USUAL, ahead, apart, news, trend, repay, field, seal, choose, inside, note, km, votes as bits, proof, pin, esc, josa, minText, EVEN, weekText, worth } from '../src/meet.mjs';
 import { rails, mins } from '../src/rail.mjs';
 
 const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -341,8 +341,8 @@ const lasts = [null, 'seoul-yeongdeungpo', 'seoul-seongdong', 'seoul-mapo'].map(
   const spent = (l) => `나 ${Math.round(l[0])}분, 친구 ${Math.round(l[1])}분.`;
   return {
     k: k ?? '', n: k ? `${areas[k].n}${josa(areas[k].n, '이었', '였')}다면` : '처음이면', to: to.name,
-    iou: k ? `<p class="no">예시: 빈칸을 바꿔 보세요</p><h1>${far[0] >= far[1] ? '너 나한테' : '내가 너한테'}<br><em>${minText(gap)}</em> 빚졌어</h1><p class="owes">${last.n}까지 나 ${Math.round(far[0])}분, 너 ${Math.round(far[1])}분 걸렸어.</p>${press(false)}` : `<p class="no">시간 장부 예시: 처음 만나는 날</p><h1>아직 서로<br>빚이 없어</h1><p class="owes">이번 ${to.name}까지 ${spent(to.far)}</p>`,
-    paid: k ? `<p class="no">시간 완납증 예시: 두 번 합치면 비슷</p><h1>${done ? '지금 서로<br>빚이 없어' : `빚이 ${minText(left)}<br>남았어`}</h1><p class="owes">이번에 ${to.name}, 더하면 ${Math.round(sum[0])}분과 ${Math.round(sum[1])}분.</p>${press(true)}` : '',
+    iou: k ? `<p class="no">예시: 빈칸을 바꿔 보세요</p><h1>${far[0] >= far[1] ? '너 나한테' : '내가 너한테'}<br><em>${minText(gap)}</em> 빚졌어</h1><p class="owes">${last.n}까지 나 ${Math.round(far[0])}분, 너 ${Math.round(far[1])}분 걸렸어.</p>${call(to, far)}${press(false)}` : `<p class="no">시간 장부 예시: 처음 만나는 날</p><h1>아직 서로<br>빚이 없어</h1><p class="owes">이번 ${to.name}까지 ${spent(to.far)}</p>${call(to)}`,
+    paid: k ? `<p class="no">시간 완납증 예시: 두 번 합치면 비슷</p><h1>${done ? '지금 서로<br>빚이 없어' : `빚이 ${minText(left)}<br>남았어`}</h1><p class="owes">이번에 ${to.name}, 더하면 ${Math.round(sum[0])}분과 ${Math.round(sum[1])}분.</p><p class="call">${done ? '다음엔 다시 가운데부터' : '남은 빚은 다음에 이어서'}</p>${press(true)}` : '',
     out: `${card(demoStarts, to, k ? { head: `예시: 노원역과 부천역의 ${minText(gap)} 빚 갚기`, last, act: goTo(q) } : { head: '예시: 처음 만나는 노원역과 부천역', act: goTo(q) })}${k ? `<div class="try" id="try"><div class="kept"><p><b>보낸 약속은 시간 장부에 쌓여요</b></p><ol><li><b>1</b><span>${last.n}</span><em>${demoStarts[far[0] >= far[1] ? 1 : 0].n} 빚 ${minText(gap)}</em></li><li><b>2</b><span>${to.name}</span><i>${done ? '다 갚음' : `남은 빚 ${minText(left)}`}</i></li></ol><p>다시 열면 지금 빚과 그사이 바뀐 가게부터 떠요.</p></div>${news(areas, { slug: to.slug, shops: firsts(to).map((s) => s.name) }, choose(areas, at, USUAL, to.far.map((d, i) => d + far[i])), week)}</div>` : ''}`,
     last: last && { n: last.n, at: last.at },
   };
