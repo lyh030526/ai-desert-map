@@ -1,5 +1,5 @@
 // 화면 조작: 출발지 고르기, 카카오 지도, 친구에게 보내기, 달력, 지난 약속
-import { past4, dayText, ITEMS, FOODS, USUAL, item, aiShops, ahead, repay, promised, field, debt, choose, note, km, minText, EVEN, NONE, gapText, votes, proof, CAT_NAME, pin, esc, josa, apart, solo, news, trend, seal, treat, till, worth } from './meet.mjs';
+import { past4, dayText, ITEMS, FOODS, USUAL, item, aiShops, ahead, repay, promised, field, debt, choose, note, km, minText, EVEN, NONE, gapText, votes, proof, CAT_NAME, pin, esc, josa, apart, news, trend, seal, treat, till, worth } from './meet.mjs';
 import { rails, mins } from './rail.mjs';
 import { picture, send } from './card.mjs';
 
@@ -44,12 +44,14 @@ let openL = false; // 지난번 칸은 부르면 편다
 let last = null, noLast = false; // 지난번: {n, at} 또는 지금까지 합친 시간 {n, far, sum}
 const spotOf = (i) => (i === 'L' ? last : people[i]);
 function rows() {
-  $('#people').innerHTML = people.map((p, i) => field(i, `${label(i)} 출발지`, p.n, i === mine() ? '예: 노원역' : '예: 부천역',
+  $('#people').innerHTML = people.map((p, i) => field(i, `<i>${label(i)} 출발지</i><u aria-hidden="true">${i === mine() ? '나' : '친구'}</u>`, p.n, i === mine() ? '예: 노원역' : '예: 부천역',
     i === mine() ? '<button type="button" class="side" data-here>내 위치</button>' : i > 1 ? `<button type="button" class="side" data-drop="${i}">빼기</button>` : asked ? '' : '<button type="button" class="side" id="invite" aria-label="친구에게 출발지 물어보기">물어보기</button>')).join('');
   lastRow();
 }
 function lastRow() {
-  $('#last').classList.toggle('shut', !openL && !last && !earlier.length);
+  const trio = people.length === 2 && !earlier.length && !last?.at; // 둘이면 나, 친구, 지난번을 한 줄에
+  $('#f').classList.toggle('trio', trio);
+  $('#last').classList.toggle('shut', !trio && !openL && !last && !earlier.length);
   $('#last').innerHTML = '<button type="button" class="add-last" data-last>+ 지난번에 만난 곳</button>' + field('L', `지난번에 만난 곳 <span>${earlier.length ? `그전에 ${earlier.map((e) => esc(e.n)).join(', ')}` : '처음이면 비워 두세요'}</span>`, last?.n ?? '', '예: 영등포',
     last?.at && earlier.length < 9 ? '<button type="button" class="side" data-before>+ 한 번 더</button>' : earlier.length ? '<button type="button" class="side" data-clear>지우기</button>' : '');
 }
@@ -302,7 +304,7 @@ function draw() {
   const { pick, stops, area, week } = now;
   for (const s of stops) s.run = trend(now.areas, s);
   fold(false);
-  $('#out').innerHTML = `${note({ starts: now.people, pick, stops, when: now.quiet === 'demo' ? '' : when(), head: now.quiet === 'demo' ? $('#out .bh').textContent : '', week, area: area.n, last: now.back, plan: now.plan, then: now.then, cup, act: now.quiet === 'demo' ? $('#out .goto')?.outerHTML ?? '' : '', split: solo(now.areas, stops) + (cup && owing() ? '' : apart(now.areas, stops, now.people, pick, now.back)) })}${now.quiet === 'demo' ? $('#try')?.outerHTML ?? '' : `<div class="sendbar"><p class="done" id="done" role="status"></p><button type="button" class="main" data-act="send">친구에게 보내기</button></div><div class="acts"><button type="button" data-act="pic">${cup && owing() ? '시간 완납증' : '시간 차용증'}</button><button type="button" data-act="cal">달력에 넣기</button>${turns() > 1 ? '<button type="button" data-act="next">다른 가게로</button>' : ''}</div><div class="snap" id="snap"></div>`}`;
+  $('#out').innerHTML = `${note({ starts: now.people, pick, stops, when: now.quiet === 'demo' ? '' : when(), head: now.quiet === 'demo' ? $('#out .bh').textContent : '', week, area: area.n, last: now.back, plan: now.plan, then: now.then, cup, act: now.quiet === 'demo' ? $('#out .goto')?.outerHTML ?? '' : '', split: (cup && owing() ? '' : apart(now.areas, stops, now.people, pick, now.back)) })}${now.quiet === 'demo' ? $('#try')?.outerHTML ?? '' : `<div class="sendbar"><p class="done" id="done" role="status"></p><button type="button" class="main" data-act="send">친구에게 보내기</button></div><div class="acts"><button type="button" data-act="pic">${cup && owing() ? '시간 완납증' : '시간 차용증'}</button><button type="button" data-act="cal">달력에 넣기</button>${turns() > 1 ? '<button type="button" data-act="next">다른 가게로</button>' : ''}</div><div class="snap" id="snap"></div>`}`;
   if (now.quiet !== 'demo' && !now.back && now.people.length > 1) $('#out .win').insertAdjacentHTML('afterend', prior());
   const from = stops.filter((s) => s.bits && s.slug); // 맨 아래 출처도 지금 보이는 가게의 질문으로
   if (from.length) $('#srcs').innerHTML = ` (${from.map((s) => `<a href="${proof(s.cat, s.slug)}" target="_blank" rel="noopener">${esc(now.areas[s.slug].n)} ${CAT_NAME[s.cat]}</a>`).join(', ')})`;

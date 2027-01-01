@@ -168,7 +168,7 @@ test('이번 주 처음 나온 이름: 원본 4주 답에서 다시 센 GPT 비�
     }
   }
   const pct = Math.round((fresh / all) * 100);
-  assert.ok(fs.readFileSync('dist/index.html', 'utf8').includes(`${pct}%는 새 이름`), `${pct}`);
+  assert.ok(fs.readFileSync('dist/first/index.html', 'utf8').includes(`${pct}%는 새 이름`), `${pct}`);
 });
 
 test('지난주 1위 카페가 바뀐 동네: 원본 주별 기록에서 다시 세어 화면의 수와 표가 맞다', () => {

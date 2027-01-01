@@ -41,13 +41,13 @@
 
 | 위에서부터 | 시작 | 높이 | 글꼴 | 글씨 색 |
 |---|---|---|---|---|
-| 차용증 제목 "너 나한테 32분 빚졌어" | 103px | 99px | Black Han Sans 45px | #16181d |
-| 빚진 시간만 붉게 | 154px | 44px | Black Han Sans 45px | #d3261c |
-| 무엇을 하는 곳인지 한 문장 | 308px | 50px | Noto Sans KR 16px | #16181d |
-| 내 출발지, 친구 출발지 칸 | 368px | 90px | Noto Sans KR 16px | #16181d |
-| 만날 곳 정하기 단추 | 494px | 58px | Noto Sans KR 19px | #ffffff |
-| 예시 약속의 동네 이름 | 621px | 41px | Black Han Sans 35px | #16181d |
-| 두 사람의 시간 막대 | 676px | 157px | Noto Sans KR 16px | #16181d |
+| 차용증 제목 "너 나한테 32분 빚졌어" | 101px | 99px | Black Han Sans 45px | #16181d |
+| 빚진 시간만 붉게 | 153px | 44px | Black Han Sans 45px | #d3261c |
+| 무엇을 하는 곳인지 한 문장 | 329px | 50px | Noto Sans KR 16px | #16181d |
+| 나, 친구, 지난번 만난 곳 칸 | 389px | 148px | Noto Sans KR 16px | #16181d |
+| 누가 빚졌는지 셈하기 단추 | 479px | 58px | Noto Sans KR 19px | #ffffff |
+| 예시 약속의 동네 이름 | 607px | 41px | Black Han Sans 35px | #16181d |
+| 두 사람의 시간 막대 | 661px | 157px | Noto Sans KR 16px | #16181d |
 
 ## 폭 390 약속 화면: 읽는 순서
 
@@ -55,8 +55,8 @@
 
 | 위에서부터 | 시작 | 높이 | 글꼴 | 글씨 색 |
 |---|---|---|---|---|
-| 접힌 입력 한 줄(고치기) | 64px | 46px | Noto Sans KR 16px | #16181d |
-| 만날 동네 | 227px | 41px | Black Han Sans 35px | #16181d |
-| 두 사람의 시간 막대 | 282px | 157px | Noto Sans KR 16px | #16181d |
-| 누가 몇 분 빚졌는지 | 454px | 30px | Black Han Sans 24px | #16181d |
-| 갚는 방법 두 가지 | 527px | 66px | Noto Sans KR 16px | #16181d |
+| 접힌 입력 한 줄(고치기) | 62px | 46px | Noto Sans KR 16px | #16181d |
+| 만날 동네 | 225px | 41px | Black Han Sans 35px | #16181d |
+| 두 사람의 시간 막대 | 280px | 157px | Noto Sans KR 16px | #16181d |
+| 누가 몇 분 빚졌는지 | 453px | 30px | Black Han Sans 24px | #16181d |
+| 갚는 방법 두 가지 | 526px | 66px | Noto Sans KR 16px | #16181d |

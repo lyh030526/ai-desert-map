@@ -315,14 +315,6 @@ export function news(areas, met, next, week) {
   if (top) line.push(`<li><span>이번에 갈 곳</span><p><b>${esc(next.name)}</b> ${a.v ? `1위 카페가 ${esc(a.v.old[0])}에서 ${esc(a.v.now[0])}${josa(a.v.now[0], '으로', '로')} 바뀌었어요.` : `1위 카페는 ${esc(top[0])}, AI ${votes(top[1])}곳이 추천해요.`}</p>${link(next.slug, 'k')}</li>`);
   return line.length ? `<div class="news"><p><b>이번 주 소식</b> ${weekText(week)} 측정</p><ul>${line.join('')}</ul></div>` : '';
 }
-/** AI 한 곳에만 물었다면: 그 AI가 맨 처음 부른 집이 앞선 3주엔 부른 적 없는 이름이면 알린다. area.u = { 업종: [[AI, 이름]] } */
-export function solo(areas, stops) {
-  for (const s of [...stops].sort((a, b) => (b.cat === 'k') - (a.cat === 'k'))) {
-    const hit = s.bits && areas[s.slug]?.u?.[s.cat]?.find(([, name]) => !name.includes(s.name) && !s.name.includes(name));
-    if (hit) return `<div class="solo"><p><b>${AI[hit[0]]}에게만 물었다면</b></p><p>${esc(areas[s.slug].n)} ${CAT_NAME[s.cat]}${josa(CAT_NAME[s.cat], '은', '는')} ${esc(hit[1])}. ${AI[hit[0]]}${josa(AI[hit[0]], '이', '가')} 앞선 3주엔 부른 적 없는 이름이에요. ${esc(s.name)}${josa(s.name, '은', '는')} AI ${votes(s.bits)}곳이 함께 꼽았어요.</p><p class="src"><a href="${proof(s.cat, s.slug)}" target="_blank" rel="noopener">${esc(areas[s.slug].n)} ${CAT_NAME[s.cat]} GenRank.com 근거</a></p></div>`;
-  }
-  return '';
-}
 /** 이 동네에서 각자 AI에게 물었다면: 여섯 AI의 첫 가게가 몇 집으로 갈리는지. area.f = { 업종: [서로 다른 첫 가게, 답한 AI] } */
 export function apart(areas, stops, starts = [], pick = null, last = null) {
   const cafe = stops.find((x) => x.cat === 'k' && x.bits);
@@ -350,7 +342,7 @@ export function note({ starts, pick, stops, when = '', week, head = '', why = ''
     const label = s.label ?? CAT_NAME[s.cat], link = s.url ?? mapSearch(area, s.name);
     return `${i ? `<li class="gap"${gap == null ? ' hidden' : ''}>${gap == null ? '' : gapText(gap)}</li>` : ''}<li class="stop"><i>${pin(s.bits ?? 0, stops.length > 1 ? i + 1 : '')}</i><div>
 <p class="what">${when ? `<time>${clock(when, at)}</time> ` : ''}${esc(label)}</p><h3>${esc(s.name)}</h3>${s.bits ? `<details class="by"><summary>AI ${votes(s.bits)}곳이 추천${s.steady > 0 ? `, ${s.steady}곳은 4주 내내` : s.steady < 0 ? ', 이번 주 처음 나온 이름' : votes(s.bits) <= 2 ? ', 의견이 갈려요' : ''}</summary><p>${AI.map((x, k) => ((s.bits >> k) & 1 ? `<span class="ai"><i style="background:${COLOR[k]}"></i>${x}</span>` : '')).filter(Boolean).join(' ')}</p></details>${weeks10(s.run)}` : `<p class="by">${s.at ? '가까운 곳을 카카오맵에서 찾았어요. AI 추천은 아니에요.' : `${esc(area)}에서 알맞은 곳을 찾지 못했어요. 지도에서 직접 골라 주세요.`}</p>`}${s.addr ? `<p class="addr">${esc(s.addr)}</p>` : ''}
-<p class="links"><a href="${esc(link)}" target="_blank" rel="noopener">${s.url ? '평점·리뷰 보기' : '카카오맵에서 찾기'}</a>${s.bits ? `<a href="${proof(s.cat, s.slug)}" target="_blank" rel="noopener">GenRank.com 근거</a>` : ''}</p></div></li>`;
+<p class="links"><a href="${esc(link)}" target="_blank" rel="noopener">${s.url ? '평점·리뷰 보기' : '카카오맵'}</a>${s.bits ? `<a href="${proof(s.cat, s.slug)}" target="_blank" rel="noopener">GenRank.com 근거</a>` : ''}</p></div></li>`;
   }).join('');
   return `<p class="bh">${head || (when ? `${dayText(when)} 약속` : '약속 쪽지')}</p>
 <div class="win"><h2>${esc(pick.name)}에서 만나요</h2>${last ? tally(starts, pick, last, till(stops), cup, plan) : opening(starts, pick, then, till(stops), cup)}${act}${why || pick.kept ? `<p class="why">${why || '지난 약속 때 말한 다음 동네예요.'}</p>${rough}` : pick.moved || starts.length > 1 ? `<details class="because"${!last && Math.max(...pick.far) > LEAN * Math.max(...starts.flatMap((a) => starts.map((b) => mins(a.at, b.at)))) ? ' open' : ''}><summary>왜 ${esc(pick.name)}${josa(pick.name, '이에요', '예요')}?</summary>${reason(pick, starts, last)}${rough}</details>` : `${reason(pick, starts, last)}${rough}`}</div>
