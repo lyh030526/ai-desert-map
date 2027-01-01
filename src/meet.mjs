@@ -252,6 +252,8 @@ export const call = (to, far, none) => {
   const me = far && far[0] < far[1], more = far && !none && (me ? to.far[0] > to.far[1] : to.far[1] > to.far[0]), n = `<b>${esc(to.name)}</b>`;
   return `<p class="call">이번엔 ${!more ? `${n}에서 만나자` : me ? `내가 ${n}까지 갈게` : `네가 ${n}까지 와`}</p>`;
 };
+/** 첫 화면의 이번 주 소식: 그 동네 1위 카페가 지난주와 달라졌는지 이름으로 보여 준다 */
+export const weekly = (n, old, now, url) => `<a href="${url}"><span>이번 주 1위 카페. 다시 열면 내 빚과 함께 떠요</span><b>${esc(n)} ${old ? `${esc(old)} → ${esc(now)}` : `1위는 그대로 ${esc(now)}`}</b></a>`;
 /** 첫 화면의 손해 카드: 친구 한 명이 한 칸. 누르면 그 동네의 손해 쪽으로 간다 */
 export const fate = (n, all, lose, win, url) => `<a href="${url}"><span>AI 인기 카페로 가면</span><b>${esc(n)} 사람은 ${all}번 중 <em>${lose}번</em> 손해</b><span class="fate44" role="img" aria-label="${lose}번은 내가, ${win}번은 친구가 더 오래 가요">${'<i class="lose"></i>'.repeat(lose)}${'<i></i>'.repeat(all - lose - win)}${'<i class="theirs"></i>'.repeat(win)}</span></a>`;
 export const WAGE = 10700; // 2027년 최저임금 시간급(고용노동부 고시). 빚진 시간을 돈으로 어림할 때 쓴다

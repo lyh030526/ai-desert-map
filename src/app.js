@@ -1,5 +1,5 @@
 // 화면 조작: 출발지 고르기, 카카오 지도, 친구에게 보내기, 달력, 지난 약속
-import { call, fate, past4, dayText, ITEMS, FOODS, USUAL, item, aiShops, ahead, repay, promised, field, debt, choose, note, km, minText, EVEN, NONE, gapText, votes, proof, CAT_NAME, pin, esc, josa, apart, news, trend, seal, treat, till, worth } from './meet.mjs';
+import { call, fate, weekly, past4, dayText, ITEMS, FOODS, USUAL, item, aiShops, ahead, repay, promised, field, debt, choose, note, km, minText, EVEN, NONE, gapText, votes, proof, CAT_NAME, pin, esc, josa, apart, news, trend, seal, treat, till, worth } from './meet.mjs';
 import { rails, mins } from './rail.mjs';
 import { picture, send } from './card.mjs';
 
@@ -103,7 +103,8 @@ function live() {
 function lotOf() {
   const at = people[0].at ?? (people[0].n && peek[0]?.q === people[0].n ? peek[0].at : null), box = $('#lotsay');
   if (!box) return;
-  const all = demoPage.lot, [n, x, y, lose, slug, win] = at ? all.reduce((a, b) => (km(at, [b[1], b[2]]) < km(at, [a[1], a[2]]) ? b : a)) : all[0], far = at && km(at, [x, y]) > 12;
+  const all = demoPage.lot, [n, x, y, lose, slug, win, old, now] = at ? all.reduce((a, b) => (km(at, [b[1], b[2]]) < km(at, [a[1], a[2]]) ? b : a)) : all[0], far = at && km(at, [x, y]) > 12;
+  $('#weeksay').innerHTML = weekly(...(at && !far ? [n, old, now] : demoPage.star), `${base}/week/`);
   box.innerHTML = far ? `우리 동네는 아직 수도권 ${all.length}곳에 없어요` : fate(n, all.length - 1, lose, win, `${base}/lot/${slug}/`);
 }
 /** 지난번에 만난 곳까지 적었으면 보내지 않아도 장부에 남긴다. 다음에 열면 그 빚부터 보인다 */

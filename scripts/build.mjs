@@ -2,7 +2,7 @@
 //   SITE_URL=https://lyh030526.github.io/sixpick node scripts/build.mjs
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
-import { call, fate, AI as AI_NAME, CAT, CAT_NAME, NAMED, USUAL, ahead, apart, news, trend, repay, field, seal, choose, inside, note, km, votes as bits, proof, pin, esc, josa, minText, EVEN, weekText, worth } from '../src/meet.mjs';
+import { call, fate, weekly, AI as AI_NAME, CAT, CAT_NAME, NAMED, USUAL, ahead, apart, news, trend, repay, field, seal, choose, inside, note, km, votes as bits, proof, pin, esc, josa, minText, EVEN, weekText, worth } from '../src/meet.mjs';
 import { rails, mins } from '../src/rail.mjs';
 
 const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -343,7 +343,7 @@ const lasts = [null, 'seoul-yeongdeungpo', 'seoul-seongdong', 'seoul-mapo'].map(
     k: k ?? '', n: k ? `${areas[k].n}${josa(areas[k].n, '이었', '였')}다면` : '처음이면', to: to.name,
     iou: k ? `<p class="no">예시: 빈칸을 바꿔 보세요</p><h1>${far[0] >= far[1] ? '너 나한테' : '내가 너한테'}<br><em>${minText(gap)}</em> 빚졌어</h1><p class="owes">${last.n}까지 나 ${Math.round(far[0])}분, 너 ${Math.round(far[1])}분 걸렸어.</p>${call(to, far)}${press(false)}` : `<p class="no">시간 장부 예시: 처음 만나는 날</p><h1>아직 서로<br>빚이 없어</h1><p class="owes">이번 ${to.name}까지 ${spent(to.far)}</p>${call(to)}`,
     paid: k ? `<p class="no">시간 완납증 예시: 두 번 합치면 비슷</p><h1>${done ? '지금 서로<br>빚이 없어' : `빚이 ${minText(left)}<br>남았어`}</h1><p class="owes">이번에 ${to.name}, 더하면 ${Math.round(sum[0])}분과 ${Math.round(sum[1])}분.</p><p class="call">${done ? '다음엔 다시 가운데부터' : '남은 빚은 다음에 이어서'}</p>${press(true)}` : '',
-    out: `${card(demoStarts, to, k ? { head: `예시: 노원역과 부천역의 ${minText(gap)} 빚 갚기`, last, act: goTo(q) } : { head: '예시: 처음 만나는 노원역과 부천역', act: goTo(q) })}${k ? `<div class="try" id="try"><div class="kept"><p><b>보낸 약속은 시간 장부에 쌓여요</b></p><ol><li><b>1</b><span>${last.n}</span><em>${demoStarts[far[0] >= far[1] ? 1 : 0].n} 빚 ${minText(gap)}</em></li><li><b>2</b><span>${to.name}</span><i>${done ? '다 갚음' : `남은 빚 ${minText(left)}`}</i></li></ol><p>다시 열면 지금 빚과 그사이 바뀐 가게부터 떠요.</p></div>${news(areas, { slug: to.slug, shops: firsts(to).map((s) => s.name) }, choose(areas, at, USUAL, to.far.map((d, i) => d + far[i])), week)}</div>` : ''}`,
+    out: `${card(demoStarts, to, k ? { head: `예시: 노원역과 부천역의 ${minText(gap)} 빚 갚기`, last, act: goTo(q) } : { head: '예시: 처음 만나는 노원역과 부천역', act: goTo(q) })}${k ? `<div class="try" id="try"><div class="kept"><p><b>보낸 약속은 시간 장부에 쌓여요</b></p><ol><li><b>1</b><span>${last.n}</span><em>${demoStarts[far[0] >= far[1] ? 1 : 0].n} 빚 ${minText(gap)}</em></li><li><b>2</b><span>${to.name}</span><i>${done ? '다 갚음' : `남은 빚 ${minText(left)}`}</i></li></ol><p>다시 열면 지금 빚과 그사이 바뀐 가게부터 떠요.</p></div></div>` : ''}`,
     last: last && { n: last.n, at: last.at },
   };
 });
@@ -355,6 +355,7 @@ const near = ['seoul-gangnam', 'seoul-mapo', 'seoul-jongno', 'seoul-jung', 'seou
 const spotKeys = [...near, ...metro.filter((k) => !near.includes(k)).sort((a, b) => areas[a].n.localeCompare(areas[b].n, 'ko'))];
 const yearly = [['seoul-yeongdeungpo', 3], ['seoul-mapo', 2], ['seoul-gangnam', 1]].map(([k, n]) => ({ n: areas[k].n, times: n, far: demoStarts.map((s) => mins(s.at, areas[k].at) * n) }));
 const yearSum = [0, 1].map((i) => yearly.reduce((x, h) => x + h.far[i], 0)), yearTop = Math.max(...yearSum), yearGap = spread(yearSum), yearNext = choose(areas, demoStarts.map((s) => s.at), USUAL, yearSum);
+const star = turnedAt[0]?.slug ?? far1.k, weekOf = (k) => { const x = shifts.find((y) => y.slug === k); return [areas[k].n, x?.moved ? x.old[0] : '', x?.moved ? x.now[0] : areas[k].q.k[0][0]]; }; // [동네, 바뀌었으면 지난주 1위, 이번 주 1위]
 const turnRow = (x) => `<tr><th><a href="${proof('k', x.slug)}" target="_blank" rel="noopener" aria-label="${esc(areas[x.slug].n)} 카페 GenRank.com 근거">${esc(areas[x.slug].n)}</a></th><td>${esc(x.old[0])}<small>${x.old[1]}곳에서 ${x.old[2]}곳</small></td><td>${esc(x.now[0])}<small>${x.now[1]}곳에서 ${x.now[2]}곳</small></td></tr>`;
 page({
   path: '',
@@ -362,26 +363,16 @@ page({
   description: '지난번에 더 오래 걸린 친구가 이번엔 덜 걸리게, 지금까지 온 시간을 셈해서 만날 동네를 정해 줘요. AI 여섯 곳이 많이 추천한 밥집과 카페, 걸어 다닐 코스까지 한 장으로 보내세요.',
   h1: `너 나한테<br><em>${owed}</em> 빚졌어`,
   iou: shown.iou,
-  sum: `<p class="sum fatecard" id="lotsay">${fate(far1.n, others, far1.lose, far1.win, `${base}/lot/${far1.k}/`)}</p><p class="sum">다시 열면 <b>이 빚</b>과 ${turnedAt.length ? `<a class="tick" href="#turn">이번 주 1위 바뀐 동네 ${turnedAt.length}곳</a>` : '<b>그사이 바뀐 1위 가게</b>'}부터 떠요</p>`,
+  sum: `<p class="sum fatecard" id="lotsay">${fate(far1.n, others, far1.lose, far1.win, `${base}/lot/${far1.k}/`)}</p><p class="sum weekly" id="weeksay">${weekly(weekOf(star)[0], ...weekOf(star).slice(1), `${base}/week/`)}</p>`,
   lead: '누가 더 오래 왔는지 셈해, 다음에 만날 곳을 정해요.',
   out: shown.out,
   was: `<div class="was" role="group" aria-label="지난번에 만난 곳을 바꿔 보기">${lasts.map((x) => `<button type="button" data-was="${x.k}" aria-pressed="${x === shown}">${x.n} <b>${x.to}</b></button>`).join('')}</div>`,
-  data: { starts: demoStarts, last: lastAt, demo: true, lot: lots.map((x) => [x.n, ...areas[x.k].at.map((v) => +v.toFixed(3)), x.lose, x.k, x.win]), was: Object.fromEntries(lasts.map(({ k, iou, paid, out, last }) => [k, { iou, paid, out, last }])) },
-  extra: `<section class="fact"><div id="lot"><h2>AI 인기 카페로 가면 ${far1.n}${josa(far1.n, '은', '는')}<br>${others}곳 중 ${far1.lose}곳보다 손해</h2>
-<p>AI 5곳 이상이 함께 꼽은 카페는 수도권 ${metro.length}개 동네 중 ${famous.length}곳에만 있어요. 그중 둘에게 가장 가까운 곳에서 만나면, ${far1.n} 사람은 다른 동네 ${others}곳 중 ${far1.lose}곳의 친구보다 더 오래 걸려요. ${near1.n} 사람은 ${near1.lose}곳뿐이에요.</p>
-<table class="cost lot">${lotHead}<tbody>${[...lots.slice(0, 3), ...lots.slice(-2)].map(lotRow).join('')}</tbody></table>
-<details class="each"><summary>우리 동네 찾기, ${metro.length}곳 모두 보기</summary><table class="cost lot">${lotHead}<tbody>${lots.map(lotRow).join('')}</tbody></table></details>
-<p class="week">GenRank.com의 추천과 전철 시간표를 겹쳐 셌어요. 5분 넘게 차이 날 때만 세요. 카페가 있는 곳: ${famous.map((k) => `<a href="${proof('k', k)}" target="_blank" rel="noopener">${areas[k].n}</a>`).join(', ')}. ${weekText(week)} 측정</p>
-<p>그래서 그냥 만나면 빚이 쌓여요. ${pairs.length}쌍이 열 번씩 만난다고 치면 이렇게 남아요.</p>
-<table class="cost three"><thead><tr><td></td><th>남은 빚</th><th>밥집 추천</th><th>카페 추천</th></tr></thead><tbody>${ways.map((w) => `<tr${w === ours ? ' class="on"' : ''}><th>${w.n}</th><td>${Math.round(w.owe)}분</td><td>AI ${w.food.toFixed(1)}곳</td><td>AI ${w.cafe.toFixed(1)}곳</td></tr>`).join('')}</tbody></table></div>${turnedAt.length ? `<div id="turn"><h2>지난주 1위 카페,<br>${shifts.length}곳 중 ${turnedAt.length}곳이 바뀌었어요</h2>
-<p>같은 질문을 한 주 뒤에 다시 물었을 뿐이에요.${newcomer ? ` ${esc(areas[newcomer.slug].n)} ${esc(newcomer.now[0])}${josa(newcomer.now[0], '은', '는')} 지난주엔 한 곳도 부르지 않았는데 이번 주엔 AI ${newcomer.now[2]}곳이 불러요.` : ''} 그래서 지난달에 저장해 둔 추천 대신, 만날 때마다 새로 정해요.</p>
-<table class="cost turn"><thead><tr><td></td><th>지난주 1위</th><th>이번 주 1위</th></tr></thead><tbody>${turnedAt.slice(0, 4).map(turnRow).join('')}</tbody></table>
-${turnedAt.length > 4 ? `<details class="each"><summary>바뀐 동네 ${turnedAt.length - 4}곳 더 보기</summary><table class="cost turn"><tbody>${turnedAt.slice(4).map(turnRow).join('')}</tbody></table></details>` : ''}
-<p class="week">동네를 누르면 GenRank.com 근거로 가요. ${weekText(week)} 측정. 숫자는 여섯 AI 중 그 카페를 부른 곳</p></div>` : ''}<div><h2>올해 만난 곳만 누르면<br>시간 연말정산</h2>
-<p>노원역과 부천역이 올해 ${yearly.map((h) => `${h.n}에서 ${h.times}번`).join(', ')} 만났다면, 부천역이 <b>${minText(yearGap)}</b>을 빚졌어요. 커피로는 <b>${worth(yearGap)}어치</b>예요.</p>
-<p>이 빚을 그대로 이어서 다음엔 ${yearNext.name}에서 만나요. AI ${bits(yearNext.shops.at(-1)[0].bits)}곳이 추천한 ${esc(yearNext.shops.at(-1)[0].name)}도 있어요.</p>
-<p class="week"><a href="${proof(yearNext.shops.at(-1)[0].cat, yearNext.slug)}" target="_blank" rel="noopener">${yearNext.name} 카페 GenRank.com 근거</a> ${weekText(week)} 측정</p>
-<p class="ways"><a class="six" href="${base}/year/">우리 연말정산 하기</a></p></div></section>`,
+  data: { starts: demoStarts, last: lastAt, demo: true, lot: lots.map((x) => [x.n, ...areas[x.k].at.map((v) => +v.toFixed(3)), x.lose, x.k, x.win, ...weekOf(x.k).slice(1)]), star: weekOf(star), was: Object.fromEntries(lasts.map(({ k, iou, paid, out, last }) => [k, { iou, paid, out, last }])) },
+  extra: `<section class="fact"><div><h2>그냥 만나면<br>빚이 쌓여요</h2>
+<p>${pairs.length}쌍이 열 번씩 만난다고 치고 세 가지 방법을 견줬어요.</p>
+<table class="cost three"><thead><tr><td></td><th>남은 빚</th><th>밥집 추천</th><th>카페 추천</th></tr></thead><tbody>${ways.map((w) => `<tr${w === ours ? ' class="on"' : ''}><th>${w.n}</th><td>${Math.round(w.owe)}분</td><td>AI ${w.food.toFixed(1)}곳</td><td>AI ${w.cafe.toFixed(1)}곳</td></tr>`).join('')}</tbody></table>
+<p class="week">GenRank.com의 추천과 전철 시간표를 겹쳐 셌어요. <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정</p>
+<ul class="more"><li><a href="${base}/lot/"><b>우리 동네는 얼마나 손해일까</b><span>수도권 ${metro.length}곳 순위</span></a></li>${turnedAt.length ? `<li><a href="${base}/week/"><b>이번 주 1위가 바뀐 카페</b><span>${shifts.length}곳 중 ${turnedAt.length}곳</span></a></li>` : ''}<li><a href="${base}/year/"><b>시간 연말정산</b><span>올해 만난 곳만 누르기</span></a></li></ul></div></section>`,
 });
 
 page({
@@ -500,6 +491,31 @@ for (const [path, x] of shopPages) {
     extra: `<section class="pairs"><h2>${area.n}의 다른 가게</h2><ul class="all6">${shopsAt(x.slug)}</ul></section>${here.length ? `<section class="pairs"><h2>${area.n}에서 만나는 두 곳</h2><ul>${here.slice(0, 4).map((p) => `<li><a href="${pairUrl(p)}">${pairName(p)}</a></li>`).join('')}</ul></section>` : ''}`,
   });
 }
+
+// 첫 화면에서 덜어 낸 두 표: 동네 손해 순위와 이번 주에 바뀐 1위
+page({
+  path: 'lot/',
+  og: ownCards ? `og/lot/${far1.k}.png` : 'og/six.png',
+  title: `우리 동네는 얼마나 손해일까: 수도권 ${metro.length}곳 순위 | SixPick`,
+  description: `AI 인기 카페에서 친구와 만나면 ${far1.n} 사람은 ${others}번 중 ${far1.lose}번, ${near1.n} 사람은 ${near1.lose}번 더 오래 가요. 수도권 ${metro.length}개 동네를 모두 셌어요. ${weekText(week)} 측정.`,
+  h1: '', lead: '', out: '', read: true,
+  extra: `<section class="fact"><div id="lot"><h2>AI 인기 카페로 가면 ${far1.n}${josa(far1.n, '은', '는')}<br>${others}곳 중 ${far1.lose}곳보다 손해</h2>
+<p>AI 5곳 이상이 함께 꼽은 카페는 수도권 ${metro.length}개 동네 중 ${famous.length}곳에만 있어요. 그중 둘에게 가장 가까운 곳에서 만나면, ${far1.n} 사람은 다른 동네 ${others}곳 중 ${far1.lose}곳의 친구보다 더 오래 걸려요. ${near1.n} 사람은 ${near1.lose}곳뿐이에요.</p>
+<table class="cost lot">${lotHead}<tbody>${lots.map(lotRow).join('')}</tbody></table>
+<p class="week">GenRank.com의 추천과 전철 시간표를 겹쳐 셌어요. 5분 넘게 차이 날 때만 세요. 카페가 있는 곳: ${famous.map((k) => `<a href="${proof('k', k)}" target="_blank" rel="noopener">${areas[k].n}</a>`).join(', ')}. ${weekText(week)} 측정</p>
+<h3>동네마다 친구에게 보낼 카드</h3><p class="towns">${[...lots].sort((p, q) => p.n.localeCompare(q.n, 'ko')).map((y) => `<a class="six" href="${base}/lot/${y.k}/">${y.n}</a>`).join(' ')}</p></div></section>`,
+});
+if (turnedAt.length) page({
+  path: 'week/',
+  og: 'og/six.png',
+  title: `이번 주 1위가 바뀐 카페 ${turnedAt.length}곳, ${weekText(week)} | SixPick`,
+  description: `AI 여섯 곳에게 한 주 뒤 같은 질문을 했더니 수도권 ${shifts.length}개 동네 중 ${turnedAt.length}곳의 1위 카페가 바뀌었어요. 지난주와 이번 주 1위를 나란히 적었어요.`,
+  h1: '', lead: '', out: '', read: true,
+  extra: `<section class="fact"><div id="turn"><h2>지난주 1위 카페,<br>${shifts.length}곳 중 ${turnedAt.length}곳이 바뀌었어요</h2>
+<p>같은 질문을 한 주 뒤에 다시 물었을 뿐이에요.${newcomer ? ` ${esc(areas[newcomer.slug].n)} ${esc(newcomer.now[0])}${josa(newcomer.now[0], '은', '는')} 지난주엔 한 곳도 부르지 않았는데 이번 주엔 AI ${newcomer.now[2]}곳이 불러요.` : ''} 그래서 지난달에 저장해 둔 추천 대신, 만날 때마다 새로 정해요.</p>
+<table class="cost turn"><thead><tr><td></td><th>지난주 1위</th><th>이번 주 1위</th></tr></thead><tbody>${turnedAt.map(turnRow).join('')}</tbody></table>
+<p class="week">동네를 누르면 GenRank.com 근거로 가요. ${weekText(week)} 측정. 숫자는 여섯 AI 중 그 카페를 부른 곳</p></div><div><h3>1위가 그대로인 동네</h3><p>${shifts.filter((x) => !x.moved).map((x) => `<a href="${proof('k', x.slug)}" target="_blank" rel="noopener">${areas[x.slug].n}</a> ${esc(areas[x.slug].q.k[0][0])}`).join(', ')}</p></div></section>`,
+});
 
 // 동네마다 손해 성적표: AI 인기 카페에서 다른 동네 친구와 한 번씩 만나면 누가 더 오래 가는지. 줄마다 그 친구와 공평하게 만날 곳으로 이어진다
 const marks = (x) => `<div class="fate44" role="img" aria-label="${others}번 중 ${x.lose}번은 내가, ${x.win}번은 친구가 더 오래 가요">${'<i class="lose"></i>'.repeat(x.lose)}${'<i></i>'.repeat(others - x.lose - x.win)}${'<i class="theirs"></i>'.repeat(x.win)}</div>`;

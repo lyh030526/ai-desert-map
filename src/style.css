@@ -502,7 +502,15 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .iou .call { font-size: 19px; line-height: 1.35; }
 .iou .call b { font: 400 22px/1.2 var(--big); }
 @media (max-width: 899px) {
-  #out:has(.goto) .bh { padding: 3px 16px; }
+  #out:has(.goto) .bh { padding: 2px 16px; border-bottom-width: 1px; font-size: 14px; font-weight: 400; }
   .fatecard a { padding: 6px 14px 9px; }
-  #out:has(.goto) .win { padding-top: 3px; }
+  #out:has(.goto) .win { padding-top: 10px; }
 }
+.sum.weekly { margin-top: 0; }
+.weekly a { display: block; padding: 7px 14px 9px; border: 2px solid var(--ink); border-top: 0; background: #fff; color: var(--ink); text-decoration: none; letter-spacing: 0; }
+.weekly span { display: block; font-size: 14px; }
+.weekly b { display: block; font-size: 17px; line-height: 1.35; }
+.more { margin: 22px 0 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); }
+.more a { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 14px 0; border-bottom: 1px solid var(--line, #b9c0ca); color: var(--ink); text-decoration: none; }
+.more b { font-size: 17px; }
+.more span { font-size: 15px; color: var(--sub); }
