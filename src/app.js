@@ -110,6 +110,7 @@ function lotOf() {
   $('#cite').innerHTML = backing([...new Set(mine ? [slug, ...(friend ? [friend[4]] : [])] : demoPage.cites)].map((k) => [all.find((t) => t[4] === k)[0], k]), demoPage.week);
   box.innerHTML = mine === 0 ? `우리 동네는 아직 수도권 ${all.length}곳에 없어요` : fate(n, all.length - 1, lose, win, `${base}/lot/${slug}/`, mine && friend && friend !== mine ? [friend[0], friend[3], friend[5]] : null);
 }
+const early = $('#town')?.selectedOptions[0]; // 스크립트가 열리기 전에 먼저 고른 동네
 // 적지 않고 동네만 골라도 카드와 차용증이 함께 바뀐다
 $('#town')?.addEventListener('change', (e) => {
   const t = demoPage.lot.find((x) => x[4] === e.target.value);
@@ -604,6 +605,7 @@ function open() {
     }
   } else { const saved = store.get('start'); if (saved?.at) people[0] = saved; }
   arrive(); renew(); chips(); rows(); past();
+  if (early && !early.defaultSelected && !from.length) { $('#town').value = early.value; $('#town').dispatchEvent(new Event('change')); }
   // 받은 약속은 친구 쪽에서도 기억해야 다음번에 시간을 이어서 셈한다
   if (from.length > 1) return go(q.get('s')?.split('~')).then(() => { if (q.get('s') && now && !now.quiet) keep(true); });
   // 짝 페이지는 그 두 곳으로 채우고, 첫 화면은 예시 약속에 지도만 붙인다
