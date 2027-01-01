@@ -334,16 +334,21 @@ async function decide(wish, quiet, who, prev) {
   } finally { if (my === run) $('#go').removeAttribute('aria-busy'); }
 }
 const when = () => $('#when').value;
-const link = (invite) => {
-  const q = new URLSearchParams(), all = now?.people ?? people, order = asked && all.length > 1 ? [all[1], all[0], ...all.slice(2)] : all;
+// 도장: 받은 친구가 답장에 찍는다. 동네나 때가 바뀌면 지워진다
+let stamp = '', stampBy = '';
+const deal = () => `${now.pick.slug}|${when()}|${cup}`;
+/** same: 주소창에 남길 때는 받은 순서를 그대로 둔다 */
+const link = (invite, same) => {
+  const q = new URLSearchParams(), all = now?.people ?? people, flip = asked && !same && all.length > 1, order = flip ? [all[1], all[0], ...all.slice(2)] : all;
   for (const p of invite ? [people[mine()]] : order) q.append('p', `${p.n}~${p.at.join('~')}`);
   const back = last?.far ? now?.back : null;
-  if (!invite && back) q.set('b', [...(asked && back.far.length > 1 ? [back.far[1], back.far[0], ...back.far.slice(2)] : back.far).map((d) => d.toFixed(1)), back.sum ? 1 : 0, back.n].join('~'));
+  if (!invite && back) q.set('b', [...(flip ? [back.far[1], back.far[0], ...back.far.slice(2)] : back.far).map((d) => d.toFixed(1)), back.sum ? 1 : 0, back.n].join('~'));
   else for (const s of last?.at ? [...earlier, last] : earlier) q.append('l', `${s.n}~${s.at.join('~')}`);
   if (!invite && now?.pick.kept) q.set('g', now.pick.slug);
   if (!invite && cup && owing()) q.set('c', '1');
   q.set('k', (now && !invite ? now.items.map((x) => x.code) : course).join(','));
   if (when()) q.set('t', when());
+  if (!invite && now && stamp === deal() && (stampBy === 'me') !== !!same) q.set('y', '1');
   if (!invite && now) q.set('s', now.stops.map((s) => s.name).join('~'));
   return `${location.origin}${base}/?${q}`;
 };
@@ -359,10 +364,32 @@ function draw() {
   const from = stops.filter((s) => s.bits && s.slug); // 맨 아래 출처도 지금 보이는 가게의 질문으로
   if (from.length) $('#srcs').innerHTML = ` (${from.map((s) => `<a href="${proof(s.cat, s.slug)}" target="_blank" rel="noopener">${esc(now.areas[s.slug].n)} ${CAT_NAME[s.cat]}</a>`).join(', ')})`;
   if (!now.quiet) fold(true);
-  if (!now.quiet) history.replaceState(null, '', link());
+  letter();
+  if (!now.quiet) history.replaceState(null, '', link(false, true));
   if (!calm && !now.quiet) $('#out').animate([{ transform: 'translateY(14px)', opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-out' });
   paint(stops);
   if (!now.quiet && stops.length > 1 && stops.every((s) => s.at)) road(stops.map((s) => s.at)).then((way) => measured(stops, way));
+}
+/** 보내는 글의 첫마디: 아직 답장 전이면 차용증부터 */
+function iou() {
+  const far = now.back?.far, gap = far?.length === 2 ? Math.abs(far[0] - far[1]) : 0;
+  return gap < NONE || (now.back.sum && gap <= EVEN) ? '' : `${far[0] > far[1] ? '너 나한테' : '내가 너한테'} ${minText(gap)} 빚졌어. 열어서 도장 찍어 줘! `;
+}
+/** 받은 쪽 화면: 친구가 보낸 차용증, 또는 친구가 도장을 찍어 돌려보낸 답장 */
+function letter() {
+  if (!asked || now.quiet || now.people.length !== 2 || store.get('start')?.n === now.people[0].n) return;
+  if (stamp === 'new') { stamp = deal(); stampBy = 'mate'; }
+  const [mate, me] = now.people, { back, pick } = now, far = back?.far, gap = far ? Math.abs(far[0] - far[1]) : 0, none = gap < NONE || (back.sum && gap <= EVEN), iOwe = !none && far[1] < far[0];
+  const signed = stamp === deal() && stampBy, place = `<b>${esc(pick.name)}</b>`, b = $('#out [data-act=send]');
+  if (signed !== 'mate') b.textContent = signed ? '답장 다시 보내기' : '도장 찍고 답장하기';
+  if (signed === 'mate') {
+    b.textContent = '달력에 넣기'; b.dataset.act = 'cal'; // 답장까지 왔으니 남은 일은 달력뿐
+    const pay = cup && owing() ? (owing()[0] ? 0 : 1) : none ? -1 : iOwe ? 1 : 0;
+    $('#out').insertAdjacentHTML('afterbegin', `<div class="iou letter"><p class="no">${esc(mate.n)} 친구의 답장</p><h1>${pay < 0 ? `좋아,<br>${esc(pick.name)}에서 봐` : cup ? `커피는<br>${pay ? '네가' : '내가'} 사` : pay ? `그래, 네가<br>${esc(pick.name)}까지 와` : `${esc(pick.name)}까지<br>갚으러 갈게`}</h1><p class="owes">${none ? '' : `빚 ${minText(gap)}. `}${dayText(when())}, 도장까지 찍었어요.</p><i class="seal paid" aria-hidden="true">약속<br>도장</i></div>`);
+    return;
+  }
+  if (none) return;
+  $('#out').insertAdjacentHTML('afterbegin', `<div class="iou letter"><p class="no">${esc(mate.n)} 친구가 보낸 차용증</p><h1>${iOwe ? '내가 너한테' : '너 나한테'}<br><em>${minText(gap)}</em> 빚졌어</h1><p class="owes">${back.sum ? '지금까지' : `${esc(back.n)}까지`} ${esc(mate.n)} ${Math.round(far[0])}분, ${esc(me.n)} ${Math.round(far[1])}분.</p>${cup ? `<p class="call">이번엔 ${iOwe ? '내가' : '네가'} 커피로 갚기</p>` : call({ name: pick.name, far: [pick.far[1], pick.far[0]] }, [far[1], far[0]], false)}<i class="seal${signed ? ' paid slam' : ' blank'}" aria-hidden="true">${signed ? '약속<br>도장' : '여기에<br>도장'}</i></div>`);
 }
 /** 첫 약속이면 지난번에 만난 곳을 한 번 눌러 고르게 한다: 가깝지만 한쪽이 더 걸리는 동네 세 곳 */
 function prior() {
@@ -594,6 +621,7 @@ function open() {
   if (from.length > 1 && o.length === from.length + 2 && !far.includes(null) && o.at(-1)) last = { n: o.at(-1).slice(0, 30), far, sum: o.at(-2) === '1' };
   goal = q.get('g');
   cup = q.get('c') === '1';
+  if (q.get('y') === '1') stamp = 'new';
   if (from.length) {
     asked = true;
     people = from.length > 1 ? from : [from[0], { n: '' }];
@@ -700,7 +728,10 @@ document.addEventListener('click', async (e) => {
   if (b.dataset.act === 'pic') return picture(`${dayText(when())} ${now.pick.name}`, now.people, [...(now.back ? past4(now.back) : []), { n: now.pick.name, far: now.pick.far }, ...(cup && owing() ? [{ n: till(now.stops).n, far: owing(), cup: true }] : [])], $('#snap'));
   if (b.dataset.act === 'cal') { calendar(); keep(); $('#done').textContent = '달력 파일을 만들었어요. 장부에 적었어요.'; }
   if (b.dataset.act === 'send') {
-    const stops = now.stops, r = await send(link(), `${now.pick.name}에서 만나자! ${cup && owing() ? `${now.people[owing()[0] ? 0 : 1].n}${josa(now.people[owing()[0] ? 0 : 1].n, '이', '가')} ${till(now.stops).n} 살 차례(${minText(Math.max(...owing()))} 빚). ` : ''}${now.back ? `지난번까지 합치면 ${now.people.map((p, i) => `${p.n} ${minText(now.pick.far[i] + now.back.far[i])}`).join(', ')}. ` : ''}${stops.map((s) => s.name).join(' → ')}`);
+    const reply = asked && now.people.length === 2;
+    if (reply) { stamp = deal(); stampBy = 'me'; if (!store.get('start')) store.set('start', people[1]); }
+    const stops = now.stops, r = await send(link(), `${reply ? '도장 찍었어! ' : iou()}${now.pick.name}에서 만나자! ${cup && owing() ? `${now.people[owing()[0] ? 0 : 1].n}${josa(now.people[owing()[0] ? 0 : 1].n, '이', '가')} ${till(now.stops).n} 살 차례(${minText(Math.max(...owing()))} 빚). ` : ''}${now.back ? `지난번까지 합치면 ${now.people.map((p, i) => `${p.n} ${minText(now.pick.far[i] + now.back.far[i])}`).join(', ')}. ` : ''}${stops.map((s) => s.name).join(' → ')}`);
+    if (reply) { if (r) { const d = $('#out .letter .seal'); if (d) { d.className = 'seal paid slam'; d.innerHTML = '약속<br>도장'; keep(); $('#out .letter').scrollIntoView({ block: 'center', behavior: calm ? 'auto' : 'smooth' }); } b.textContent = '답장 다시 보내기'; } else stamp = ''; }
     if (r) { keep(); $('#done').textContent = `${r === 'copy' ? '약속을 복사했어요. 카톡에 붙여 넣으세요. ' : ''}장부에 적었어요.`; }
   }
 });

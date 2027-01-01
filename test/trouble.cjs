@@ -177,6 +177,18 @@ const ok = (name, cond, got) => { console.log(`${cond ? '통과' : '실패'} ${n
       for (const u of ['/', '/meet/gg-bundang--gg-ilsan/', '/q/places-cafes--jinju/']) { const p = await open({ url: u, javaScriptEnabled: false }); const t = await out(p); ok(`자바스크립트 없이도 결과 ${u}`, /에서 만나요.*AI \d곳이 추천/.test(t), t); }
       for (const u of ['/g/gym/', '/new/', '/local/jinju/']) { const p = await open({ url: u }); await p.waitForSelector('#people .row'); ok(`옛 주소 ${u}`, new URL(p.url()).pathname === `${BASE}/`, p.url()); }
     },
+    async () => { // 차용증을 받은 친구가 도장을 찍어 돌려보낸다
+      const share = (p) => p.evaluate(() => { navigator.share = async (x) => { window.sent = x; }; }), sent = async (p) => { await p.waitForFunction(() => window.sent); return p.evaluate(() => window.sent); };
+      const a = `분당~127.123~37.385`, b = `도봉~127.046~37.679`, mine = { start: { n: '분당', at: [127.123, 37.385] } };
+      const f = await open({ todo: false, url: `/?p=${a}&p=${b}&l=강남~127.028~37.498&k=meal,cafe&t=2027-01-09T18:30` }); await f.waitForSelector('.letter');
+      const say = await f.textContent('.letter'); ok('받은 친구에게는 보낸 사람의 차용증이 뜸', /분당 친구가 보낸 차용증너 나한테27분 빚졌어/.test(say) && /네가 건대까지 와/.test(say) && (await f.textContent('[data-act=send]')) === '도장 찍고 답장하기', say);
+      await f.reload(); await f.waitForSelector('.letter'); ok('새로고침해도 누구 빚인지 그대로', (await f.textContent('.letter')) === say, await f.textContent('.letter'));
+      await share(f); await f.click('[data-act=send]'); const r = await sent(f); ok('도장을 찍으면 붉게 바뀌고 답장이 감', !!(await f.$('.letter .seal.paid')) && /^도장 찍었어!/.test(r.text) && /[?&]y=1/.test(r.url), r.text);
+      const g = await open({ todo: false, store: mine, url: r.url.slice(r.url.indexOf('/?')) }); await g.waitForSelector('.letter'); const back = await g.textContent('.letter'); ok('보낸 사람에게 도장 찍힌 답장이 뜸', /도봉 친구의 답장그래, 네가건대까지 와/.test(back) && !!(await g.$('.letter .seal.paid')), back);
+      await g.reload(); await g.waitForSelector('.letter'); ok('답장도 새로고침해도 그대로', (await g.textContent('.letter')) === back, '');
+      await g.click('.payby [data-pay=cup]'); await g.waitForFunction(() => !/의 답장/.test(document.querySelector('.letter').textContent)); ok('약속을 바꾸면 옛 도장은 지워짐', !(await g.$('.letter .seal.paid')), await g.textContent('.letter'));
+      const own = await open({ todo: false, store: mine, url: `/?p=${a}&p=${b}&l=강남~127.028~37.498&t=2027-01-09T18:30` }); await own.waitForSelector('.acts'); ok('내가 보낸 링크를 내가 열면 편지가 아님', !(await own.$('.letter')), '');
+    },
     async () => { // 시간 연말정산
       const p = await open({ todo: false, url: '/year/' }), sees = async () => (await p.textContent('#bill')).replace(/\s+/g, ' ');
       ok('연말정산 예시가 처음부터 있음', /1?\d?시간? ?\d*분? ?빚졌어/.test(await sees()), (await sees()).slice(0, 80));

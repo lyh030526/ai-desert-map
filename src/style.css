@@ -531,3 +531,8 @@ body:not(.back) .ask:not(.done) .mytown { display: flex; align-items: center; ga
 .weekly a { border-top: 2px solid var(--ink); }
 .back .live .iou { margin-top: 10px; }
 @media (max-width: 380px) { .mytown label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+.letter { border-width: 0 0 2px; }
+.letter .seal { width: 84px; height: 84px; font-size: 22px; }
+.seal.blank { border-style: dashed; border-width: 3px; color: var(--sub); font: 700 15px/1.25 var(--body); }
+.seal.slam { animation: slam .32s cubic-bezier(.2, 1.4, .5, 1); }
+@media (prefers-reduced-motion: reduce) { .seal.slam { animation: none; } }

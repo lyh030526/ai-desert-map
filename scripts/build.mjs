@@ -364,7 +364,7 @@ page({
   h1: `너 나한테<br><em>${owed}</em> 빚졌어`,
   iou: shown.iou,
   sum: `<p class="sum fatecard" id="lotsay">${fate(far1.n, others, far1.lose, far1.win, `${base}/lot/${far1.k}/`)}</p><div class="sum mytown"><label for="town">우리 동네</label><select id="town">${[...lots].sort((p, q) => p.n.localeCompare(q.n, 'ko')).map((x) => `<option value="${x.k}"${x === far1 ? ' selected' : ''}>${x.n}</option>`).join('')}</select><button type="button" id="telltown">친구에게 보내기</button></div><p class="sum weekly" id="weeksay">${weekly(weekOf(star)[0], ...weekOf(star).slice(1), `${base}/week/`)}</p><p class="week cite" id="cite">${backing([...new Set([far1.k, star])].map((k) => [areas[k].n, k]), week)}</p>`,
-  lead: '누가 더 오래 왔는지 셈해, 다음에 만날 곳을 정해요.',
+  lead: '누가 더 오래 왔는지 셈해 차용증을 보내면, <br>친구가 도장 찍고 다음에 만날 곳이 정해져요.',
   out: shown.out,
   was: `<div class="was" role="group" aria-label="지난번에 만난 곳을 바꿔 보기">${lasts.map((x) => `<button type="button" data-was="${x.k}" aria-pressed="${x === shown}">${x.n} <b>${x.to}</b></button>`).join('')}</div>`,
   data: { starts: demoStarts, last: lastAt, home: true, lot: lots.map((x) => [x.n, ...areas[x.k].at.map((v) => +v.toFixed(3)), x.lose, x.k, x.win, ...weekOf(x.k).slice(1)]), star: weekOf(star), cites: [far1.k, star], week, was: Object.fromEntries(lasts.map(({ k, iou, paid, out, last }) => [k, { iou, paid, out, last }])) },

@@ -53,16 +53,16 @@
 
 | 위에서부터 | 시작 | 높이 | 글꼴 | 글씨 색 |
 |---|---|---|---|---|
-| 우리 동네 손해 카드 | 519px | 85px | Black Han Sans 37px | #16181d |
-| 동네 고르기와 친구에게 보내기 | 651px | 62px | Noto Sans KR 15px | #16181d |
-| 차용증 제목 "너 나한테 32분 빚졌어" | 135px | 99px | Black Han Sans 45px | #16181d |
-| 빚진 시간만 붉게 | 186px | 44px | Black Han Sans 45px | #d3261c |
-| 무엇을 하는 곳인지 한 문장 | 62px | 23px | Noto Sans KR 15px | #16181d |
-| 나, 친구, 지난번 만난 곳 칸 | 291px | 178px | Noto Sans KR 16px | #16181d |
-| 빚 갚을 약속 잡기 단추 | 393px | 58px | Noto Sans KR 19px | #ffffff |
-| 이번 주 1위 카페 | 725px | 65px | Noto Sans KR 15px | #16181d |
-| 예시 약속의 동네 이름 | 920px | 41px | Black Han Sans 35px | #16181d |
-| 두 사람의 시간 막대 | 975px | 157px | Noto Sans KR 16px | #16181d |
+| 우리 동네 손해 카드 | 542px | 85px | Black Han Sans 37px | #16181d |
+| 동네 고르기와 친구에게 보내기 | 674px | 62px | Noto Sans KR 15px | #16181d |
+| 차용증 제목 "너 나한테 32분 빚졌어" | 158px | 99px | Black Han Sans 45px | #16181d |
+| 빚진 시간만 붉게 | 209px | 44px | Black Han Sans 45px | #d3261c |
+| 무엇을 하는 곳인지 한 문장 | 62px | 47px | Noto Sans KR 15px | #16181d |
+| 나, 친구, 지난번 만난 곳 칸 | 314px | 178px | Noto Sans KR 16px | #16181d |
+| 빚 갚을 약속 잡기 단추 | 416px | 58px | Noto Sans KR 19px | #ffffff |
+| 이번 주 1위 카페 | 748px | 65px | Noto Sans KR 15px | #16181d |
+| 예시 약속의 동네 이름 | 943px | 41px | Black Han Sans 35px | #16181d |
+| 두 사람의 시간 막대 | 998px | 157px | Noto Sans KR 16px | #16181d |
 
 ## 폭 390 약속 화면: 읽는 순서
 
