@@ -514,3 +514,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .more a { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 14px 0; border-bottom: 1px solid var(--line, #b9c0ca); color: var(--ink); text-decoration: none; }
 .more b { font-size: 17px; }
 .more span { font-size: 15px; color: var(--sub); }
+.ask .cite { margin: 6px 0 0; padding: 0; border: 0; font-size: 13px; letter-spacing: -.02em; color: var(--sub); }
+.cite a { color: inherit; }
+.fatecard .duel .fate44 { grid-template-columns: repeat(44, minmax(0, 1fr)); gap: 1.5px; margin-top: 6px; }
+.fatecard .duel .fate44 i { aspect-ratio: auto; height: 12px; border-width: 1px; border-radius: 2px; }

@@ -1,5 +1,5 @@
 // 화면 조작: 출발지 고르기, 카카오 지도, 친구에게 보내기, 달력, 지난 약속
-import { call, fate, weekly, past4, dayText, ITEMS, FOODS, USUAL, item, aiShops, ahead, repay, promised, field, debt, choose, note, km, minText, EVEN, NONE, gapText, votes, proof, CAT_NAME, pin, esc, josa, apart, news, trend, seal, treat, till, worth } from './meet.mjs';
+import { call, fate, weekly, backing, past4, dayText, ITEMS, FOODS, USUAL, item, aiShops, ahead, repay, promised, field, debt, choose, note, km, minText, EVEN, NONE, gapText, votes, proof, CAT_NAME, pin, esc, josa, apart, news, trend, seal, treat, till, worth } from './meet.mjs';
 import { rails, mins } from './rail.mjs';
 import { picture, send } from './card.mjs';
 
@@ -86,7 +86,7 @@ let typing = 0;
 const peek = {}; // 적는 동안 가장 그럴듯한 곳 {칸: {n, at}}
 let towns = null; // 동네 자료가 오면 차용증이 갚을 동네까지 부른다
 let trial = false; // 빈칸 그대로 눌러 예시로 해 보는 중
-const living = () => demoPage.demo && !asked && !books.length && people.length === 2;
+const living = () => demoPage.home && !asked && !books.length && people.length === 2;
 function live() {
   if (!living()) return;
   lotOf();
@@ -101,11 +101,13 @@ function live() {
 }
 /** 내 출발지를 적으면, 우리 동네가 친구들보다 더 오래 가는 동네인지 알려 준다 */
 function lotOf() {
-  const at = people[0].at ?? (people[0].n && peek[0]?.q === people[0].n ? peek[0].at : null), box = $('#lotsay');
+  const box = $('#lotsay'), all = demoPage.lot, seen = (i) => people[i]?.at ?? (people[i]?.n && peek[i]?.q === people[i].n ? peek[i].at : null);
   if (!box) return;
-  const all = demoPage.lot, [n, x, y, lose, slug, win, old, now] = at ? all.reduce((a, b) => (km(at, [b[1], b[2]]) < km(at, [a[1], a[2]]) ? b : a)) : all[0], far = at && km(at, [x, y]) > 12;
-  $('#weeksay').innerHTML = weekly(...(at && !far ? [n, old, now] : demoPage.star), `${base}/week/`);
-  box.innerHTML = far ? `우리 동네는 아직 수도권 ${all.length}곳에 없어요` : fate(n, all.length - 1, lose, win, `${base}/lot/${slug}/`);
+  const town = (at) => at && ((t) => (km(at, [t[1], t[2]]) > 12 ? 0 : t))(all.reduce((a, b) => (km(at, [b[1], b[2]]) < km(at, [a[1], a[2]]) ? b : a)));
+  const mine = town(seen(0)), friend = town(seen(1)), [n, , , lose, slug, win, old, now] = mine || all[0];
+  $('#weeksay').innerHTML = weekly(...(mine ? [n, old, now] : demoPage.star), `${base}/week/`);
+  $('#cite').innerHTML = backing([...new Set(mine ? [slug, ...(friend ? [friend[4]] : [])] : demoPage.cites)].map((k) => [all.find((t) => t[4] === k)[0], k]), demoPage.week);
+  box.innerHTML = mine === 0 ? `우리 동네는 아직 수도권 ${all.length}곳에 없어요` : fate(n, all.length - 1, lose, win, `${base}/lot/${slug}/`, mine && friend && friend !== mine ? [friend[0], friend[3], friend[5]] : null);
 }
 /** 지난번에 만난 곳까지 적었으면 보내지 않아도 장부에 남긴다. 다음에 열면 그 빚부터 보인다 */
 function jot(who, back) {
@@ -597,7 +599,7 @@ function open() {
   // 짝 페이지는 그 두 곳으로 채우고, 첫 화면은 예시 약속에 지도만 붙인다
   const page = JSON.parse($('#page').textContent);
   if (!page.starts || asked) return;
-  if (page.demo) return books.length ? undefined : go(null, 'demo', page.starts, page.last);
+  if (page.home) return books.length ? undefined : go(null, 'demo', page.starts, page.last);
   people = page.starts;
   rows();
   go(null, 'page');

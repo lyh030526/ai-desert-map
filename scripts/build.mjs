@@ -2,7 +2,7 @@
 //   SITE_URL=https://lyh030526.github.io/sixpick node scripts/build.mjs
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
-import { call, fate, weekly, AI as AI_NAME, CAT, CAT_NAME, NAMED, USUAL, ahead, apart, news, trend, repay, field, seal, choose, inside, note, km, votes as bits, proof, pin, esc, josa, minText, EVEN, weekText, worth } from '../src/meet.mjs';
+import { call, fate, weekly, backing, AI as AI_NAME, CAT, CAT_NAME, NAMED, USUAL, ahead, apart, news, trend, repay, field, seal, choose, inside, note, km, votes as bits, proof, pin, esc, josa, minText, EVEN, weekText, worth } from '../src/meet.mjs';
 import { rails, mins } from '../src/rail.mjs';
 
 const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -363,15 +363,15 @@ page({
   description: '지난번에 더 오래 걸린 친구가 이번엔 덜 걸리게, 지금까지 온 시간을 셈해서 만날 동네를 정해 줘요. AI 여섯 곳이 많이 추천한 밥집과 카페, 걸어 다닐 코스까지 한 장으로 보내세요.',
   h1: `너 나한테<br><em>${owed}</em> 빚졌어`,
   iou: shown.iou,
-  sum: `<p class="sum fatecard" id="lotsay">${fate(far1.n, others, far1.lose, far1.win, `${base}/lot/${far1.k}/`)}</p><p class="sum weekly" id="weeksay">${weekly(weekOf(star)[0], ...weekOf(star).slice(1), `${base}/week/`)}</p>`,
+  sum: `<p class="sum fatecard" id="lotsay">${fate(far1.n, others, far1.lose, far1.win, `${base}/lot/${far1.k}/`)}</p><p class="sum weekly" id="weeksay">${weekly(weekOf(star)[0], ...weekOf(star).slice(1), `${base}/week/`)}</p><p class="week cite" id="cite">${backing([...new Set([far1.k, star])].map((k) => [areas[k].n, k]), week)}</p>`,
   lead: '누가 더 오래 왔는지 셈해, 다음에 만날 곳을 정해요.',
   out: shown.out,
   was: `<div class="was" role="group" aria-label="지난번에 만난 곳을 바꿔 보기">${lasts.map((x) => `<button type="button" data-was="${x.k}" aria-pressed="${x === shown}">${x.n} <b>${x.to}</b></button>`).join('')}</div>`,
-  data: { starts: demoStarts, last: lastAt, demo: true, lot: lots.map((x) => [x.n, ...areas[x.k].at.map((v) => +v.toFixed(3)), x.lose, x.k, x.win, ...weekOf(x.k).slice(1)]), star: weekOf(star), was: Object.fromEntries(lasts.map(({ k, iou, paid, out, last }) => [k, { iou, paid, out, last }])) },
+  data: { starts: demoStarts, last: lastAt, home: true, lot: lots.map((x) => [x.n, ...areas[x.k].at.map((v) => +v.toFixed(3)), x.lose, x.k, x.win, ...weekOf(x.k).slice(1)]), star: weekOf(star), cites: [far1.k, star], week, was: Object.fromEntries(lasts.map(({ k, iou, paid, out, last }) => [k, { iou, paid, out, last }])) },
   extra: `<section class="fact"><div><h2>그냥 만나면<br>빚이 쌓여요</h2>
 <p>${pairs.length}쌍이 열 번씩 만난다고 치고 세 가지 방법을 견줬어요.</p>
 <table class="cost three"><thead><tr><td></td><th>남은 빚</th><th>밥집 추천</th><th>카페 추천</th></tr></thead><tbody>${ways.map((w) => `<tr${w === ours ? ' class="on"' : ''}><th>${w.n}</th><td>${Math.round(w.owe)}분</td><td>AI ${w.food.toFixed(1)}곳</td><td>AI ${w.cafe.toFixed(1)}곳</td></tr>`).join('')}</tbody></table>
-<p class="week">GenRank.com의 추천과 전철 시간표를 겹쳐 셌어요. <a href="https://www.genrank.com/ko-kr" target="_blank" rel="noopener">GenRank.com</a> ${weekText(week)} 측정</p>
+<p class="week">GenRank.com의 추천과 전철 시간표를 겹쳐 셌어요. AI 5곳이 꼽은 카페가 있는 곳: ${famous.map((k) => `<a href="${proof('k', k)}" target="_blank" rel="noopener">${areas[k].n}</a>`).join(', ')}. 나머지 동네의 근거는 <a href="${base}/list/">모든 목록</a>에 있어요. ${weekText(week)} 측정</p>
 <ul class="more"><li><a href="${base}/lot/"><b>우리 동네는 얼마나 손해일까</b><span>수도권 ${metro.length}곳 순위</span></a></li>${turnedAt.length ? `<li><a href="${base}/week/"><b>이번 주 1위가 바뀐 카페</b><span>${shifts.length}곳 중 ${turnedAt.length}곳</span></a></li>` : ''}<li><a href="${base}/year/"><b>시간 연말정산</b><span>올해 만난 곳만 누르기</span></a></li></ul></div></section>`,
 });
 
