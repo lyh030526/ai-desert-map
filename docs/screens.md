@@ -46,8 +46,8 @@
 | 무엇을 하는 곳인지 한 문장 | 62px | 23px | Noto Sans KR 15px | #16181d |
 | 나, 친구, 지난번 만난 곳 칸 | 262px | 178px | Noto Sans KR 16px | #16181d |
 | 빚 갚을 약속 잡기 단추 | 365px | 58px | Noto Sans KR 19px | #ffffff |
-| 예시 약속의 동네 이름 | 596px | 41px | Black Han Sans 35px | #16181d |
-| 두 사람의 시간 막대 | 650px | 157px | Noto Sans KR 16px | #16181d |
+| 예시 약속의 동네 이름 | 619px | 41px | Black Han Sans 35px | #16181d |
+| 두 사람의 시간 막대 | 674px | 157px | Noto Sans KR 16px | #16181d |
 
 ## 폭 390 약속 화면: 읽는 순서
 

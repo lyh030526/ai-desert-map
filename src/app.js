@@ -88,12 +88,20 @@ let trial = false; // 빈칸 그대로 눌러 예시로 해 보는 중
 const living = () => demoPage.demo && !asked && !books.length && people.length === 2;
 function live() {
   if (!living()) return;
+  lotOf();
   const spot = (i) => { const v = spotOf(i); return v?.at ? v : v?.n && peek[i]?.q === v.n ? peek[i] : null; };
   const mineAt = [0, 1, 'L'].map(spot), box = $('.iou');
   if (!mineAt.some(Boolean)) { if (box.dataset.live) { delete box.dataset.live; box.innerHTML = was.iou; } return; }
   const [x, y] = [0, 1].map((i) => mineAt[i] ?? demoPage.starts[i]), at = mineAt[2] ?? was.last, far = at && [x, y].map((s) => mins(s.at, at.at)), gap = at ? Math.abs(Math.round(far[0]) - Math.round(far[1])) : 0, none = gap < NONE, all = mineAt.every(Boolean);
   box.dataset.live = '1';
   box.innerHTML = `<p class="no">${all ? '우리 시간 차용증' : '남은 빈칸은 예시예요'}</p><h1>${none ? '아직 서로<br>빚이 없어' : `${far[0] > far[1] ? '너 나한테' : '내가 너한테'}<br><em>${minText(gap)}</em> 빚졌어`}</h1><p class="owes">${at ? `${esc(at.n)}까지 ${esc(x.n)} ${Math.round(far[0])}분, ${esc(y.n)} ${Math.round(far[1])}분.` : '지난번에 만난 곳을 적으면 빚이 나와요.'}</p>${none ? '' : seal(false)}`;
+}
+/** 내 출발지를 적으면, 우리 동네가 친구들보다 더 오래 가는 동네인지 알려 준다 */
+function lotOf() {
+  const at = people[0].at ?? (people[0].n && peek[0]?.q === people[0].n ? peek[0].at : null), box = $('#lotsay');
+  if (!box) return;
+  const all = demoPage.lot, [n, x, y, lose] = at ? all.reduce((a, b) => (km(at, [b[1], b[2]]) < km(at, [a[1], a[2]]) ? b : a)) : all[0], far = at && km(at, [x, y]) > 12;
+  box.innerHTML = far ? `우리 동네는 아직 수도권 ${all.length}곳에 없어요` : `AI 인기 카페로 가면 <b>${esc(n)}</b>${josa(n, '은', '는')} ${all.length - 1}곳 중 ${lose}곳보다 손해예요`;
 }
 /** 지난번에 만난 곳까지 적었으면 보내지 않아도 장부에 남긴다. 다음에 열면 그 빚부터 보인다 */
 function jot(who, back) {

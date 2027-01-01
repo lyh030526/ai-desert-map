@@ -185,3 +185,15 @@ test('지난주 1위 카페가 바뀐 동네: 원본 주별 기록에서 다시 
     assert.ok(h.shops.every(([, l]) => new Set(l.at(-2).map((i) => six.findIndex((re) => re.test(h.models[i]))).filter((i) => i >= 0)).size <= +a0), `${q} 지난주 1위`);
   }
 });
+
+test('손해 보는 동네: 원본 답과 전철 시간에서 다시 세어 45곳의 수가 맞다', () => {
+  const html = fs.readFileSync('dist/index.html', 'utf8'), rows = [...html.match(/우리 동네 찾기[\s\S]*?<\/details>/)[0].matchAll(/\/q\/places-cafes--([^"]+)"[^>]*>([^<]+)<\/a><\/th><td>(\d+)곳<\/td><td>(\d+)곳/g)].map(([, k, n, lose, win]) => ({ k, n, lose: +lose, win: +win }));
+  const home = Object.keys(A).filter((k) => ['서울', '경기', '인천'].includes(A[k].s) && !A[k].sido), big = home.filter((k) => votes(A[k].q.k?.[0]?.[1] ?? 0) >= 5);
+  assert.equal(rows.length, home.length);
+  for (const { k, n, lose, win } of rows) {
+    const g = home.filter((j) => j !== k).map((j) => { const [x, y] = big.map((c) => [mins(A[k].at, A[c].at), mins(A[j].at, A[c].at)]).sort((p, q) => Math.max(...p) - Math.max(...q))[0]; return x - y; });
+    assert.deepEqual([g.filter((v) => v > 5).length, g.filter((v) => v < -5).length], [lose, win], n);
+  }
+  const top = html.match(/<h2>AI 인기 카페로 가면 ([^ ]+)[은는]<br>(\d+)곳 중 (\d+)곳/);
+  assert.deepEqual([top[1], +top[2], +top[3]], [rows[0].n, home.length - 1, Math.max(...rows.map((x) => x.lose))]);
+});

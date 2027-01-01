@@ -472,3 +472,7 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .live .trio [data-before] { display: none; }
 .lead + .iou { margin-top: 10px; }
 .live .lead + .iou { margin-top: 0; }
+.sum + .sum { margin-top: 2px; }
+.cost.lot tbody th a { display: inline-flex; align-items: center; min-height: 44px; }
+.cost.lot tbody :is(th, td) { padding-block: 2px; }
+.cost.lot tbody td:nth-child(2) { color: var(--ink); }
