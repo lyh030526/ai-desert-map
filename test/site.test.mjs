@@ -170,3 +170,18 @@ test('이번 주 처음 나온 이름: 원본 4주 답에서 다시 센 GPT 비�
   const pct = Math.round((fresh / all) * 100);
   assert.ok(fs.readFileSync('dist/index.html', 'utf8').includes(`${pct}%는 새 이름`), `${pct}`);
 });
+
+test('지난주 1위 카페가 바뀐 동네: 원본 주별 기록에서 다시 세어 화면의 수와 표가 맞다', () => {
+  const html = fs.readFileSync('dist/index.html', 'utf8'), said = html.match(/지난주 1위 카페,<br>(\d+)곳 중 (\d+)곳/);
+  if (!said) return; // 새 측정이 막 나와 주별 기록을 아직 못 받은 때
+  const rows = [...html.slice(said.index).matchAll(/<tr><th><a href="[^"]*\/q\/([^"]+)"[^>]*>[^<]*<\/a><\/th><td>([^<]+)<small>(\d)곳에서 (\d)곳<\/small><\/td><td>([^<]+)<small>(\d)곳에서 (\d)곳/g)];
+  assert.equal(rows.length, +said[2]);
+  const six = [/^anthropic\//, /^google\//, /^openai\//, /google-ai-overview$/, /naver-ai-mode$/, /naver-ai-overview$/];
+  for (const [, q, old, a0, a1, now, b0, b1] of rows) {
+    const h = JSON.parse(fs.readFileSync(`data/raw/history/${q}.json`, 'utf8'));
+    const n = (name, back) => new Set(h.shops.find(([x]) => x.replace(/&/g, '&amp;') === name)[1].at(-back).map((i) => six.findIndex((re) => re.test(h.models[i]))).filter((i) => i >= 0)).size;
+    assert.deepEqual([n(old, 2), n(old, 1), n(now, 2), n(now, 1)], [+a0, +a1, +b0, +b1], q);
+    assert.ok(+a1 < +b1, q);
+    assert.ok(h.shops.every(([, l]) => new Set(l.at(-2).map((i) => six.findIndex((re) => re.test(h.models[i]))).filter((i) => i >= 0)).size <= +a0), `${q} 지난주 1위`);
+  }
+});

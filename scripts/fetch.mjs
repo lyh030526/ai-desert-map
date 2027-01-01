@@ -2,6 +2,7 @@
 //   GENRANK_API_KEY=... node scripts/fetch.mjs [--budget 600]
 // /regions                 : 지역과 그 지역에서 측정하는 업종 (질문 주소 = {업종}--{지역})
 // /questions/results?slugs : 질문 50개씩 한 번에. AI 6곳이 이름을 부른 가게, 최근 4주 언급 횟수
+// /questions/{질문}/history : 그 질문의 가게를 지난 열 주 동안 어느 AI가 불렀는지 (다시 온 사람에게 바뀐 것을 알려 줄 때 쓴다)
 // 호출 아끼기: 질문 하나만 먼저 받아 새 주가 나왔는지 보고, 이미 그 주 답을 가진 질문은 부르지 않는다
 // 답변 원문은 길어서 저장하지 않고, 가게 이름·순위·언급 횟수만 data/raw/region/에 둔다.
 import fs from 'node:fs';
@@ -56,5 +57,20 @@ try {
     for (const x of res.results ?? []) { fs.writeFileSync(`${DIR}/${x.question.slug}.json`, JSON.stringify(slim(x))); got++; }
     console.log(`지역 질문 ${got}/${want.length}`);
   }
+  // 수도권 약속 동네의 밥집과 카페는 지난 열 주 동안 어느 AI가 불렀는지도 받는다. 이미 이번 주까지 있으면 부르지 않는다
+  const meet = /^places-(cafes|dining-\w+)--(seoul|gg|incheon)-/, PAST = `${RAW}/history`;
+  fs.mkdirSync(PAST, { recursive: true });
+  let past = 0;
+  for (const s of wanted(regs).filter((s) => meet.test(s) && age(s)).sort()) {
+    if (used >= budget) break;
+    if ((read(`${PAST}/${s}.json`)?.week_start ?? '') >= age(s)) continue;
+    let h;
+    try { h = await api(`/questions/${encodeURIComponent(s)}/history?language=ko`); } catch (e) { if (/^404/.test(e.message)) continue; throw e; }
+    const weeks = [...new Set(h.points.map((p) => p.week_start))].sort(), models = [...new Set(h.points.map((p) => p.model_id))];
+    // 가게마다 주별로, 그 주에 부른 AI의 번호만 적는다
+    fs.writeFileSync(`${PAST}/${s}.json`, JSON.stringify({ week_start: h.meta.week_start, weeks, models, shops: h.entities.map((e) => [e.name, weeks.map((w) => h.points.filter((p) => p.entity_id === e.id && p.week_start === w && p.mentioned).map((p) => models.indexOf(p.model_id)))]) }));
+    past++;
+  }
+  if (past) console.log(`지난 열 주 기록 ${past}개`);
 } catch (e) { console.log(`지역 답변 받기 멈춤: ${e.message}. 저장된 것으로 계속합니다.`); }
 console.log(`GenRank 지역 질문 ${used}개 읽음`);

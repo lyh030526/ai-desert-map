@@ -298,6 +298,23 @@ export const dayText = (t) => { const d = new Date(t); return `${d.getMonth() + 
  * then = repay() 결과(첫 약속일 때 다음에 비길 동네).
  * starts [{n}], last = {n:지난번 만난 곳, far:[저마다 걸린 시간(분)], sum:여러 번 합친 값인지}, pick = choose() 결과, stops = 들를 가게 [{name,bits,cat,slug,url?,addr?,at?}], when = '2027-01-09T18:30' 또는 ''
  */
+/** 최근 열 주 동안 주마다 여섯 AI 중 몇 곳이 불렀는지. area.h = { 업종: { 가게: '2445263344' } } */
+export const trend = (areas, s) => s.bits && s.slug ? areas?.[s.slug]?.h?.[s.cat]?.[s.name] : '';
+function weeks10(run) {
+  if (!run) return '';
+  const l = [...run].map(Number), now = l.at(-1), was = l.at(-2), on = l.filter(Boolean).length;
+  return `<div class="ten"><span class="bars" aria-hidden="true">${l.map((n) => `<i style="height:${n ? 4 + n * 4 : 2}px"></i>`).join('')}</span><p>${l.length}주 중 ${on}주 추천. 지난주 AI ${was}곳, 이번 주 ${now}곳</p></div>`;
+}
+/** 다시 연 사람에게: 지난번에 간 가게와 이번에 갈 동네에서 이번 주 무엇이 바뀌었는지. met = {slug, shops:[이름]}, next = choose() 결과 */
+export function news(areas, met, next, week) {
+  const old = areas[met.slug], line = [];
+  const went = old && met.shops.flatMap((name) => Object.entries(old.h ?? {}).filter(([, l]) => l[name]).map(([cat, l]) => ({ name, cat, was: +l[name].at(-2), now: +l[name].at(-1) }))).sort((a, b) => Math.abs(b.now - b.was) - Math.abs(a.now - a.was))[0];
+  const link = (slug, cat) => `<a href="${proof(cat, slug)}" target="_blank" rel="noopener">${esc(areas[slug].n)} ${CAT_NAME[cat]} GenRank.com 근거</a>`;
+  if (went) line.push(`<li><span>지난번 간 곳</span><p><b>${esc(went.name)}</b> ${went.now === went.was ? `지난주처럼 AI ${went.now}곳이 추천해요.` : `추천한 AI가 ${went.was}곳에서 ${went.now}곳으로 ${went.now > went.was ? '늘었어요.' : '줄었어요.'}`}</p>${link(met.slug, went.cat)}</li>`);
+  const a = next && areas[next.slug], top = a?.q.k?.[0];
+  if (top) line.push(`<li><span>이번에 갈 곳</span><p><b>${esc(next.name)}</b> ${a.v ? `1위 카페가 ${esc(a.v.old[0])}에서 ${esc(a.v.now[0])}${josa(a.v.now[0], '으로', '로')} 바뀌었어요.` : `1위 카페는 ${esc(top[0])}, AI ${votes(top[1])}곳이 추천해요.`}</p>${link(next.slug, 'k')}</li>`);
+  return line.length ? `<div class="news"><p><b>이번 주 소식</b> ${weekText(week)} 측정</p><ul>${line.join('')}</ul></div>` : '';
+}
 /** AI 한 곳에만 물었다면: 그 AI가 맨 처음 부른 집이 앞선 3주엔 부른 적 없는 이름이면 알린다. area.u = { 업종: [[AI, 이름]] } */
 export function solo(areas, stops) {
   for (const s of [...stops].sort((a, b) => (b.cat === 'k') - (a.cat === 'k'))) {
@@ -332,7 +349,7 @@ export function note({ starts, pick, stops, when = '', week, head = '', why = ''
     clockAt += s.min ?? 90;
     const label = s.label ?? CAT_NAME[s.cat], link = s.url ?? mapSearch(area, s.name);
     return `${i ? `<li class="gap"${gap == null ? ' hidden' : ''}>${gap == null ? '' : gapText(gap)}</li>` : ''}<li class="stop"><i>${pin(s.bits ?? 0, stops.length > 1 ? i + 1 : '')}</i><div>
-<p class="what">${when ? `<time>${clock(when, at)}</time> ` : ''}${esc(label)}</p><h3>${esc(s.name)}</h3>${s.bits ? `<details class="by"><summary>AI ${votes(s.bits)}곳이 추천${s.steady > 0 ? `, ${s.steady}곳은 4주 내내` : s.steady < 0 ? ', 이번 주 처음 나온 이름' : votes(s.bits) <= 2 ? ', 의견이 갈려요' : ''}</summary><p>${AI.map((x, k) => ((s.bits >> k) & 1 ? `<span class="ai"><i style="background:${COLOR[k]}"></i>${x}</span>` : '')).filter(Boolean).join(' ')}</p></details>` : `<p class="by">${s.at ? '가까운 곳을 카카오맵에서 찾았어요. AI 추천은 아니에요.' : `${esc(area)}에서 알맞은 곳을 찾지 못했어요. 지도에서 직접 골라 주세요.`}</p>`}${s.addr ? `<p class="addr">${esc(s.addr)}</p>` : ''}
+<p class="what">${when ? `<time>${clock(when, at)}</time> ` : ''}${esc(label)}</p><h3>${esc(s.name)}</h3>${s.bits ? `<details class="by"><summary>AI ${votes(s.bits)}곳이 추천${s.steady > 0 ? `, ${s.steady}곳은 4주 내내` : s.steady < 0 ? ', 이번 주 처음 나온 이름' : votes(s.bits) <= 2 ? ', 의견이 갈려요' : ''}</summary><p>${AI.map((x, k) => ((s.bits >> k) & 1 ? `<span class="ai"><i style="background:${COLOR[k]}"></i>${x}</span>` : '')).filter(Boolean).join(' ')}</p></details>${weeks10(s.run)}` : `<p class="by">${s.at ? '가까운 곳을 카카오맵에서 찾았어요. AI 추천은 아니에요.' : `${esc(area)}에서 알맞은 곳을 찾지 못했어요. 지도에서 직접 골라 주세요.`}</p>`}${s.addr ? `<p class="addr">${esc(s.addr)}</p>` : ''}
 <p class="links"><a href="${esc(link)}" target="_blank" rel="noopener">${s.url ? '평점·리뷰 보기' : '카카오맵에서 찾기'}</a>${s.bits ? `<a href="${proof(s.cat, s.slug)}" target="_blank" rel="noopener">GenRank.com 근거</a>` : ''}</p></div></li>`;
   }).join('');
   return `<p class="bh">${head || (when ? `${dayText(when)} 약속` : '약속 쪽지')}</p>

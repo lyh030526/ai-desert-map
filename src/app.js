@@ -1,5 +1,5 @@
 // 화면 조작: 출발지 고르기, 카카오 지도, 친구에게 보내기, 달력, 지난 약속
-import { past4, dayText, ITEMS, FOODS, USUAL, item, aiShops, ahead, repay, promised, field, debt, choose, note, km, minText, EVEN, NONE, gapText, votes, pin, esc, josa, apart, solo, seal, treat, till, worth } from './meet.mjs';
+import { past4, dayText, ITEMS, FOODS, USUAL, item, aiShops, ahead, repay, promised, field, debt, choose, note, km, minText, EVEN, NONE, gapText, votes, proof, CAT_NAME, pin, esc, josa, apart, solo, news, trend, seal, treat, till, worth } from './meet.mjs';
 import { rails, mins } from './rail.mjs';
 import { picture, send } from './card.mjs';
 
@@ -300,9 +300,12 @@ const owing = () => (now && till(now.stops) ? treat(now.pick.far, now.back) : nu
 function draw() {
   document.body.classList.remove('back');
   const { pick, stops, area, week } = now;
+  for (const s of stops) s.run = trend(now.areas, s);
   fold(false);
   $('#out').innerHTML = `${note({ starts: now.people, pick, stops, when: now.quiet === 'demo' ? '' : when(), head: now.quiet === 'demo' ? $('#out .bh').textContent : '', week, area: area.n, last: now.back, plan: now.plan, then: now.then, cup, act: now.quiet === 'demo' ? $('#out .goto')?.outerHTML ?? '' : '', split: solo(now.areas, stops) + (cup && owing() ? '' : apart(now.areas, stops, now.people, pick, now.back)) })}${now.quiet === 'demo' ? $('#try')?.outerHTML ?? '' : `<div class="sendbar"><p class="done" id="done" role="status"></p><button type="button" class="main" data-act="send">친구에게 보내기</button></div><div class="acts"><button type="button" data-act="pic">${cup && owing() ? '시간 완납증' : '시간 차용증'}</button><button type="button" data-act="cal">달력에 넣기</button>${turns() > 1 ? '<button type="button" data-act="next">다른 가게로</button>' : ''}</div><div class="snap" id="snap"></div>`}`;
   if (now.quiet !== 'demo' && !now.back && now.people.length > 1) $('#out .win').insertAdjacentHTML('afterend', prior());
+  const from = stops.filter((s) => s.bits && s.slug); // 맨 아래 출처도 지금 보이는 가게의 질문으로
+  if (from.length) $('#srcs').innerHTML = ` (${from.map((s) => `<a href="${proof(s.cat, s.slug)}" target="_blank" rel="noopener">${esc(now.areas[s.slug].n)} ${CAT_NAME[s.cat]}</a>`).join(', ')})`;
   if (!now.quiet) fold(true);
   if (!now.quiet) history.replaceState(null, '', link());
   if (!calm && !now.quiet) $('#out').animate([{ transform: 'translateY(14px)', opacity: 0.2 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'ease-out' });
@@ -338,7 +341,16 @@ function mine1() {
   sample ||= box.innerHTML;
   if (!b) { box.innerHTML = sample; return; }
   const me = store.get('start')?.n, owe = debt(b.who.map((p) => p.n), b.far), even = owe.gap < NONE || (owe.gap <= EVEN && b.hist.length > 1);
-  box.innerHTML = `<p class="no">${even ? '시간 완납증' : '시간 차용증'}</p><h1>${even ? '지금 서로<br>빚이 없어' : `${owe.from === me ? '내가 너한테' : '너 나한테'}<br><em>${minText(owe.gap)}</em> 빚졌어`}</h1><p class="owes">${even ? `${b.who.map((p) => esc(p.n)).join(' · ')} ${b.times}번 만났어요.` : `${esc(owe.from)}${josa(owe.from, '은', '는')} ${esc(owe.to)}에게. ${b.times}번 만났고, 커피로는 ${worth(owe.gap)}어치예요.`}</p><div class="pays"><button type="button" class="pay" data-next="${books.indexOf(b)}">${even ? '다음 약속 잡기' : '빚 갚을 곳 정하기'}</button>${even ? '' : `<button type="button" class="pay" data-settle="${esc(b.met[0].url)}">커피로 갚았어요</button>`}</div>${seal(even)}`;
+  box.innerHTML = `<p class="no">${even ? '시간 완납증' : '시간 차용증'}</p><h1>${even ? '지금 서로<br>빚이 없어' : `${owe.from === me ? '내가 너한테' : '너 나한테'}<br><em>${minText(owe.gap)}</em> 빚졌어`}</h1><p class="owes">${even ? `${b.who.map((p) => esc(p.n)).join(' · ')} ${b.times}번 만났어요.` : `${esc(owe.from)}${josa(owe.from, '은', '는')} ${esc(owe.to)}에게. ${b.times}번 만났고, 커피로는 ${worth(owe.gap)}어치예요.`}</p><div class="pays"><button type="button" class="pay" data-next="${books.indexOf(b)}">${even ? '다음 약속 잡기' : '빚 갚을 곳 정하기'}</button>${even ? '' : `<button type="button" class="pay" data-settle="${esc(b.met[0].url)}">커피로 갚았어요</button>`}</div>${seal(even)}<div id="news"></div>`;
+  fresh(b);
+}
+/** 다시 열었을 때: 지난번에 간 가게와 빚을 갚을 동네에서 이번 주 바뀐 것 */
+async function fresh(b) {
+  try {
+    const { areas, week } = await load(), m = b.met[0], slug = Object.keys(areas).find((k) => areas[k].n === m.area && !areas[k].sido);
+    const html = news(areas, { slug, shops: m.shops }, choose(areas, b.who.map((p) => p.at), USUAL, b.far), week);
+    if ($('#news')) $('#news').innerHTML = html;
+  } catch { /* 자료를 못 받아도 차용증은 그대로 쓴다 */ }
 }
 /** 시간 장부 보여 주기: 함께 만난 사람들마다 누가 얼마나 더 왔는지, 다음 약속 잡기, 안 만난 약속 빼기 */
 let books = [];
