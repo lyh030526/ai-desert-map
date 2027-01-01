@@ -247,6 +247,8 @@ export function debt(names, sum) {
   const less = sum[0] <= sum[1] ? 0 : 1, gap = Math.abs(sum[0] - sum[1]);
   return { gap, from: names[less], to: names[1 - less], who: `${esc(names[less])}${josa(names[less], '이', '가')}` };
 }
+/** 첫 화면의 손해 카드: 친구 한 명이 한 칸. 누르면 그 동네의 손해 쪽으로 간다 */
+export const fate = (n, all, lose, win, url) => `<a href="${url}"><span>AI 인기 카페로 가면</span><b>${esc(n)} 사람은 ${all}번 중 <em>${lose}번</em> 손해</b><span class="fate44" role="img" aria-label="${lose}번은 내가, ${win}번은 친구가 더 오래 가요">${'<i class="lose"></i>'.repeat(lose)}${'<i></i>'.repeat(all - lose - win)}${'<i class="theirs"></i>'.repeat(win)}</span></a>`;
 export const WAGE = 10700; // 2027년 최저임금 시간급(고용노동부 고시). 빚진 시간을 돈으로 어림할 때 쓴다
 /** 빚진 시간(분)이 얼마어치인지, 10원 단위 */
 export const worth = (min) => `${(Math.round((Math.round(min) * WAGE) / 600) * 10).toLocaleString('ko')}원`;

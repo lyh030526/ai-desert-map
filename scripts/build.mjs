@@ -2,7 +2,7 @@
 //   SITE_URL=https://lyh030526.github.io/sixpick node scripts/build.mjs
 import fs from 'node:fs';
 import { createHash } from 'node:crypto';
-import { AI as AI_NAME, CAT, CAT_NAME, NAMED, USUAL, ahead, apart, news, trend, repay, field, seal, choose, inside, note, km, votes as bits, proof, pin, esc, josa, minText, EVEN, weekText, worth } from '../src/meet.mjs';
+import { fate, AI as AI_NAME, CAT, CAT_NAME, NAMED, USUAL, ahead, apart, news, trend, repay, field, seal, choose, inside, note, km, votes as bits, proof, pin, esc, josa, minText, EVEN, weekText, worth } from '../src/meet.mjs';
 import { rails, mins } from '../src/rail.mjs';
 
 const read = (file) => JSON.parse(fs.readFileSync(file, 'utf8'));
@@ -362,11 +362,11 @@ page({
   description: '지난번에 더 오래 걸린 친구가 이번엔 덜 걸리게, 지금까지 온 시간을 셈해서 만날 동네를 정해 줘요. AI 여섯 곳이 많이 추천한 밥집과 카페, 걸어 다닐 코스까지 한 장으로 보내세요.',
   h1: `너 나한테<br><em>${owed}</em> 빚졌어`,
   iou: shown.iou,
-  sum: `<p class="sum" id="lotsay"><a class="tick" href="${base}/lot/${far1.k}/">AI 인기 카페로 가면 <b>${far1.n}</b>${josa(far1.n, '은', '는')} ${others}곳 중 ${far1.lose}곳보다 손해예요</a></p><p class="sum">다시 열면 <b>이 빚</b>과 ${turnedAt.length ? `<a class="tick" href="#turn">이번 주 1위 바뀐 동네 ${turnedAt.length}곳</a>` : '<b>그사이 바뀐 1위 가게</b>'}부터 떠요</p>`,
+  sum: `<p class="sum fatecard" id="lotsay">${fate(far1.n, others, far1.lose, far1.win, `${base}/lot/${far1.k}/`)}</p><p class="sum">다시 열면 <b>이 빚</b>과 ${turnedAt.length ? `<a class="tick" href="#turn">이번 주 1위 바뀐 동네 ${turnedAt.length}곳</a>` : '<b>그사이 바뀐 1위 가게</b>'}부터 떠요</p>`,
   lead: '누가 더 오래 왔는지 셈해, 다음에 만날 곳을 정해요.',
   out: shown.out,
   was: `<div class="was" role="group" aria-label="지난번에 만난 곳을 바꿔 보기">${lasts.map((x) => `<button type="button" data-was="${x.k}" aria-pressed="${x === shown}">${x.n} <b>${x.to}</b></button>`).join('')}</div>`,
-  data: { starts: demoStarts, last: lastAt, demo: true, lot: lots.map((x) => [x.n, ...areas[x.k].at.map((v) => +v.toFixed(3)), x.lose, x.k]), was: Object.fromEntries(lasts.map(({ k, iou, paid, out, last }) => [k, { iou, paid, out, last }])) },
+  data: { starts: demoStarts, last: lastAt, demo: true, lot: lots.map((x) => [x.n, ...areas[x.k].at.map((v) => +v.toFixed(3)), x.lose, x.k, x.win]), was: Object.fromEntries(lasts.map(({ k, iou, paid, out, last }) => [k, { iou, paid, out, last }])) },
   extra: `<section class="fact"><div id="lot"><h2>AI 인기 카페로 가면 ${far1.n}${josa(far1.n, '은', '는')}<br>${others}곳 중 ${far1.lose}곳보다 손해</h2>
 <p>AI 5곳 이상이 함께 꼽은 카페는 수도권 ${metro.length}개 동네 중 ${famous.length}곳에만 있어요. 그중 둘에게 가장 가까운 곳에서 만나면, ${far1.n} 사람은 다른 동네 ${others}곳 중 ${far1.lose}곳의 친구보다 더 오래 걸려요. ${near1.n} 사람은 ${near1.lose}곳뿐이에요.</p>
 <table class="cost lot">${lotHead}<tbody>${[...lots.slice(0, 3), ...lots.slice(-2)].map(lotRow).join('')}</tbody></table>

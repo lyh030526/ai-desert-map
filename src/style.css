@@ -493,3 +493,9 @@ header { display: flex; align-items: center; justify-content: space-between; gap
 .fates tbody td:nth-child(2) { font: 700 15px/1.3 var(--body); }
 .fates tbody td:nth-child(3) { color: var(--ink); }
 .towns { display: flex; flex-wrap: wrap; align-items: center; gap: 0 14px; }
+.fatecard a { display: block; padding: 10px 14px 12px; border: 2px solid var(--ink); background: #fff; color: var(--ink); text-decoration: none; letter-spacing: 0; }
+.fatecard a > span:first-child { display: block; font-size: 14px; }
+.fatecard b { display: block; font: 400 22px/1.25 var(--big); }
+.fatecard em { font-style: normal; color: var(--seal); }
+.fatecard .fate44 { grid-template-columns: repeat(22, minmax(0, 1fr)); gap: 3px; max-width: none; margin: 7px 0 0; }
+.fatecard .fate44 i { border-width: 1.5px; border-radius: 3px; }
