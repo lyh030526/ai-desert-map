@@ -116,15 +116,18 @@ GENRANK_API_KEY=발급받은_키 node scripts/fetch.mjs
 
 ## 페이지마다 주소, 제목, 설명이 따로 있습니다
 
-완성된 HTML은 배포할 때 만들어져 저장소에는 없습니다. 실제로 만든 1,816개 페이지의 주소, 제목, 설명, 공유 그림과 한 페이지의 첫 HTML을 [docs/pages.md](docs/pages.md)에서 볼 수 있습니다. 제목이나 설명이 같은 페이지는 0개입니다.
+완성된 HTML은 배포할 때 만들어져 저장소에는 없습니다. 실제로 만든 1,825개 페이지의 주소, 제목, 설명, 공유 그림과 한 페이지의 첫 HTML을 [docs/pages.md](docs/pages.md)에서 볼 수 있습니다. 제목이나 설명이 같은 페이지는 0개입니다.
 
 | 무엇 | 몇 개 | 예시와 그 페이지의 제목 |
 |---|---|---|
 | 두 동네 | 990 | [/meet/gg-bundang--gg-ilsan/](https://lyh030526.github.io/sixpick/meet/gg-bundang--gg-ilsan/) "분당 일산 중간 만남 장소: 을지로 밥집과 카페", 을지로 그림 |
-| 동네와 업종 | 472 | [/q/places-cafes--jinju/](https://lyh030526.github.io/sixpick/q/places-cafes--jinju/) "진주 카페 약속 장소: 로스팅웨어", 진주 그림 |
-| 가게 | 302 | /shop/가산-가온힐조헤어-가산역점/ "가온힐조헤어 가산역점: AI 5곳이 추천한 약속 장소", 미용실 그림 |
+| 카테고리(업종) | 8 | [/q/places-cafes/](https://lyh030526.github.io/sixpick/q/places-cafes/) "카페 약속, 어느 동네가 좋을까: 75곳" |
+| 질문(동네와 업종) | 472 | [/q/places-cafes--jinju/](https://lyh030526.github.io/sixpick/q/places-cafes--jinju/) "진주 카페 약속 장소: 로스팅웨어", 진주 그림 |
+| 브랜드(가게) | 302 | [/shop/가산-가온힐조헤어-가산역점/](https://lyh030526.github.io/sixpick/shop/%EA%B0%80%EC%82%B0-%EA%B0%80%EC%98%A8%ED%9E%90%EC%A1%B0%ED%97%A4%EC%96%B4-%EA%B0%80%EC%82%B0%EC%97%AD%EC%A0%90/) "가온힐조헤어 가산역점: AI 5곳이 추천한 약속 장소", 미용실 그림 |
 
 `npm test`가 모든 페이지를 열어 제목, 설명, 주소가 겹치지 않고 공유 그림 파일이 실제로 있는지 확인합니다. 동네와 업종 페이지에는 저마다 그 동네나 업종의 그림이 붙고, 그림이 하나라도 없으면 만들기가 멈춥니다.
+
+첫 화면의 가게마다 "자세히"를 누르면 그 가게 페이지로, 맨 아래 "바로 찾기"에서는 카테고리·질문·가게 페이지로 갑니다.
 
 ## 지난주 1위 카페가 45곳 중 18곳에서 바뀌었습니다
 
@@ -338,8 +341,10 @@ GENRANK_API_KEY=발급받은_키 node scripts/fetch.mjs
 |---|---|
 | `/` | 출발지 넣기와 예시 약속 |
 | `/meet/{동네}--{동네}/` 990개 | 두 동네의 약속. 예: [분당과 일산](https://lyh030526.github.io/sixpick/meet/gg-bundang--gg-ilsan/) |
+| `/q/{업종}/` 8개 | 카테고리마다 어느 동네에서 AI들의 추천이 모이는지. 예: [카페](https://lyh030526.github.io/sixpick/q/places-cafes/) |
 | `/q/{업종}--{지역}/` 472개 | GenRank.com 질문 하나마다 그 동네에서 만나는 약속. 예: [영등포 카페](https://lyh030526.github.io/sixpick/q/places-cafes--seoul-yeongdeungpo/) |
 | `/shop/{동네}-{가게}/` 302개 | AI 네 곳 이상이 추천한 가게마다. 예: [을지로 오구반점](https://lyh030526.github.io/sixpick/shop/%EC%9D%84%EC%A7%80%EB%A1%9C-%EC%98%A4%EA%B5%AC%EB%B0%98%EC%A0%90/) |
+| `/shop/` | 가게 페이지 302개를 지역마다 모은 곳 |
 | `/six/` | 여섯 AI가 모두 꼽은 가게 |
 | `/first/` | 75개 지역에서 AI마다 맨 처음 부른 카페와 근거 |
 | `/list/` | 만나는 동네별 모든 짝 |

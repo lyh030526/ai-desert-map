@@ -5,6 +5,14 @@ export const CAT = {
   w: 'places-dining-western', j: 'places-dining-japanese', c: 'places-dining-chinese', k: 'places-cafes', s: 'places-study-cafes',
   n: 'services-beauty-nails', h: 'services-beauty-hair', g: 'services-fitness-gyms',
 };
+/** 가게 페이지 주소. AI 네 곳 이상이 추천한 가게마다 하나씩 있다 */
+export const shopPath = (town, name) => `shop/${town}-${name.replace(/[^가-힣A-Za-z0-9]+/g, '-').replace(/^-|-$/g, '')}/`;
+/** 이 가게가 실린 SixPick 페이지 [주소, 이름]: 가게 페이지가 있으면 그곳, 없으면 그 동네 질문 페이지 */
+export const pageOf = (areas, s) => {
+  const area = s.bits ? areas[s.slug] : null;
+  if (!area) return null;
+  return votes(s.bits) >= 4 && !area.sido ? [encodeURI(shopPath(area.n, s.name)), '자세히'] : [`q/${CAT[s.cat]}--${s.slug}/`, '다른 추천'];
+};
 export const CAT_NAME = { w: '양식', j: '일식', c: '중식', k: '카페', s: '스터디카페', n: '네일', h: '미용실', g: '운동' };
 
 /**
@@ -253,7 +261,7 @@ export const call = (to, far, none) => {
   return `<p class="call">이번엔 ${!more ? `${n}에서 만나자` : me ? `내가 ${n}까지 갈게` : `네가 ${n}까지 와`}</p>`;
 };
 /** 첫 화면의 이번 주 소식: 그 동네 1위 카페가 지난주와 달라졌는지 이름으로 보여 준다 */
-export const weekly = (n, old, now, url) => `<a href="${url}"><span>이번 주 1위</span> <b>${esc(n)} ${old ? `${esc(old)} → ${esc(now)}` : `1위는 그대로 ${esc(now)}`}</b></a>`;
+export const weekly = (n, old, now, url, slug) => `<a href="${url}"><span>이번 주 1위</span> <b>${esc(n)} ${old ? `${esc(old)} → ${esc(now)}` : `1위는 그대로 ${esc(now)}`}</b></a><a class="src" href="${proof('k', slug)}" target="_blank" rel="noopener" aria-label="${esc(n)} 카페 GenRank.com 근거">근거</a>`;
 /** 첫 화면의 답장: 차용증을 받은 친구가 도장을 찍으면 이렇게 돌아온다. far는 지난번 [나, 친구] */
 export const reply = (to, far, none) => {
   const me = far && far[0] < far[1], more = far && !none && (me ? to.far[0] > to.far[1] : to.far[1] > to.far[0]); // 차용증의 마지막 줄과 같은 셈
@@ -359,7 +367,7 @@ export function note({ starts, pick, stops, when = '', week, head = '', why = ''
     const label = s.label ?? CAT_NAME[s.cat], link = s.url ?? mapSearch(area, s.name);
     return `${i ? `<li class="gap"${gap == null ? ' hidden' : ''}>${gap == null ? '' : gapText(gap)}</li>` : ''}<li class="stop"><i>${pin(s.bits ?? 0, stops.length > 1 ? i + 1 : '')}</i><div>
 <p class="what">${when ? `<time>${clock(when, at)}</time> ` : ''}${esc(label)}</p><h3>${esc(s.name)}</h3>${s.bits ? `<details class="by"><summary>AI ${votes(s.bits)}곳이 추천${s.steady > 0 ? `, ${s.steady}곳은 4주 내내` : s.steady < 0 ? ', 이번 주 처음 나온 이름' : votes(s.bits) <= 2 ? ', 의견이 갈려요' : ''}</summary><p>${AI.map((x, k) => ((s.bits >> k) & 1 ? `<span class="ai"><i style="background:${COLOR[k]}"></i>${x}</span>` : '')).filter(Boolean).join(' ')}</p>${weeks10(s.run)}</details>` : `<p class="by">${s.at ? '가까운 곳을 카카오맵에서 찾았어요. AI 추천은 아니에요.' : `${esc(area)}에서 알맞은 곳을 찾지 못했어요. 지도에서 직접 골라 주세요.`}</p>`}${s.addr ? `<p class="addr">${esc(s.addr)}</p>` : ''}
-<p class="links"><a href="${esc(link)}" target="_blank" rel="noopener">${s.url ? '평점·리뷰 보기' : '카카오맵'}</a>${s.bits ? `<a href="${proof(s.cat, s.slug)}" target="_blank" rel="noopener">GenRank.com 근거</a>` : ''}</p></div></li>`;
+<p class="links"><a href="${esc(link)}" target="_blank" rel="noopener">${s.url ? '평점·리뷰 보기' : '카카오맵'}</a>${s.bits ? `<a href="${proof(s.cat, s.slug)}" target="_blank" rel="noopener">GenRank.com 근거</a>` : ''}${s.page ? `<a href="${esc(s.page[0])}">${s.page[1]}</a>` : ''}</p></div></li>`;
   }).join('');
   return `<p class="bh">${head || (when ? `${dayText(when)} 약속` : '약속 쪽지')}</p>
 <div class="win"><h2>${esc(pick.name)}에서 만나요</h2>${last ? tally(starts, pick, last, till(stops), cup, plan) : opening(starts, pick, then, till(stops), cup)}${act}${why || pick.kept ? `<p class="why">${why || '지난 약속 때 말한 다음 동네예요.'}</p>${rough}` : pick.moved || starts.length > 1 ? `<details class="because"${!last && Math.max(...pick.far) > LEAN * Math.max(...starts.flatMap((a) => starts.map((b) => mins(a.at, b.at)))) ? ' open' : ''}><summary>왜 ${esc(pick.name)}${josa(pick.name, '이에요', '예요')}?</summary>${reason(pick, starts, last)}${rough}</details>` : `${reason(pick, starts, last)}${rough}`}</div>

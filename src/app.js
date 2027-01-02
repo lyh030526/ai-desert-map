@@ -1,5 +1,5 @@
 // 화면 조작: 출발지 고르기, 카카오 지도, 친구에게 보내기, 달력, 지난 약속
-import { call, fate, weekly, reply, backing, past4, dayText, ITEMS, FOODS, USUAL, item, aiShops, ahead, repay, promised, field, debt, choose, note, km, minText, EVEN, NONE, gapText, votes, proof, CAT_NAME, pin, esc, josa, apart, news, trend, seal, treat, till, worth } from './meet.mjs';
+import { pageOf, call, fate, weekly, reply, backing, past4, dayText, ITEMS, FOODS, USUAL, item, aiShops, ahead, repay, promised, field, debt, choose, note, km, minText, EVEN, NONE, gapText, votes, proof, CAT_NAME, pin, esc, josa, apart, news, trend, seal, treat, till, worth } from './meet.mjs';
 import { rails, mins } from './rail.mjs';
 import { picture, send } from './card.mjs';
 
@@ -106,7 +106,7 @@ function lotOf() {
   if (!box) return;
   const town = (at) => at && ((t) => (km(at, [t[1], t[2]]) > 12 ? 0 : t))(all.reduce((a, b) => (km(at, [b[1], b[2]]) < km(at, [a[1], a[2]]) ? b : a)));
   const mine = town(seen(0)), friend = town(seen(1)), [n, , , lose, slug, win, old, now] = mine || all[0];
-  $('#weeksay').innerHTML = weekly(...(mine ? [n, old, now] : demoPage.star), `${base}/week/`);
+  $('#weeksay').innerHTML = weekly(...(mine ? [n, old, now] : demoPage.star), `${base}/week/`, mine ? slug : demoPage.cites[1] ?? demoPage.cites[0]);
   if (mine !== 0) $('#town').value = slug;
   $('#cite').innerHTML = backing([...new Set(mine ? [slug, ...(friend ? [friend[4]] : [])] : demoPage.cites)].map((k) => [all.find((t) => t[4] === k)[0], k]), demoPage.week);
   box.innerHTML = mine === 0 ? `우리 동네는 아직 수도권 ${all.length}곳에 없어요` : fate(n, all.length - 1, lose, win, `${base}/lot/${slug}/`, mine && friend && friend !== mine ? [friend[0], friend[3], friend[5]] : null);
@@ -145,6 +145,8 @@ async function onType(input) {
   list.innerHTML = found.map((o, k) => `<li role="option"><button type="button" data-k="${k}"><b>${esc(o.n)}</b> <small>${esc(o.sub)}</small></button></li>`).join('');
   list.found = found;
 }
+/** 가게마다 그 가게가 실린 SixPick 페이지를 붙인다 */
+const paged = (s) => { const to = pageOf(now.areas, s); return to && !location.pathname.endsWith(`/${to[0]}`) ? { ...s, page: [`${base}/${to[0]}`, to[1]] } : s; };
 const shut = () => document.querySelectorAll('.sug').forEach((l) => { l.hidden = true; });
 /** 사람이 바뀌면, 그 사람들끼리 합쳐 둔 시간은 더 쓰지 않는다 */
 function forget() { goal = null; noLast = false; if (last?.far) { last = null; if ($('#pL')) $('#pL').value = ''; } }
@@ -361,7 +363,7 @@ function draw() {
   const { pick, stops, area, week } = now;
   for (const s of stops) s.run = trend(now.areas, s);
   fold(false);
-  $('#out').innerHTML = `${note({ starts: now.people, pick, stops, when: now.quiet === 'demo' ? '' : when(), head: now.quiet === 'demo' ? $('#out .bh').textContent : '', week, area: area.n, last: now.back, plan: now.plan, then: now.then, cup, act: now.quiet === 'demo' ? $('#out .goto')?.outerHTML ?? '' : '', split: (cup && owing() ? '' : apart(now.areas, stops, now.people, pick, now.back)) })}${now.quiet === 'demo' ? $('#try')?.outerHTML ?? '' : `<div class="sendbar"><p class="done" id="done" role="status"></p><button type="button" class="main" data-act="send">친구에게 보내기</button></div><div class="acts"><button type="button" data-act="pic">${cup && owing() ? '시간 완납증' : '시간 차용증'}</button><button type="button" data-act="cal">달력에 넣기</button>${turns() > 1 ? '<button type="button" data-act="next">다른 가게로</button>' : ''}</div><div class="snap" id="snap"></div>`}`;
+  $('#out').innerHTML = `${note({ starts: now.people, pick, stops: stops.map(paged), when: now.quiet === 'demo' ? '' : when(), head: now.quiet === 'demo' ? $('#out .bh').textContent : '', week, area: area.n, last: now.back, plan: now.plan, then: now.then, cup, act: now.quiet === 'demo' ? $('#out .goto')?.outerHTML ?? '' : '', split: (cup && owing() ? '' : apart(now.areas, stops, now.people, pick, now.back)) })}${now.quiet === 'demo' ? $('#try')?.outerHTML ?? '' : `<div class="sendbar"><p class="done" id="done" role="status"></p><button type="button" class="main" data-act="send">친구에게 보내기</button></div><div class="acts"><button type="button" data-act="pic">${cup && owing() ? '시간 완납증' : '시간 차용증'}</button><button type="button" data-act="cal">달력에 넣기</button>${turns() > 1 ? '<button type="button" data-act="next">다른 가게로</button>' : ''}</div><div class="snap" id="snap"></div>`}`;
   if (now.quiet !== 'demo' && !now.back && now.people.length > 1) $('#out .win').insertAdjacentHTML('afterend', prior());
   const from = stops.filter((s) => s.bits && s.slug); // 맨 아래 출처도 지금 보이는 가게의 질문으로
   if (from.length) $('#srcs').innerHTML = ` (${from.map((s) => `<a href="${proof(s.cat, s.slug)}" target="_blank" rel="noopener">${esc(now.areas[s.slug].n)} ${CAT_NAME[s.cat]}</a>`).join(', ')})`;

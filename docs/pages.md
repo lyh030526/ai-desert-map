@@ -1,4 +1,4 @@
-# 따로 열리는 페이지 1816개
+# 따로 열리는 페이지 1825개
 
 `node scripts/build.mjs`가 페이지를 만들면서 쓰는 파일입니다. 손으로 고치지 않습니다. 완성된 HTML은 GitHub Pages에만 올라가고 저장소에는 없어서, 실제로 만든 주소와 제목을 여기에 적습니다. 전체 주소는 [sitemap.xml](https://lyh030526.github.io/sixpick/sitemap.xml)에 있습니다.
 
@@ -6,7 +6,7 @@
 - 설명이 같은 페이지: 0개
 - 공유 그림: 1118가지
 
-## 첫 화면과 모음 5개
+## 첫 화면과 모음 6개
 
 | 주소 | 제목 | 설명 | 공유 그림 |
 |---|---|---|---|
@@ -14,7 +14,21 @@
 | [/year/](https://lyh030526.github.io/sixpick/year/) | 2026 시간 연말정산: 올해 누가 더 멀리 왔을까 / SixPick | 한 해 동안 친구와 만난 동네를 누르면 누가 몇 분을 빚졌는지 한 장으로 셈해요. 노원역과 부천역이 여섯 번 만나면 1시간 57분, 커피로 20,870원어치예요. | [og/year.png](https://lyh030526.github.io/sixpick/og/year.png) |
 | [/first/](https://lyh030526.github.io/sixpick/first/) | AI 여섯 곳이 맨 처음 부른 카페, 75개 지역 / SixPick | 각자 AI에게 "카페 추천해 줘"라고 물으면 93%는 다른 집이 나와요. 75개 지역에서 AI마다 맨 처음 부른 카페를 모두 적었어요. 2026년 12월 27일 주 측정. | [og/six.png](https://lyh030526.github.io/sixpick/og/six.png) |
 | [/six/](https://lyh030526.github.io/sixpick/six/) | 여섯 AI가 모두 추천한 가게 20곳 / SixPick | AI들이 추천한 가게 12,297곳 가운데 여섯 AI가 모두 꼽은 곳: 아산 목화반점, 목포 중화루, 신촌 공간네일 신촌점, 건대 어게인짐 건대입구역점 등. 2026년 12월 27일 주 측정. | [og/six.png](https://lyh030526.github.io/sixpick/og/six.png) |
+| [/shop/](https://lyh030526.github.io/sixpick/shop/) | AI 네 곳 이상이 추천한 가게 302곳, 동네별 / SixPick | AI 여섯 곳 중 네 곳 이상이 함께 추천한 가게 302곳을 동네마다 모았어요. 가게마다 어느 AI가 추천했는지, 거기서 만나면 공평한지 볼 수 있어요. 2026년 12월 27일 주 측정. | [og/six.png](https://lyh030526.github.io/sixpick/og/six.png) |
 | [/list/](https://lyh030526.github.io/sixpick/list/) | 수도권 두 동네 990쌍, 어디서 만날까 / SixPick | 수도권 동네 45곳을 둘씩 짝지어 만날 동네를 모두 정했어요. 을지로 232쌍, 영등포 230쌍, 건대 129쌍. | [og/list.png](https://lyh030526.github.io/sixpick/og/list.png) |
+
+## 업종 8개
+
+| 주소 | 제목 | 설명 | 공유 그림 |
+|---|---|---|---|
+| [/q/places-dining-western/](https://lyh030526.github.io/sixpick/q/places-dining-western/) | 양식 약속, 어느 동네가 좋을까: 47곳 / SixPick | 47개 동네에서 AI 여섯 곳에 양식을 물었어요. AI 5곳 이상의 추천이 모인 동네는 9곳. 목포 트라이팟(AI 6곳), 신촌 이석덕생면파스타 신촌점(AI 6곳), 진주 양식당 오브(AI 6곳). 2026년 12월 27일 주 측정. | [og/mokpo.png](https://lyh030526.github.io/sixpick/og/mokpo.png) |
+| [/q/places-dining-japanese/](https://lyh030526.github.io/sixpick/q/places-dining-japanese/) | 일식 약속, 어느 동네가 좋을까: 37곳 / SixPick | 37개 동네에서 AI 여섯 곳에 일식을 물었어요. AI 5곳 이상의 추천이 모인 동네는 5곳. 김해 도도일식(AI 6곳), 청주 아키아키(AI 5곳), 진주 료시(AI 5곳). 2026년 12월 27일 주 측정. | [og/gimhae.png](https://lyh030526.github.io/sixpick/og/gimhae.png) |
+| [/q/places-dining-chinese/](https://lyh030526.github.io/sixpick/q/places-dining-chinese/) | 중식 약속, 어느 동네가 좋을까: 46곳 / SixPick | 46개 동네에서 AI 여섯 곳에 중식을 물었어요. AI 5곳 이상의 추천이 모인 동네는 10곳. 아산 목화반점(AI 6곳), 목포 중화루(AI 6곳), 여수 라이라이(AI 6곳). 2026년 12월 27일 주 측정. | [og/asan.png](https://lyh030526.github.io/sixpick/og/asan.png) |
+| [/q/places-cafes/](https://lyh030526.github.io/sixpick/q/places-cafes/) | 카페 약속, 어느 동네가 좋을까: 75곳 / SixPick | 75개 동네에서 AI 여섯 곳에 카페를 물었어요. AI 5곳 이상의 추천이 모인 동네는 15곳. 의정부 아나키아(AI 6곳), 강릉 보사노바 커피로스터스 강릉점(AI 6곳), 목포 SUKSAN(AI 6곳). 2026년 12월 27일 주 측정. | [og/gg-uijeongbu.png](https://lyh030526.github.io/sixpick/og/gg-uijeongbu.png) |
+| [/q/places-study-cafes/](https://lyh030526.github.io/sixpick/q/places-study-cafes/) | 스터디카페 약속, 어느 동네가 좋을까: 61곳 / SixPick | 61개 동네에서 AI 여섯 곳에 스터디카페를 물었어요. AI 5곳 이상의 추천이 모인 동네는 9곳. 사당 랭스터디카페 사당역점(AI 5곳), 상무지구 셀디 스터디카페 상무점(AI 5곳), 종로 작심스터디카페 종각점(AI 5곳). 2026년 12월 27일 주 측정. | [og/cat-s.png](https://lyh030526.github.io/sixpick/og/cat-s.png) |
+| [/q/services-beauty-nails/](https://lyh030526.github.io/sixpick/q/services-beauty-nails/) | 네일 약속, 어느 동네가 좋을까: 64곳 / SixPick | 64개 동네에서 AI 여섯 곳에 네일을 물었어요. AI 5곳 이상의 추천이 모인 동네는 9곳. 신촌 공간네일 신촌점(AI 6곳), 청량리 소하뷰티 청량리역점(AI 5곳), 성수 네일포시즌 성수점(AI 5곳). 2026년 12월 27일 주 측정. | [og/cat-n.png](https://lyh030526.github.io/sixpick/og/cat-n.png) |
+| [/q/services-beauty-hair/](https://lyh030526.github.io/sixpick/q/services-beauty-hair/) | 미용실 약속, 어느 동네가 좋을까: 73곳 / SixPick | 73개 동네에서 AI 여섯 곳에 미용실을 물었어요. AI 5곳 이상의 추천이 모인 동네는 4곳. 종로 그라벨르헤어 종로점(AI 5곳), 강릉 에코레비헤어앤스파 강릉점(AI 5곳), 가산 가온힐조헤어 가산역점(AI 5곳). 2026년 12월 27일 주 측정. | [og/cat-h.png](https://lyh030526.github.io/sixpick/og/cat-h.png) |
+| [/q/services-fitness-gyms/](https://lyh030526.github.io/sixpick/q/services-fitness-gyms/) | 운동 약속, 어느 동네가 좋을까: 69곳 / SixPick | 69개 동네에서 AI 여섯 곳에 운동을 물었어요. AI 5곳 이상의 추천이 모인 동네는 23곳. 건대 어게인짐 건대입구역점(AI 6곳), 수유 휘트니스피플 우먼 수유역점(AI 6곳), 사당 휘트니스피플 우먼 사당역점(AI 6곳). 2026년 12월 27일 주 측정. | [og/cat-g.png](https://lyh030526.github.io/sixpick/og/cat-g.png) |
 
 ## 두 동네 990개
 
@@ -100,5 +114,5 @@
 <meta property="og:image" content="https://lyh030526.github.io/sixpick/og/seoul-gwangjin.png">
 <ol class="stops"><li class="stop"><i></i><div>
 <p class="what">카페</p><h3>도우터 건대점</h3><details class="by"><summary>AI 4곳이 추천, 3곳은 4주 내내</summary><p><span class="ai"><i style="background:#f0443a"></i>Claude</span> <span class="ai"><i style="background:#f7a400"></i>제미나이</span> <span class="ai"><i style="background:#00a3c4"></i>구글 AI 개요</span> <span class="ai"><i style="background:#2f5fe0"></i>네이버 AI 탭</span></p><div class="ten"><span class="bars" aria-hidden="true"><i style="height:2px"></i><i style="height:16px"></i><i style="height:16px"></i><i style="height:20px"></i><i style="height:12px"></i><i style="height:20px"></i><i style="height:16px"></i><i style="height:16px"></i><i style="height:20px"></i><i style="height:20px"></i></span><p>10주 중 9주 추천. 지난주 AI 4곳, 이번 주 4곳</p></div></details>
-<p class="links"><a href="https://map.kakao.com/link/search/%EB%8F%84%EC%9A%B0%ED%84%B0%20%EA%B1%B4%EB%8C%80%EC%A0%90" target="_blank" rel="noopener">카카오맵</a><a href="https://www.genrank.com/ko-kr/q/places-cafes--seoul-gwangjin" target="_blank" rel="noopener">GenRank.com 근거</a></p></div></li></ol>
+<p class="links"><a href="https://map.kakao.com/link/search/%EB%8F%84%EC%9A%B0%ED%84%B0%20%EA%B1%B4%EB%8C%80%EC%A0%90" target="_blank" rel="noopener">카카오맵</a><a href="https://www.genrank.com/ko-kr/q/places-cafes--seoul-gwangjin" target="_blank" rel="noopener">GenRank.com 근거</a><a href="/sixpick/shop/%EA%B1%B4%EB%8C%80-%EB%8F%84%EC%9A%B0%ED%84%B0-%EA%B1%B4%EB%8C%80%EC%A0%90/">자세히</a></p></div></li></ol>
 ```

@@ -545,3 +545,15 @@ body:not(.back) .ask:not(.done) .reply { position: relative; display: flex; alig
   #people .row label i { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   #people .row label u { display: inline; text-decoration: none; }
 }
+
+/* 이번 주 소식 옆 근거, 업종·가게 모음 */
+.weekly { display: flex; align-items: center; gap: 6px; }
+.weekly a:first-child { min-width: 0; }
+.weekly .src { flex: 0 0 auto; padding-right: 6px; padding-left: 6px; color: var(--sub); text-decoration: underline; text-underline-offset: 4px; }
+.links { column-gap: 12px; }
+.index h3 { margin-top: 20px; font: 700 15px/1.4 var(--body); color: var(--sub); }
+.byshop details { border-top: 2px solid var(--ink); }
+.byshop summary { min-height: 48px; padding: 12px 0; font-weight: 700; cursor: pointer; }
+.byshop summary span { font-weight: 400; font-size: 14px; color: var(--sub); }
+.byshop details h3 { margin-top: 14px; }
+.byshop details:last-of-type { margin-bottom: 14px; }

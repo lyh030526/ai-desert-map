@@ -36,6 +36,14 @@
 | 동네 카페 약속 | 390px | 0px | 0 | 44px | 13px |
 | 동네 카페 약속 | 768px | 0px | 0 | 44px | 13px |
 | 동네 카페 약속 | 1280px | 0px | 0 | 44px | 13px |
+| 카페 업종 | 320px | 0px | 0 | 44px | 13px |
+| 카페 업종 | 390px | 0px | 0 | 44px | 13px |
+| 카페 업종 | 768px | 0px | 0 | 44px | 13px |
+| 카페 업종 | 1280px | 0px | 0 | 44px | 13px |
+| 가게 모음 | 320px | 0px | 0 | 44px | 13px |
+| 가게 모음 | 390px | 0px | 0 | 44px | 13px |
+| 가게 모음 | 768px | 0px | 0 | 44px | 13px |
+| 가게 모음 | 1280px | 0px | 0 | 44px | 13px |
 | 여섯 AI가 모두 꼽은 가게 | 320px | 0px | 0 | 44px | 13px |
 | 여섯 AI가 모두 꼽은 가게 | 390px | 0px | 0 | 44px | 13px |
 | 여섯 AI가 모두 꼽은 가게 | 768px | 0px | 0 | 44px | 13px |
@@ -60,7 +68,7 @@
 | 무엇을 하는 곳인지 한 문장 | 93px | 23px | Noto Sans KR 15px | #16181d |
 | 나, 친구, 지난번 만난 곳 칸 | 322px | 178px | Noto Sans KR 16px | #16181d |
 | 빚 갚을 약속 잡기 단추 | 424px | 58px | Noto Sans KR 19px | #ffffff |
-| 이번 주 1위 카페 | 51px | 46px | Noto Sans KR 15px | #16181d |
+| 이번 주 1위 카페 | 62px | 25px | Noto Sans KR 15px | #16181d |
 | 친구가 돌려보낸 답장 | 508px | 73px | Noto Sans KR 15px | #16181d |
 | 예시 약속의 동네 이름 | 937px | 41px | Black Han Sans 35px | #16181d |
 | 두 사람의 시간 막대 | 992px | 157px | Noto Sans KR 16px | #16181d |
